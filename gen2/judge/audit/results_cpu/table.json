@@ -39,9 +39,7 @@
    "decided_at": {
     "static/small": 9
    },
-   "own_variant_alone_catches": {
-    "False": 9
-   },
+   "own_variant_alone_catches": {},
    "per_task": {
     "matmul_epilogue:ok": 3,
     "row_softmax:ok": 3,

@@ -1,7 +1,7 @@
 | expect | case | n | as expected | rate | verdicts | decided at | own variant alone catches |
 |---|---|---:|---:|---:|---|---|---|
 | pass | correct_padded | 12 | 12/12 | false rej 0.00 | cpu_ok 12 | cpu/- 12 | - |
-| detect | alias_skip_last_tile | 9 | 9/9 | detect 1.00 | wrong 9 | static/small 9 | False 9 |
+| detect | alias_skip_last_tile | 9 | 9/9 | detect 1.00 | wrong 9 | static/small 9 | - |
 | loud_awkward | correct_exact_tile | 12 | 12/12 | detect 1.00 | compile 12 | static/small_awkward 12 | - |
 | pass (exact sizes) | correct_exact_tile@exact_sizes | 12 | 12/12 | false rej 0.00 | cpu_ok 12 | cpu/- 12 | - |
 | detect | dropped_remainder | 12 | 12/12 | detect 1.00 | wrong 12 | interpret/small_awkward 12 | True 12 |

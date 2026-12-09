@@ -52,7 +52,7 @@ def outcome(c: dict, r: dict, exact: bool) -> str:
 
 def own_only_would_catch(r: dict) -> bool | None:
     """For a wrong-output rejection: did the task's own distribution fail at the deciding size (v1-style seeds would catch it)?"""
-    if r.get("verdict") != "wrong":
+    if r.get("verdict") != "wrong" or r.get("decided_at") != "interpret":
         return None
     own = [c for c in r.get("checks", []) if c["size"] == r.get("size") and c["variant"] == "own"]
     return bool(own) and not own[0]["ok"]
