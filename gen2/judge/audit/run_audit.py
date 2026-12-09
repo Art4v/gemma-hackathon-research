@@ -115,7 +115,8 @@ def main(argv=None) -> None:
         ip = HERE / "audit_items.jsonl"  # paths inside resolve against this folder
         ip.write_text("".join(json.dumps(i) + "\n" for i in its))
         try:
-            J.main(["cpu", str(ip), str(rows_path), "--workers", str(a.workers), "--isolation", a.isolation])
+            # --no-dedup: the repeats are the same file on purpose (fresh seeds each); dedup is tested in tests/, not here
+            J.main(["cpu", str(ip), str(rows_path), "--workers", str(a.workers), "--isolation", a.isolation, "--no-dedup"])
         finally:
             ip.unlink(missing_ok=True)
     rows = [r for r in J.read_rows(rows_path) if r.get("part") == "cpu"]

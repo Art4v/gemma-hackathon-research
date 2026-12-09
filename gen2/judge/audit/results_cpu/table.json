@@ -1,5 +1,5 @@
 {
- "rows": 198,
+ "rows": 207,
  "cases": [
   {
    "expect": "pass",
@@ -22,6 +22,30 @@
     "row_softmax:ok": 3,
     "rmsnorm:ok": 3,
     "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "detect",
+   "case": "alias_skip_last_tile",
+   "n": 9,
+   "detection_rate": 1.0,
+   "as_expected": "9/9",
+   "outcomes": {
+    "ok": 9
+   },
+   "verdicts": {
+    "wrong": 9
+   },
+   "decided_at": {
+    "static/small": 9
+   },
+   "own_variant_alone_catches": {
+    "False": 9
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3
    }
   },
   {
