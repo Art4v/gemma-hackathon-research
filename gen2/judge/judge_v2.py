@@ -18,10 +18,16 @@ create_inputs(sizes[size], sizes["dtype"]). A candidate defines workload with th
 ({size: {variant: seed}}) replays an earlier row's draws.
 
 CPU half (each candidate in its own sandboxed child, sandbox_v2.py; first stage that rejects decides):
+  dedup        oracle_v3's dedup_name_normalised (gates): a candidate whose AST, with bound names renamed and docstrings dropped,
+               equals an earlier candidate's for the same task (in this batch, or in --seen) is duplicate and never run.
   screen       Karthik's AST screen (screen.py): imports only from jax/numpy/functools/math/typing/dataclasses, no os/open/...;
                a refused file is never run (refused). A file naming _skip_jit is not_a_kernel (oracle_v3's check).
   static       v1's kernel check (a pallas_call the output depends on, no heavy work outside it) traced at all four sizes; a
                Python error while tracing at a size is a compile error at that size (an exact-tile kernel "errors loudly" here).
+               Aliasing (issue #5 comment 7568567610), gates: jit buffer donation is rejected outright (not_a_kernel); an
+               input_output_aliases output whose out_spec index_map, evaluated over the whole grid, leaves blocks unwritten is
+               wrong (alias_coverage, per size, in stages.static.per_size). Aliasing that covers its output passes. References
+               never see a candidate's buffers: every reference and every candidate run builds its own inputs from the seed.
   lower        Pallas-to-Mosaic lowering for v6e on the CPU host at all four sizes (curation/lower_filter.py's method).
   vmem         Karthik's VMEM block-bytes estimate at all four sizes, against the kernel's own limit or 32 MiB.
   tpu_compile  --tpu-compile (SPEC_CHANGES item 3): deviceless v6e compile at all four sizes; needs jax[tpu]==0.10.2 + libtpu, on
@@ -35,19 +41,26 @@ CPU verdict: cpu_ok (send to the TPU), cpu_undecided (some stage could not decid
 undecided small sizes), or a reject class. cpu_ok never means correct.
 
 TPU half (tpu_v2.py inside a pack from make_pack_v2.py; v1's pack/shard/result design): at realistic and awkward (plus any size the
-CPU left undecided) the static check and fingerprint again, compile, the three variants against the reference; then, if correct,
+CPU left undecided) the memory pre-check (tpu_v2.memory_check: sizes.json's meta.probe[size].estimate_bytes against 24e9,
+SPEC_CHANGES item 6; without it v1's 3 x input bytes > 28e9; the rule used is recorded), the static check and fingerprint again,
+compile, the three variants against the reference; then, if correct,
 the timings at realistic in the task's own dtype (SPEC_CHANGES item 7) on the own-distribution inputs:
   speedup_vs_xla   PRIMARY (item 2): upstream JAXBench's profiler timing (jaxbench_compat.benchmark_fn: 5 warm-ups, 50 iterations,
                    device time from a Perfetto trace, wall-clock fallback), baseline median / kernel median;
   speed_vs_xla_v1  v1's median of 20 calls after 3 warm-ups, t_xla / t_kernel;
   pass             correct and speed_vs_xla_v1 >= 0.7: a column for comparison with gen-1, never a filter (item 1).
+  pallas_share, fresh_process_timing   oracle_v3's chip checks, each its own field {status, ...} (gate_speed): at least 0.5 of
+                   device time in Pallas ops (profiler trace, heuristic op matching until the audit pack calibrates it), and
+                   in-process v1 time at least 0.5 x a fresh process's (crashloop_v2 re-times each correct kernel alone). They gate
+                   the speed columns only: a fail nulls speedup / speedup_median20, sets pass false, keeps speed_ungated.
 Crash isolation: a core halt ("program continuator has halted unexpectedly" / RuntimeUnexpectedCoreHalt) ends the process right
 after its row (exit 75), so no later item becomes a fake harness_oom; each item's start goes to a .progress file first, so a
 process that dies names its suspect; the process leaves with os._exit, so it cannot hang at exit. crashloop_v2.py restarts the
 shard in a fresh process, runs suspects alone (two crashes: harness_crash) and collects from shards/, never only results/.
 
 Seeds: fresh from os.urandom on every call, three per size (inputs_v2.py: own, shifted, edge), recorded with exactly what was applied.
-On the TPU they are drawn per task per process, so a task's reference is computed once for all its candidates in that process.
+On the TPU they are drawn per task per process (decided Dec 9): every candidate of a task judged in one process sees the same
+inputs, so the task's reference is computed once there; another process (another shard, a restart, an alone re-run) draws afresh.
 Correct (v1's rule, per size and per variant): np.allclose(rtol=atol=1e-2) against the float32 precision-highest answer key, or
 error <= 2 x XLA default's own error (floor 1e-6), errors as max abs error / max|ref|. A variant whose key is not finite is
 retried one level milder, then left out (legal: false). Correct = every legal check at every size.
@@ -59,6 +72,7 @@ Verdict row: one JSON object per candidate per half. The fields the Kimi runner'
   stage                 the half: "cpu" | "tpu" | "final" (where it was decided is decided_at)
   verdict               cpu: cpu_ok | cpu_undecided | a reject class; tpu: correct | a failure class; final: either.
                         classes: not_a_kernel, compile, vmem, mosaic, runtime, timeout, wrong, backend_dependent, refused;
+                        duplicate (dedup_of names the original; not run);
                         not the kernel's fault: harness_oom, harness_crash, halt_victim (never counted), too_large_for_chip.
   correct               true | false | null (null: undecided or not the kernel's fault), at every size that half judged
   speedup               primary speedup vs XLA (= speedup_vs_xla); speedup_median20 = speed_vs_xla_v1; pass_0p7 = pass
@@ -92,6 +106,7 @@ JUDGE_FILES = ("judge_v2.py", "core_v2.py", "child_v2.py", "tpu_v2.py", "inputs_
                "outside_ops.py", "tpu_check.py", "feedback_labels.json")  # judge_sha hashes these, in order
 HALT = ("halted unexpectedly", "RuntimeUnexpectedCoreHalt")  # crashloop.py (hruday/kimi-k31)
 HALT_EXIT = 75
+MEM_CAP_BYTES = 24e9  # SPEC_CHANGES item 6: 3 x input + output + max(XLA:CPU temporaries, largest intermediate), from sizes.json
 DO_NOT_TRAIN = "# DO_NOT_TRAIN"
 
 _LAB = json.loads((HERE / "feedback_labels.json").read_text())
@@ -245,8 +260,97 @@ def error_feedback(cls: str, msg: str, size: str | None, dims: dict | None, labe
     return (TEMPLATES["at_size"].format(size=size, dims=dims_text(dims or {})) + fb) if size else fb
 
 
+def static_reject(v: str, why, size: str, dims: dict) -> tuple:
+    """(verdict, feedback) for a static rejection from core_v2.static_verdict."""
+    at = TEMPLATES["at_size"].format(size=size, dims=dims_text(dims))
+    if v == "not_a_kernel":
+        return "not_a_kernel", TEMPLATES["not_a_kernel"].format(reason=why)
+    if v == "donation":
+        return "not_a_kernel", at + TEMPLATES["donation"].format(detail=why)
+    if v == "alias_coverage":
+        return "wrong", at + TEMPLATES["alias_coverage"].format(label=LABELS["alias_coverage"], **{k: why.get(k) for k in (
+            "output", "missing", "blocks", "block_shape", "array_shape")})
+    raise ValueError(v)
+
+
+def norm_hash(code: str) -> str:
+    """oracle_v3.norm_hash (Karthik, gen2/oracle/oracle_v3.py @ 3054954), copied: sha256 of the AST with every name the file binds
+    replaced by its first-seen index and docstrings dropped; free names (min, max, jnp) kept; workload kept."""
+    tree = ast.parse(code)
+    bound = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))}
+    bound |= {n.arg for n in ast.walk(tree) if isinstance(n, ast.arg)}
+    bound |= {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
+    bound |= {a.asname for n in ast.walk(tree) if isinstance(n, (ast.Import, ast.ImportFrom)) for a in n.names if a.asname}
+    bound.discard("workload")
+    names = {}
+    canon = lambda s: names.setdefault(s, f"v{len(names)}") if s in bound else s
+    for n in ast.walk(tree):
+        body = getattr(n, "body", None)
+        if isinstance(body, list) and body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) \
+                and isinstance(body[0].value.value, str):
+            n.body = body[1:] or [ast.Pass()]
+        if isinstance(n, ast.Name):
+            n.id = canon(n.id)
+        elif isinstance(n, ast.arg):
+            n.arg = canon(n.arg)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            n.name = canon(n.name)
+        elif isinstance(n, ast.alias) and n.asname:
+            n.asname = canon(n.asname)
+        elif isinstance(n, (ast.Global, ast.Nonlocal)):
+            n.names = [canon(x) for x in n.names]
+    return hashlib.sha256(ast.dump(tree, include_attributes=False).encode()).hexdigest()
+
+
+def dedup(items: list, seen: dict | None = None) -> dict:
+    """{id: id of the earlier candidate it duplicates} within one task: same norm_hash and same task (a kernel for another task is
+    another question). Order decides the original; `seen` maps "task:norm_hash" to an id from earlier batches."""
+    first, out = dict(seen or {}), {}
+    for it in items:
+        try:
+            k = f"{it['task']}:{norm_hash(it['code'])}"
+        except SyntaxError:
+            continue
+        if k in first:
+            out[it["id"]] = first[k]
+        else:
+            first[k] = it["id"]
+    return out
+
+
+SPEED_CHECK_MIN = {"pallas_share": 0.5, "fresh_process_timing": 0.5}  # oracle_v3's PALLAS_SHARE_MIN and FRESH_MIN_RATIO
+
+
+def gate_speed(row: dict, fresh: dict | None) -> dict:
+    """oracle_v3's two chip checks on a TPU row (collect_v2.py applies this): pallas_share (measured in tpu_v2's timings) and
+    fresh_process_timing (in-process v1 time / fresh-process v1 time, the fresh row from crashloop_v2's fresh phase). Each is
+    recorded as its own field {status: pass | fail | not_run | abstain, ...}. They gate the speed columns only, never `correct`:
+    a failed one sets speedup_vs_xla, speed_vs_xla_v1 (and their aliases) to null and pass to false, keeping the measured values
+    under speed_ungated. not_run and abstain gate nothing."""
+    if row.get("verdict") != "correct":
+        return row
+    ps = row.get("pallas_share") or {"status": "not_run"}
+    if fresh is None:
+        fp = {"status": "not_run"}
+    elif fresh.get("fresh_t_kernel_s") and row.get("t_kernel_s"):
+        ratio = row["t_kernel_s"] / fresh["fresh_t_kernel_s"]
+        fp = {"status": "pass" if ratio >= SPEED_CHECK_MIN["fresh_process_timing"] else "fail", "ratio": ratio,
+              "in_process_s": row["t_kernel_s"], "fresh_process_s": fresh["fresh_t_kernel_s"]}
+    else:
+        fp = {"status": "abstain", "why": fresh.get("error") or "no timing"}
+    out = {**row, "pallas_share": ps, "fresh_process_timing": fp}
+    failed = [k for k, v in (("pallas_share", ps), ("fresh_process_timing", fp)) if v["status"] == "fail"]
+    if failed:
+        out["speed_ungated"] = {k: row.get(k) for k in ("speedup_vs_xla", "speed_vs_xla_v1", "pass")}
+        out.update(speedup_vs_xla=None, speed_vs_xla_v1=None, speed_gated_by=failed, **{"pass": False})
+        why = "; ".join(f"pallas_share {ps.get('share', 0):.2f} < 0.5" if k == "pallas_share" else
+                        f"in-process time {fp['ratio']:.2f} of a fresh process < 0.5" for k in failed)
+        out["feedback"] = (row.get("feedback") or "") + TEMPLATES["speed_not_counted"].format(why=why)
+    return out
+
+
 REJECT, ACCEPT, UNDECIDED = "reject", "accept", "undecided"
-NOT_THE_KERNEL = ("harness_oom", "harness_crash", "halt_victim", "too_large_for_chip", "pending_tpu", "cpu_undecided")
+NOT_THE_KERNEL = ("harness_oom", "harness_crash", "halt_victim", "too_large_for_chip", "pending_tpu", "cpu_undecided", "duplicate")
 
 
 def cpu_decide(st: dict, sizes: dict) -> dict:
@@ -258,6 +362,9 @@ def cpu_decide(st: dict, sizes: dict) -> dict:
 
     d = lambda s: sizes.get(s, {})
     sc = st.get("screen", {})
+    if sc.get("verdict") == "duplicate":
+        return out(REJECT, "duplicate", "screen", feedback=TEMPLATES["duplicate"].format(label=LABELS["duplicate"], of=sc["of"]),
+                   msg=sc["of"])
     if sc.get("verdict") == "syntax":
         return out(REJECT, "compile", "screen", feedback=feedback_for("compile", sc["reason"]), error="SyntaxError", msg=sc["reason"])
     if sc.get("verdict") == "refused":
@@ -278,8 +385,9 @@ def cpu_decide(st: dict, sizes: dict) -> dict:
         if stage == "setup" and v != "ok":
             return out(UNDECIDED, "cpu_undecided", stage, error="task", msg=r.get("reason", ""), alarm="setup: the task failed to load")
         if stage == "static":
-            if v == "not_a_kernel":
-                return out(REJECT, "not_a_kernel", stage, size, TEMPLATES["not_a_kernel"].format(reason=r["reason"]), msg=r["reason"])
+            if v in ("not_a_kernel", "donation", "alias_coverage"):
+                verdict, fb = static_reject(v, r["reason"], size, d(size))
+                return out(REJECT, verdict, stage, size, fb, msg=json.dumps(r["reason"]) if not isinstance(r["reason"], str) else r["reason"])
             if v == "compile":
                 return out(REJECT, "compile", stage, size, error_feedback("compile", f"{r['error']}: {r['msg']}", size, d(size)),
                            r["error"], r["msg"])
@@ -324,7 +432,7 @@ def combine(cpu: dict | None, tpu: dict | None) -> dict:
                                                                                   "correct_by_size", "jaxbench")}}
     base["part"] = "final"
     if cpu and cpu.get("decision") == REJECT:
-        return {**cpu, "part": "final", "correct": False, "pass": False}
+        return {**cpu, "part": "final", "correct": None if cpu.get("verdict") in NOT_THE_KERNEL else False, "pass": False}
     if tpu is None:
         return {**base, "verdict": "pending_tpu", "correct": None, "pass": None}
     m = lambda k: {**((cpu or {}).get(k) or {}), **(tpu.get(k) or {})}
@@ -367,7 +475,7 @@ def contract(row: dict) -> dict:
         out["correct"] = True if v == "correct" else None if v in NOT_THE_KERNEL else False
     if part == "cpu" and "correct" not in row:
         cbs = row.get("correct_by_size") or {}
-        out["correct"] = (False if row.get("decision") == REJECT else
+        out["correct"] = (None if row.get("verdict") in NOT_THE_KERNEL else False if row.get("decision") == REJECT else
                           all(v is True for v in cbs.values()) if cbs and all(v is not None for v in cbs.values()) else None)
     return out
 
@@ -446,17 +554,27 @@ def cpu_one(item: dict, a) -> dict:
            "code_sha256": sha256(item["code"]), "task_sha256": sha256(item["task_code"]),
            "sizes_sha256": sha256(json.dumps(item["sizes"], sort_keys=True)), "do_not_train": DO_NOT_TRAIN in item["code"],
            "seeds": seeds, "labels_status": LABELS_STATUS}
-    st = {"screen": screen_row(item["code"])}
+    st = {"screen": {"verdict": "duplicate", "of": item["dedup_of"]} if item.get("dedup_of") else screen_row(item["code"])}
+    try:
+        row["norm_hash"] = norm_hash(item["code"])
+    except SyntaxError:
+        pass
     res = {}
     if st["screen"]["verdict"] == "ok":
         payload = {"task": item["task"], "task_code": item["task_code"], "sizes": item["sizes"], "code": item["code"], "seeds": seeds,
-                   "tpu_compile": a.tpu_compile, "early_exit": not a.all_stages, "topology": a.topology}
+                   "tpu_compile": a.tpu_compile, "early_exit": not a.all_stages, "topology": a.topology,
+                   "stop_after": getattr(a, "stop_after", None)}
         for attempt in range(2):  # a crashed child is retried once; two crashes is harness_crash (the team's two-crash rule)
             res = sandbox_v2.run(payload, a.timeout, py=a.py, isolation=a.isolation)
             if not (res["end"] == "exit" and res["rc"] not in (0, None) and not any(r.get("stage") == "done" for r in res["rows"])):
                 break
         for r in res["rows"]:
             st[r["stage"]] = r
+        if payload["stop_after"] and any(r["stage"] == "done" for r in res["rows"]):  # later stages were not asked for
+            order = ("setup", "static", "lower", "vmem", "tpu_compile", "interpret", "consistency")
+            for later in order[order.index(payload["stop_after"]) + 1:]:
+                st.setdefault(later, {"verdict": "off"})
+            row["stopped_after"] = payload["stop_after"]
         st["_end"] = {k: res.get(k) for k in ("end", "rc", "stderr_tail")}
     dec = cpu_decide(st, sizes)
     if dec["alarm"].endswith("crash") and res.get("rc"):
@@ -478,6 +596,15 @@ def cmd_cpu(a) -> None:
     items = load_items(a.items)
     out = pathlib.Path(a.out)
     done = {r["id"] for r in read_rows(out)} if out.exists() else set()
+    seen = {}
+    if getattr(a, "seen", None):  # "task:norm_hash id" per line, from earlier batches (rows carry norm_hash)
+        for l in pathlib.Path(a.seen).read_text().splitlines():
+            if l.strip():
+                k, _, v = l.strip().partition(" ")
+                seen[k] = v or "an earlier batch"
+    if not getattr(a, "no_dedup", False):
+        for i, of in dedup(items, seen).items():
+            next(x for x in items if x["id"] == i)["dedup_of"] = of
     todo = [i for i in items if i["id"] not in done]
     a.commit = judge_commit()
     with out.open("a") as f, cf.ThreadPoolExecutor(a.workers) as ex:
@@ -511,6 +638,8 @@ def _cpu_flags(p) -> None:
     p.add_argument("--timeout", type=float, default=CPU_TIMEOUT_S); p.add_argument("--py", default=sys.executable)
     p.add_argument("--tpu-compile", action="store_true", help="the deviceless v6e compile stage (needs jax[tpu] + libtpu; GCP only)")
     p.add_argument("--topology", default="v6e:1x1")
+    p.add_argument("--stop-after", choices=("static", "lower", "vmem", "tpu_compile", "interpret"),
+                   help="stop after this stage (replays of the compile stages); later stages count as off")
     p.add_argument("--all-stages", action="store_true", help="keep running stages after one rejects (audits)")
     p.add_argument("--isolation", default="auto", choices=("auto", "sandbox-exec", "bwrap", "unshare", "none"),
                    help="none only for tests on code you wrote yourself")
@@ -525,6 +654,7 @@ def main(argv=None) -> None:
     p = sub.add_parser("cpu"); p.add_argument("items", nargs="?"); p.add_argument("out", nargs="?")
     p.add_argument("--candidates", help="same as ITEMS (the Kimi runner's name)"); p.add_argument("--out", dest="out_flag")
     p.add_argument("--workers", type=int, default=2)
+    p.add_argument("--seen", help="dedup against earlier batches: lines 'task:norm_hash [id]'"); p.add_argument("--no-dedup", action="store_true")
     _cpu_flags(p)
     p = sub.add_parser("tpu", add_help=False)
     p = sub.add_parser("combine"); p.add_argument("cpu"); p.add_argument("tpu"); p.add_argument("out")

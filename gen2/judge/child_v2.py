@@ -3,7 +3,8 @@ per stage to the real stdout as soon as the stage ends, so a later timeout or cr
 protocol). The candidate's own prints go to stderr. Stages and their order: judge_v2.py's docstring. The decision is made by the
 parent (judge_v2.cpu_decide) from these rows; with early_exit the child stops at the first stage that rejects.
 
-Payload: {"task", "task_code", "sizes", "code", "seeds": {size: {variant: seed}}, "tpu_compile": bool, "topology", "early_exit"}
+Payload: {"task", "task_code", "sizes", "code", "seeds": {size: {variant: seed}}, "tpu_compile": bool, "topology", "early_exit",
+          "stop_after": a stage name or null}
 """
 import json, os, pathlib, sys, tempfile, time
 
@@ -21,6 +22,10 @@ def main() -> None:
         import core_v2 as C
         out.write("@@" + C.dumps({"stage": stage, "s": round(time.time() - t0, 3), **kw}) + "\n")
         out.flush()
+        if stage == p.get("stop_after"):  # replays that measure the compile stages only (replay_labelled.py)
+            out.write("@@" + C.dumps({"stage": "done", "s": 0, "stopped_after": stage}) + "\n")
+            out.flush()
+            os._exit(0)
 
     t0 = time.time()
     import core_v2 as C
@@ -48,9 +53,9 @@ def main() -> None:
         cand = tc.load(p["code"], "cand", d)
         for size in SIZES:
             per[size] = C.static_check(cand, abstract[size])
-            if not per[size]["is_kernel"]:
-                emit("static", t0, verdict="not_a_kernel", size=size, reason=per[size]["reason"],
-                     per_size={s: _brief(r) for s, r in per.items()})
+            v, why = C.static_verdict(per[size])
+            if v != "ok":
+                emit("static", t0, verdict=v, size=size, reason=why, per_size={s: _brief(r) for s, r in per.items()})
                 return
     except BaseException as e:  # noqa: BLE001  SystemExit at module top level is the candidate's failure too
         if isinstance(e, KeyboardInterrupt):
@@ -218,8 +223,8 @@ def main() -> None:
 
 
 def _brief(r: dict) -> dict:
-    return {k: r[k] for k in ("is_kernel", "reason", "pallas_calls", "outside_disallowed", "outside_metadata_ok", "aliases", "vmem",
-                              "jaxpr_fp") if k in r}
+    return {k: r[k] for k in ("is_kernel", "reason", "pallas_calls", "outside_disallowed", "outside_metadata_ok", "aliases", "donation",
+                              "alias_coverage", "kernel_names", "vmem", "jaxpr_fp") if k in r}
 
 
 if __name__ == "__main__":

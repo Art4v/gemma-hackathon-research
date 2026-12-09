@@ -5,7 +5,8 @@
 Rows are read from shards/*.jsonl (never only results/: a process that judged everything and was then killed leaves its rows only
 there, crashloop.py's Nov 11 lesson). Per id: halt_victim rows never count; a row from an alone re-run (shards/alone.jsonl, written
 by crashloop_v2.py) overrides the shard rows; otherwise the last row wins. Valid: every manifest item has exactly one resolved row,
-every row carries the manifest's judge_sha. verdicts/ gets the TPU rows (what the Kimi runner's adapter reads); final/ gets the
+every row carries the manifest's judge_sha. oracle_v3's speed checks are applied here (judge_v2.gate_speed: pallas_share from
+the row, fresh_process_timing against shards/fresh.jsonl). verdicts/ gets the TPU rows (what the Kimi runner's adapter reads); final/ gets the
 combined CPU + TPU rows when the pack carries cpu_rows.jsonl. Pure: no JAX.
 """
 import collections, json, pathlib, statistics, sys
@@ -36,6 +37,8 @@ def check(pack: pathlib.Path) -> tuple:
     shard_rows = [r for f in sorted((pack / "shards").glob("*of*.jsonl")) for r in _rows(f)]
     alone = _rows(pack / "shards" / "alone.jsonl")
     res = resolve(shard_rows, alone)
+    fresh = {r["id"]: r for r in _rows(pack / "shards" / "fresh.jsonl") if not r.get("meta") and "id" in r}
+    res = {i: J.gate_speed(r, fresh.get(i)) for i, r in res.items()}
     want = [i["id"] for i in m["items"]]
     victims = collections.Counter(r["id"] for r in shard_rows if r.get("verdict") == "halt_victim")
     s = {"round": m["round"], "pack_id": m["pack_id"], "judge_sha": m["judge_sha"], "n_items": len(want), "n_rows": len(res),
@@ -59,6 +62,9 @@ def check(pack: pathlib.Path) -> tuple:
              median_speedup_v1_correct=statistics.median(sp1) if sp1 else None,
              median_speedup_by_dtype={k: statistics.median(v) for k, v in by_dtype.items()},
              timing_methods=dict(collections.Counter(r.get("timing_method") for r in corr)),
+             speed_checks={k: dict(collections.Counter((r.get(k) or {}).get("status") for r in corr)) for k in
+                           ("pallas_share", "fresh_process_timing")},
+             n_speed_gated=sum(bool(r.get("speed_gated_by")) for r in corr),
              strict_vs_jaxbench={f"strict={a} jaxbench={b}": n for (a, b), n in sorted(jb.items(), key=str)})
     return s, rows
 

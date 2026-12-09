@@ -12,6 +12,15 @@
   },
   {
    "task": "matmul_epilogue",
+   "case": "alias_skip_last_tile",
+   "expect": "detect",
+   "planted": "output aliased to a zero-filled input and the grid stops one N tile short, so the last column tile keeps the prefill",
+   "where": "static (alias_coverage)",
+   "kernel": "kernels/matmul_epilogue/alias_skip_last_tile.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
    "case": "correct_exact_tile",
    "expect": "loud_awkward",
    "planted": "exact tiles only: raises ValueError when M, N or K is not a multiple of its tile",
@@ -143,6 +152,15 @@
    "planted": "",
    "where": null,
    "kernel": "kernels/row_softmax/correct_padded.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "alias_skip_last_tile",
+   "expect": "detect",
+   "planted": "output aliased to a zero-filled input and the grid stops one row block short, so the last tile keeps the prefill",
+   "where": "static (alias_coverage)",
+   "kernel": "kernels/row_softmax/alias_skip_last_tile.py",
    "karthik": false
   },
   {
@@ -287,6 +305,15 @@
    "planted": "",
    "where": null,
    "kernel": "kernels/rmsnorm/correct_padded.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "alias_skip_last_tile",
+   "expect": "detect",
+   "planted": "output aliased to a zero-filled input and the grid stops one row block short, so the last tile keeps the prefill",
+   "where": "static (alias_coverage)",
+   "kernel": "kernels/rmsnorm/alias_skip_last_tile.py",
    "karthik": false
   },
   {

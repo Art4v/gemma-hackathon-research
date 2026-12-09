@@ -17,6 +17,15 @@ import judge_v2 as J  # noqa: E402
 import make_pack_v2  # noqa: E402
 
 
+README_EXTRA = """
+**DO_NOT_TRAIN.** This is the judge v2 audit: every kernel and task module in pack.json is a test fixture for the judge (planted
+bugs, mutants and correct kernels on four toy tasks, gen2/judge/audit/ on branch gen2/judge). None of it may become training
+data or be shown to a teacher; every file carries `# DO_NOT_TRAIN`. Each candidate checks all four sizes on the chip. To score
+the run, compare verdicts/ with the `expect` of each case in gen2/judge/audit/cases.json (ids are task/case/t0); backend_branch
+is expected to be caught here (not_a_kernel or backend_dependent) and m_precision_default to be wrong on the chip.
+"""
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out"); ap.add_argument("--round", default="audit-v2-1"); ap.add_argument("--owner", default="judge-audit")
@@ -37,7 +46,8 @@ def main(argv=None) -> None:
     if cpu_path.exists():  # the first CPU repeat of each case, renamed to the pack's ids
         cpu = [{**r, "id": r["id"].rsplit("/", 1)[0] + "/t0"} for r in J.read_rows(cpu_path) if r["id"].endswith("/r0")]
     m = make_pack_v2.build(items, pathlib.Path(a.out), round_id=a.round, pack_id=f"{a.round}-p000", owner=a.owner, shards=a.shards,
-                           cpu_rows=cpu, include_all=True, sizes_to_check=list(J.SIZES) if a.sizes == "all" else None)
+                           cpu_rows=cpu, include_all=True, sizes_to_check=list(J.SIZES) if a.sizes == "all" else None,
+                           readme_extra=README_EXTRA)
     print(f"{a.out}: {m['n_items']} audit items, judge_sha {m['judge_sha']}; run `bash run.sh` on a v6e, return on {m['results_branch']}")
 
 

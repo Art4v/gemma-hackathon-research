@@ -27,7 +27,7 @@ sys.path[:0] = [str(HERE)]
 import judge_v2 as J  # noqa: E402
 
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
-EXTRA_FILES = ("crashloop_v2.py", "collect_v2.py")
+EXTRA_FILES = ("crashloop_v2.py", "collect_v2.py", "sandbox_v2.py", "sandbox_profile.py")
 
 RUN_SH = r'''#!/usr/bin/env bash
 # judge v2 TPU pack __PACK__ (round __ROUND__, __OWNER__): __N_ITEMS__ items, __SHARDS__ shard(s); judge_sha __JUDGE_SHA__.
@@ -46,6 +46,10 @@ bad = [p for p, h in m["files"].items() if not pathlib.Path(p).is_file() or hash
 sys.exit(f"refusing to run: changed or missing since the pack was built: {bad}" if bad else 0)
 EOF
 export JUDGE_COMMIT=__COMMIT__ PYTHONDONTWRITEBYTECODE=1
+# the candidate sandbox must block the network (metadata server included), $HOME and exec before anything runs (Dec 9)
+"$PY" judge/judge_v2.py sandbox-selfcheck > logs_sandbox_selfcheck.json || {
+  echo "refusing to run: judge/judge_v2.py sandbox-selfcheck failed (logs_sandbox_selfcheck.json); install bubblewrap or allow" \
+       "unprivileged user namespaces, then rerun" >&2; exit 1; }
 VM_CHECKS=1
 if [ "${ORACLE_ON_COLAB:-}" = 1 ]; then  # as v1: Colab runs as root and holds no credentials of ours (oracle/colab.sh)
   echo "ORACLE_ON_COLAB=1: Cloud VM security checks skipped (no project credentials in a Colab session); file check done above" >&2
@@ -75,8 +79,32 @@ exec "$PY" judge/crashloop_v2.py . --shards __SHARDS__ --timeout __TIMEOUT__ $SM
 '''
 
 
+README = """# judge v2 TPU pack {pack} (round {round})
+
+{n} candidates, judge_sha {sha}, {shards} shard(s). Self-contained: nothing outside this folder is read.
+{extra}
+## Run (on a TPU v6e VM, as a user with no sudo and the metadata server blocked; on-demand only, post on #5 first)
+
+    bash run.sh            # or: bash run.sh --cpu-smoke   (CPU, interpret mode, small sizes: plumbing only)
+
+run.sh refuses to start if any file differs from MANIFEST.json, if `judge/judge_v2.py sandbox-selfcheck` fails, or if the VM
+security checks fail (v1's: metadata token reachable, passwordless sudo, container socket, admin group). It pins jax[tpu]==0.10.2,
+then judge/crashloop_v2.py runs the shards, restarts a shard in a fresh process after a core halt, runs suspects alone, and
+collects. It is resumable: rerun after any stop.
+
+## Expected outputs (return all of them on branch {results})
+
+- `verdicts/{pack}.jsonl`: one TPU verdict row per candidate (the rows the Kimi runner's adapter reads).
+- `final/{pack}.jsonl`: CPU and TPU rows combined (when cpu_rows.jsonl is present).
+- `summary.json`: validity against MANIFEST.json, verdict counts, speedups.
+- `shards/`, `logs/`, `crashloop.json`, `logs_sandbox_selfcheck.json`: raw rows and logs.
+
+Row fields: judge/judge_v2.py's docstring.
+"""
+
+
 def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner: str, shards: int = 1, timeout: int = J.TIMEOUT_S,
-          cpu_rows: list | None = None, include_all: bool = False, sizes_to_check: list | None = None) -> dict:
+          cpu_rows: list | None = None, include_all: bool = False, sizes_to_check: list | None = None, readme_extra: str = "") -> dict:
     """sizes_to_check: every item checks these sizes on the chip (audits); default: realistic and awkward plus CPU-undecided ones."""
     for name, v in (("round", round_id), ("pack_id", pack_id)):
         if not ID.fullmatch(v or ""):
@@ -113,6 +141,8 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
         sh = sh.replace(k, v)
     (out / "run.sh").write_text(sh)
     (out / "run.sh").chmod(0o755)
+    (out / "README.md").write_text(README.format(pack=pack_id, round=round_id, n=len(pack_items), sha=sha, results=results,
+                                                 shards=shards, extra=readme_extra))
     m = {"round": round_id, "pack_id": pack_id, "owner": owner, "judge_sha": sha, "judge_commit": commit, "n_items": len(pack_items),
          "shards": shards, "timeout_s": timeout, "results_branch": results, "results": f"verdicts/{pack_id}.jsonl",
          "labels_status": J.LABELS_STATUS,

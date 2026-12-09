@@ -4,7 +4,7 @@ Everything that runs a candidate is here: loading a task and its sizes, the stat
 CPU host, the deviceless v6e compile, the reference (answer key, XLA default, variant legality) and the candidate's checks at one
 size, and the two timings. Imported only after the platform is chosen (init).
 """
-import contextlib, hashlib, json, pathlib, re, sys, tempfile
+import collections, contextlib, hashlib, json, pathlib, re, sys, tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE)]
@@ -108,6 +108,92 @@ def aliases(jaxpr, out: list) -> list:
     return out
 
 
+def _pallas_eqns(jaxpr, out: list) -> list:
+    for e in jaxpr.eqns:
+        if e.primitive.name == "pallas_call":
+            out.append(e)
+            continue
+        for p in e.params.values():
+            for s in (p if isinstance(p, (list, tuple)) else [p]):
+                j = getattr(s, "jaxpr", s)
+                if hasattr(j, "eqns"):
+                    _pallas_eqns(j, out)
+    return out
+
+
+def kernel_names(jaxpr) -> list:
+    """The Python names of the kernel bodies (for pallas_share's op matching on the chip's trace)."""
+    out = []
+    for e in _pallas_eqns(jaxpr, []):
+        info = getattr(e.params.get("jaxpr"), "debug_info", None)
+        src = getattr(info, "func_src_info", None) or ""
+        if src:
+            out.append(src.split(" at ")[0])
+        if e.params.get("name"):
+            out.append(str(e.params["name"]))
+    return sorted(set(out))
+
+
+MAX_GRID_POINTS = 4_000_000
+
+
+def _block_sizes(block_shape):
+    out = []
+    for b in block_shape:
+        if isinstance(b, int):
+            out.append(b)
+        elif b is None or type(b).__name__ == "Squeezed":
+            out.append(1)
+        elif type(b).__name__ == "Blocked":
+            out.append(int(b.block_size))
+        else:  # Element, BoundedSlice: offsets in elements, not blocks
+            return None
+    return out
+
+
+def alias_coverage(jaxpr) -> list:
+    """For every pallas_call output that is aliased to an input (input_output_aliases): enumerate the grid, evaluate the output's
+    index_map, and check the blocks written cover the whole output, remainder blocks included (Karthik's side, issue #5 comment
+    7568567610). An aliased output keeps the input's contents wherever the kernel does not write, so a block the grid never
+    visits is silently stale. Writes skipped inside the kernel (pl.when) are not visible here; numerics catch those.
+    Each entry: {output, input, status: pass | fail | abstain, blocks, missing, why}."""
+    from jax._src import core as jcore
+    out = []
+    for e in _pallas_eqns(jaxpr, []):
+        al = e.params.get("input_output_aliases") or ()
+        if not al:
+            continue
+        gm = e.params["grid_mapping"]
+        grid = tuple(gm.grid)
+        for i_in, o in al:
+            entry = {"output": int(o), "input": int(i_in)}
+            if gm.num_index_operands or getattr(gm, "num_dynamic_grid_bounds", 0) or not all(isinstance(g, int) for g in grid):
+                out.append({**entry, "status": "abstain", "why": "scalar prefetch or a dynamic grid: data-dependent index_map"})
+                continue
+            n = int(np.prod(grid)) if grid else 1
+            if n > MAX_GRID_POINTS:
+                out.append({**entry, "status": "abstain", "why": f"{n} grid points"})
+                continue
+            bm = list(gm.block_mappings)[gm.num_inputs + o]
+            bs, shape = _block_sizes(bm.block_shape), tuple(bm.array_aval.shape)
+            if bs is None or len(bs) != len(shape):
+                out.append({**entry, "status": "abstain", "why": f"block shape {bm.block_shape} is not blocked"})
+                continue
+            ij = bm.index_map_jaxpr
+            idx = [jnp.asarray(x.reshape(-1), jnp.int32) for x in np.indices(grid)] if grid else []
+            f = lambda *g: jcore.eval_jaxpr(ij.jaxpr, ij.consts, *g)
+            res = jax.vmap(f)(*idx) if idx else f()
+            cols = [np.broadcast_to(np.asarray(r), (n,)) for r in res]
+            got = {tuple(int(c[k]) for c in cols) for k in range(n)} if cols else {()}
+            need = [-(-d // b) for d, b in zip(shape, bs)]
+            covered = {t for t in got if all(0 <= t[d] < need[d] for d in range(len(need)))}
+            total = int(np.prod(need)) if need else 1
+            missing = total - len(covered)
+            out.append({**entry, "status": "pass" if missing == 0 else "fail", "blocks": total, "missing": missing,
+                        "block_shape": bs, "array_shape": list(shape)})
+    return out
+
+
 def trace(cand, abstract):
     return jax.make_jaxpr(cand.workload)(*abstract)
 
@@ -116,7 +202,26 @@ def static_check(cand, abstract) -> dict:
     """v1's kernel check on the jaxpr at these shapes, plus aliases, the VMEM estimate and the fingerprint."""
     cj = trace(cand, abstract)
     kc = J.kernel_check(cj.jaxpr)
-    return {**kc, "aliases": aliases(cj.jaxpr, []), "vmem": vmem.estimate(cj.jaxpr, np), "jaxpr_fp": fingerprint(cj)}
+    al = aliases(cj.jaxpr, [])
+    try:
+        cov = alias_coverage(cj.jaxpr)
+    except Exception as e:  # noqa: BLE001  the judge's own failure abstains; it is never the kernel's compile error
+        cov = [{"status": "abstain", "why": f"coverage check failed: {type(e).__name__}: {str(e)[:300]}"}]
+    return {**kc, "aliases": al, "donation": [a for a in al if "donated_invars" in a], "alias_coverage": cov,
+            "kernel_names": kernel_names(cj.jaxpr), "vmem": vmem.estimate(cj.jaxpr, np), "jaxpr_fp": fingerprint(cj)}
+
+
+def static_verdict(sc: dict) -> tuple:
+    """(verdict, detail) of one size's static check: ok, not_a_kernel (the kernel check), donation (jit buffer donation, rejected
+    outright: Dec 9), or alias_coverage (an aliased output the grid does not fully write)."""
+    if not sc["is_kernel"]:
+        return "not_a_kernel", sc["reason"]
+    if sc["donation"]:
+        return "donation", "; ".join(sc["donation"])
+    bad = [c for c in sc["alias_coverage"] if c["status"] == "fail"]
+    if bad:
+        return "alias_coverage", bad[0]
+    return "ok", ""
 
 
 # ---- TPU lowering on a CPU host (curation/lower_filter.py's method) ----
@@ -358,7 +463,8 @@ def check_size(task, cand, compiled, size: str, ref: dict, stage: dict) -> tuple
 
 # ---- timing (TPU) ----
 
-def timings(task, cand, size: str = "realistic", dtype: str = "bfloat16", seed: int = 0, jaxbench_timing: bool = True) -> dict:
+def timings(task, cand, size: str = "realistic", dtype: str = "bfloat16", seed: int = 0, jaxbench_timing: bool = True,
+            names: list | None = None) -> dict:
     """Both timing columns on the own-distribution inputs at `size` in `dtype`.
     primary (SPEC_CHANGES item 2): upstream JAXBench's benchmark_fn, 5 warm-ups and 50 iterations, device time from the profiler
       (wall-clock fallback), speedup_vs_xla = baseline median / kernel median;
@@ -380,6 +486,11 @@ def timings(task, cand, size: str = "realistic", dtype: str = "bfloat16", seed: 
            "t_kernel_s": t_k[0], "t_kernel_p10_s": t_k[1], "t_kernel_p90_s": t_k[2],
            "t_xla_s": t_x[0], "t_xla_p10_s": t_x[1], "t_xla_p90_s": t_x[2],
            "speed_vs_xla_v1": t_x[0] / t_k[0] if t_k[0] else None}
+    if names is not None:
+        try:
+            out["pallas_share"] = pallas_share(f_k, xs, names)
+        except Exception as e:  # noqa: BLE001  the profiler failing is the harness's, never the kernel's
+            out["pallas_share"] = {"status": "abstain", "why": f"{type(e).__name__}: {str(e)[:300]}"}
     if jaxbench_timing:
         jax.clear_caches()
         b = jb.benchmark_fn(task.mod.workload, xs, label="baseline")
@@ -392,6 +503,51 @@ def timings(task, cand, size: str = "realistic", dtype: str = "bfloat16", seed: 
                    kernel_median_ms=k["median_ms"], baseline_median_ms=b["median_ms"],
                    kernel_wall_median_ms=k["wall_clock_median_ms"], baseline_wall_median_ms=b["wall_clock_median_ms"])
     return out
+
+
+def _is_pallas_op(name: str, names: list) -> bool:
+    n = name.lower()
+    return any(k and k.lower() in n for k in names) or any(t in n for t in ("custom-call", "custom_call", "mosaic", "pallas"))
+
+
+def pallas_share(f, xs, names: list, iters: int = 10) -> dict:
+    """oracle_v3's pallas_share check, measured (Karthik's oracle_v3 checks it only on stub evidence): device time of ops that
+    look like the Pallas kernel (a kernel-body name, a custom-call or Mosaic op) over the device time of the whole jit call, from a
+    jax.profiler Perfetto trace of `iters` calls. A heuristic until calibrated on a chip (the audit pack): the row keeps the top
+    op names so the matching can be checked. pass if share >= 0.5 (oracle_v3's PALLAS_SHARE_MIN)."""
+    import glob, gzip, shutil, tempfile
+    d = tempfile.mkdtemp(prefix="jv2_share_")
+    try:
+        for _ in range(2):
+            jax.block_until_ready(f(*xs))
+        with jax.profiler.trace(d, create_perfetto_link=False, create_perfetto_trace=True):
+            for _ in range(iters):
+                jax.block_until_ready(f(*xs))
+        files = glob.glob(f"{d}/**/perfetto_trace.json.gz", recursive=True)
+        if not files:
+            return {"status": "abstain", "why": "no perfetto trace"}
+        with gzip.open(files[0], "rt") as fh:
+            data = json.load(fh)
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    ev = data.get("traceEvents", data) if isinstance(data, dict) else data
+    meta = lambda kind: {(e.get("pid"), e.get("tid")) if kind == "thread_name" else e.get("pid"): (e.get("args") or {}).get("name", "")
+                         for e in ev if isinstance(e, dict) and e.get("ph") == "M" and e.get("name") == kind}
+    pname, tname = meta("process_name"), meta("thread_name")
+    dev = {p for p, n in pname.items() if "TPU" in n or "/device:" in n}
+    timed = [e for e in ev if isinstance(e, dict) and e.get("pid") in dev and e.get("dur", 0) > 0]
+    mods = [e for e in timed if "module" in tname.get((e["pid"], e.get("tid")), "").lower()]
+    ops = [e for e in timed if "ops" in tname.get((e["pid"], e.get("tid")), "").lower()]
+    device = sum(e["dur"] for e in mods) or sum(e["dur"] for e in ops)
+    if not device:
+        return {"status": "abstain", "why": "no device events in the trace", "threads": sorted(set(tname.values()))[:20]}
+    pal = sum(e["dur"] for e in ops if _is_pallas_op(e.get("name", ""), names))
+    top = collections.Counter()
+    for e in ops:
+        top[e.get("name", "")] += e["dur"]
+    share = pal / device
+    return {"status": "pass" if share >= 0.5 else "fail", "share": share, "pallas_device_s": pal / 1e6, "device_s": device / 1e6,
+            "kernel_names": names, "top_ops_us": dict(top.most_common(10)), "min_share": 0.5}
 
 
 def dumps(x) -> str:

@@ -11,6 +11,7 @@ The logic of crashloop.py (hruday/kimi-k31: kimi/tpu/crashloop.py), moved onto t
     started item with no row is the suspect, set aside in shards/<i>ofN.skip, and the shard restarts without it;
   - then every suspect runs alone in a fresh process (rows to shards/alone.jsonl, which override shard rows in collect_v2.py). A
     crash suspect that crashes alone too gets a harness_crash row (two crashes, the team rule) and is excluded.
+  - then every correct kernel is re-timed alone in a fresh process (oracle_v3's fresh_process_timing; --no-fresh-timing skips);
   - finally collect_v2.py writes verdicts/, final/ and summary.json.
 """
 import argparse, json, os, pathlib, subprocess, sys, threading, time
@@ -155,6 +156,22 @@ def run_alone(a, pack: pathlib.Path, ids: list, crash_ids: set) -> dict:
     return res
 
 
+def fresh_phase(a, pack: pathlib.Path) -> dict:
+    """oracle_v3's fresh_process_timing: every correct kernel re-timed alone in a fresh process (the chip is free once the shards
+    are done), rows to shards/fresh.jsonl; collect_v2.py compares them with the in-process times."""
+    import collect_v2
+    shard_rows = [r for f in sorted((pack / "shards").glob("*of*.jsonl")) for r in _lines(f)]
+    res = collect_v2.resolve(shard_rows, _lines(pack / "shards" / "alone.jsonl"))
+    out = pack / "shards" / "fresh.jsonl"
+    have = row_ids(out)
+    got = {}
+    for sid in sorted(i for i, r in res.items() if r.get("verdict") == "correct" and i not in have):
+        rc = run_watched(_cmd(a, pack, out, ["--only", sid, "--fresh-timing"]), _env(0, 1, a.cpu_smoke), pack / "logs" / "fresh.log",
+                         [out, pathlib.Path(str(out) + ".progress")], a.timeout + HANG_GRACE_S)
+        got[sid] = rc
+    return got
+
+
 def _task_of(pack: pathlib.Path, sid: str) -> str | None:
     for it in json.loads((pack / "pack.json").read_text())["items"]:
         if it["id"] == sid:
@@ -166,6 +183,7 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("pack"); ap.add_argument("--shards", type=int, default=1); ap.add_argument("--cpu-smoke", action="store_true")
     ap.add_argument("--timeout", type=int, default=J.TIMEOUT_S); ap.add_argument("--max-restarts", type=int, default=50)
+    ap.add_argument("--no-fresh-timing", action="store_true", help="skip oracle_v3's fresh_process_timing re-runs")
     a = ap.parse_args(argv)
     pack = pathlib.Path(a.pack).resolve()
     (pack / "shards").mkdir(exist_ok=True); (pack / "logs").mkdir(exist_ok=True)
@@ -178,7 +196,8 @@ def main(argv=None) -> None:
     crash = {s for r in report.values() for s in r["suspects"]}
     halts = [s for r in report.values() for s in r["halt_followups"]]
     alone = run_alone(a, pack, [*sorted(crash), *halts], crash)
-    (pack / "crashloop.json").write_text(json.dumps({"shards": report, "alone": alone}, indent=1) + "\n")
+    fresh = {} if a.no_fresh_timing else fresh_phase(a, pack)
+    (pack / "crashloop.json").write_text(json.dumps({"shards": report, "alone": alone, "fresh_timing": fresh}, indent=1) + "\n")
     import collect_v2
     try:
         collect_v2.main([str(pack)])

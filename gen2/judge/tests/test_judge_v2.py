@@ -224,6 +224,66 @@ class Packs(unittest.TestCase):
             self.assertEqual(s["halt_victim_rows_dropped"], 1)
 
 
+class OracleV3Checks(unittest.TestCase):
+    def test_dedup_by_normalised_ast_within_a_task(self):
+        a = "def workload(x):\n    y = x + 1\n    return y\n"
+        b = "def workload(x):\n    \"\"\"doc\"\"\"\n    zz = x + 1\n    return zz\n"
+        c = "def workload(x):\n    y = x + 2\n    return y\n"
+        items = [{"id": "1", "task": "t", "code": a}, {"id": "2", "task": "t", "code": b}, {"id": "3", "task": "t", "code": c},
+                 {"id": "4", "task": "u", "code": b}]
+        self.assertEqual(J.dedup(items), {"2": "1"})
+        self.assertEqual(J.dedup(items[2:3], {f"t:{J.norm_hash(c)}": "old"}), {"3": "old"})
+        d = J.cpu_decide({"screen": {"verdict": "duplicate", "of": "1"}}, SIZES)
+        self.assertEqual((d["decision"], d["verdict"]), ("reject", "duplicate"))
+        self.assertIsNone(J.contract({"part": "cpu", "decision": "reject", "verdict": "duplicate"})["correct"])
+
+    def test_speed_gate(self):
+        row = {"verdict": "correct", "t_kernel_s": 1.0, "speedup_vs_xla": 2.0, "speed_vs_xla_v1": 1.5, "pass": True, "feedback": "correct: 2.00x XLA",
+               "pallas_share": {"status": "pass", "share": 0.9}}
+        ok = J.gate_speed(row, {"fresh_t_kernel_s": 1.2})
+        self.assertEqual((ok["fresh_process_timing"]["status"], ok["speedup_vs_xla"]), ("pass", 2.0))
+        bad = J.gate_speed(row, {"fresh_t_kernel_s": 3.0})
+        self.assertEqual((bad["fresh_process_timing"]["status"], bad["speedup_vs_xla"], bad["pass"], bad["speed_gated_by"]),
+                         ("fail", None, False, ["fresh_process_timing"]))
+        self.assertEqual(bad["speed_ungated"]["speedup_vs_xla"], 2.0)
+        self.assertEqual(J.gate_speed({**row, "pallas_share": {"status": "abstain"}}, None)["speedup_vs_xla"], 2.0)
+        self.assertEqual(J.gate_speed({**row, "pallas_share": {"status": "fail", "share": 0.2}}, None)["speed_gated_by"], ["pallas_share"])
+
+    def test_static_reject_feedback(self):
+        v, fb = J.static_reject("alias_coverage", {"output": 0, "missing": 1, "blocks": 8, "block_shape": [8, 4], "array_shape": [64, 4]},
+                                "small", {"R": 64})
+        self.assertEqual(v, "wrong")
+        self.assertIn("1 of 8 blocks", fb)
+        self.assertEqual(J.static_reject("donation", "pjit donated_invars=[True]", "small", {})[0], "not_a_kernel")
+
+
+class Memory(unittest.TestCase):
+    def test_sizes_json_estimate_wins_and_rule_is_recorded(self):
+        import tpu_v2
+        sz = {"meta": {"probe": {"realistic": {"estimate_bytes": 25e9}}}}
+        m = tpu_v2.memory_check(sz, "realistic", 10)
+        self.assertEqual((m["rule"], m["too_large"]), ("spec_change_6", True))
+        m = tpu_v2.memory_check({}, "realistic", 10e9)
+        self.assertEqual((m["rule"], m["too_large"]), ("v1_3x_input", True))
+        self.assertFalse(tpu_v2.memory_check(sz, "awkward", 1e9)["too_large"])
+
+
+class Replay(unittest.TestCase):
+    def test_adapter_and_labels(self):
+        import replay_labelled as R
+        its, skipped = R.to_judge_items([
+            {"key": "k1", "task": "t", "ref": "def create_inputs(dtype=None):\n    return ()\ndef workload():\n    return 0\n",
+             "code": "x", "chip": "mosaic", "chip_stage": "compile"},
+            {"key": "k2", "task": "t", "ref": "f = jax.jit(workload, static_argnums=(1,))", "code": "x", "chip": "pass"}], "chip")
+        self.assertEqual([i["id"] for i in its], ["k1"])
+        self.assertEqual(skipped[0]["key"], "k2")
+        self.assertIn("DTYPE = \"asis\"", its[0]["task_code"])
+        self.assertEqual(R.chip_class("compile", "static"), "chip_compile")
+        self.assertEqual(R.chip_class("mosaic", "compile"), "chip_failed_compile")
+        t = R.table([{"id": "k1", "decision": "reject", "decided_at": "tpu_compile"}], {"k1": ("mosaic", "compile")})
+        self.assertEqual((t["chip_failed_compile"], t["chip_failed_compile_caught"], t["caught_by_stage"]), (1, 1, {"tpu_compile": 1}))
+
+
 class CrashLoop(unittest.TestCase):
     def test_suspects_from_progress(self):
         with tempfile.TemporaryDirectory() as d:
@@ -277,6 +337,18 @@ class JaxSide(unittest.TestCase):
             b = self.C.fingerprint(self.C.trace(cand, t.abstract("small")))
         self.assertEqual(a, b)
         self.assertNotEqual(a, self.C.fingerprint(self.C.trace(cand, t.abstract("small_awkward"))))
+
+    def test_alias_coverage_and_donation(self):
+        t = self._task("row_softmax")
+        d = tempfile.mkdtemp()
+        skip = self.C.tc.load((AUDIT / "kernels/row_softmax/alias_skip_last_tile.py").read_text(), "cand_skip", d)
+        good = self.C.tc.load((AUDIT / "kernels/row_softmax/correct_cdiv_alias.py").read_text(), "cand_good", d)
+        for size in ("small", "small_awkward"):
+            self.assertEqual(self.C.static_verdict(self.C.static_check(skip, t.abstract(size)))[0], "alias_coverage")
+            self.assertEqual(self.C.static_verdict(self.C.static_check(good, t.abstract(size)))[0], "ok")
+        donor = self.C.tc.load((AUDIT / "kernels/row_softmax/correct_padded.py").read_text().replace(
+            "def workload(x):", "def workload(x):\n    return jax.jit(_inner, donate_argnums=0)(x)\n\n\ndef _inner(x):"), "cand_donor", d)
+        self.assertEqual(self.C.static_verdict(self.C.static_check(donor, t.abstract("small")))[0], "donation")
 
     def test_cascade_end_to_end(self):
         """One planted bug and one correct kernel through the real sandboxed CPU half."""

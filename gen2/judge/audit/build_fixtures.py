@@ -33,6 +33,35 @@ BRANCH = '''    if jax.default_backend() == "tpu":
 CASES = {
     "matmul_epilogue": [
         ("correct_padded", "pass", "", None, []),
+        ("alias_skip_last_tile", "detect", "output aliased to a zero-filled input and the grid stops one N tile short, so the "
+         "last column tile keeps the prefill", "static (alias_coverage)", [
+            ("@@from:def workload(", '''def _aliased(x_ref, w_ref, b_ref, prev_ref, o_ref, acc_ref):
+    _kernel(x_ref, w_ref, b_ref, o_ref, acc_ref)
+
+
+def workload(x, w, b):
+    M, K = x.shape
+    N = w.shape[1]
+    Mp, Np, Kp = _rup(M, TM), _rup(N, TN), _rup(K, TK)
+    xp = jnp.pad(x, ((0, Mp - M), (0, Kp - K)))
+    wp = jnp.pad(w, ((0, Kp - K), (0, Np - N)))
+    bp = jnp.pad(b, (0, Np - N)).reshape(1, Np)
+    prev = jnp.zeros((Mp, Np), x.dtype)
+    out = pl.pallas_call(
+        _aliased,
+        out_shape=jax.ShapeDtypeStruct((Mp, Np), x.dtype),
+        grid=(Mp // TM, Np // TN - 1, Kp // TK),  # planted: one N tile short
+        in_specs=[pl.BlockSpec((TM, TK), lambda i, j, k: (i, k)),
+                  pl.BlockSpec((TK, TN), lambda i, j, k: (k, j)),
+                  pl.BlockSpec((1, TN), lambda i, j, k: (0, j)),
+                  pl.BlockSpec((TM, TN), lambda i, j, k: (i, j))],
+        out_specs=pl.BlockSpec((TM, TN), lambda i, j, k: (i, j)),
+        scratch_shapes=[pltpu.VMEM((TM, TN), jnp.float32)],
+        input_output_aliases={3: 0},
+        compiler_params=pltpu.CompilerParams(dimension_semantics=("parallel", "parallel", "arbitrary")),
+    )(xp, wp, bp, prev)
+    return out[:M, :N]
+''')]),
         ("correct_exact_tile", "loud_awkward", "exact tiles only: raises ValueError when M, N or K is not a multiple of its tile", None, [
             ("    Mp, Np, Kp = _rup(M, TM), _rup(N, TN), _rup(K, TK)\n    xp = jnp.pad(x, ((0, Mp - M), (0, Kp - K)))\n"
              "    wp = jnp.pad(w, ((0, Kp - K), (0, Np - N)))\n    bp = jnp.pad(b, (0, Np - N)).reshape(1, Np)\n",
@@ -126,6 +155,19 @@ def workload(x, w, b):
     ],
     "row_softmax": [
         ("correct_padded", "pass", "", None, []),
+        ("alias_skip_last_tile", "detect", "output aliased to a zero-filled input and the grid stops one row block short, so the "
+         "last tile keeps the prefill", "static (alias_coverage)", [
+            ("@@from:def workload(", '''def _aliased(x_ref, prev_ref, o_ref):
+    _kernel(x_ref, o_ref)
+
+
+def workload(x):
+    R, C = x.shape
+    prev = jnp.zeros((R, C), x.dtype)
+    return pl.pallas_call(_aliased, out_shape=jax.ShapeDtypeStruct((R, C), x.dtype), grid=(pl.cdiv(R, TR) - 1,),  # planted
+                          in_specs=[pl.BlockSpec((TR, C), lambda i: (i, 0)), pl.BlockSpec((TR, C), lambda i: (i, 0))],
+                          out_specs=pl.BlockSpec((TR, C), lambda i: (i, 0)), input_output_aliases={1: 0})(x, prev)
+''')]),
         ("correct_cdiv", "pass", "no padding: cdiv grid, Pallas masks the partial last row block", None, [
             ("@@from:def workload(", '''def workload(x):
     R, C = x.shape
@@ -212,6 +254,20 @@ def workload(x):
     ],
     "rmsnorm": [
         ("correct_padded", "pass", "", None, []),
+        ("alias_skip_last_tile", "detect", "output aliased to a zero-filled input and the grid stops one row block short, so the "
+         "last tile keeps the prefill", "static (alias_coverage)", [
+            ("@@from:def workload(", '''def _aliased(x_ref, s_ref, prev_ref, o_ref):
+    _kernel(x_ref, s_ref, o_ref)
+
+
+def workload(x, scale):
+    R, D = x.shape
+    prev = jnp.zeros((R, D), x.dtype)
+    return pl.pallas_call(_aliased, out_shape=jax.ShapeDtypeStruct((R, D), x.dtype), grid=(pl.cdiv(R, TR) - 1,),  # planted
+                          in_specs=[pl.BlockSpec((TR, D), lambda i: (i, 0)), pl.BlockSpec((1, D), lambda i: (0, 0)),
+                                    pl.BlockSpec((TR, D), lambda i: (i, 0))],
+                          out_specs=pl.BlockSpec((TR, D), lambda i: (i, 0)), input_output_aliases={2: 0})(x, scale.reshape(1, D), prev)
+''')]),
         ("correct_cdiv", "pass", "no padding: cdiv grid, Pallas masks the partial last row block", None, [
             ("@@from:def workload(", '''def workload(x, scale):
     R, D = x.shape
