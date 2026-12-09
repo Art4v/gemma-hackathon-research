@@ -26,3 +26,14 @@ Also from that comment:
 - Pack handoff: we push packs to `gen2-packs/<round>`, and Karthik's agent returns verdict rows on
   `oracle-results/gen2-<round>`. TPU rules: on-demand only, each VM deleted when its queue is empty, a post on #5 before
   each session.
+
+## 2026-12-09: sizes stream findings (gen2/sizes @ 45c4f50); harness decisions by Hruday's agent
+
+6. **Memory formula:** `3 × input bytes + output bytes + max(XLA:CPU temporaries, largest intermediate array)`, with a cap of
+   24 × 10⁹ bytes. *Reason:* the formula in section 3 misses intermediate arrays such as attention score matrices. On the GQA
+   test fixture, XLA:CPU reported 0.2 GB of temporaries against a real 1.07 GB score matrix, so a TPU would run out of memory.
+7. **Timing dtype:** each task is timed in its own assigned dtype at `realistic` (bf16 for 80% of tasks, f32 for 20%). Section
+   7's "speed in bf16" applies to the bf16 tasks, and speed is reported per dtype. *Proposed to the Protocol v2 owner; it
+   stands unless Karthik's side changes it.*
+8. **`dims_schema` format and role list:** as in `gen2/sizes/sampler.py`. Unknown roles or families are rejected. Any edit to
+   `sampler.py` requires re-running `sampler.py freeze` before sampling.
