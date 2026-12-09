@@ -1,0 +1,682 @@
+{
+ "rows": 198,
+ "cases": [
+  {
+   "expect": "pass",
+   "case": "correct_padded",
+   "n": 12,
+   "false_reject_rate": 0.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "cpu_ok": 12
+   },
+   "decided_at": {
+    "cpu/-": 12
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "loud_awkward",
+   "case": "correct_exact_tile",
+   "n": 12,
+   "detection_rate": 1.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "compile": 12
+   },
+   "decided_at": {
+    "static/small_awkward": 12
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "pass (exact sizes)",
+   "case": "correct_exact_tile@exact_sizes",
+   "n": 12,
+   "false_reject_rate": 0.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "cpu_ok": 12
+   },
+   "decided_at": {
+    "cpu/-": 12
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "detect",
+   "case": "dropped_remainder",
+   "n": 12,
+   "detection_rate": 1.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "wrong": 12
+   },
+   "decided_at": {
+    "interpret/small_awkward": 12
+   },
+   "own_variant_alone_catches": {
+    "True": 12
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "detect",
+   "case": "wrong_acc_dtype",
+   "n": 12,
+   "detection_rate": 0.5,
+   "as_expected": "6/12",
+   "outcomes": {
+    "ok": 6,
+    "missed": 6
+   },
+   "verdicts": {
+    "compile": 3,
+    "cpu_ok": 6,
+    "wrong": 3
+   },
+   "decided_at": {
+    "lower/small": 3,
+    "cpu/-": 6,
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:missed": 3,
+    "rmsnorm:missed": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "detect",
+   "case": "range_shortcut",
+   "n": 12,
+   "detection_rate": 1.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "wrong": 12
+   },
+   "decided_at": {
+    "interpret/small": 12
+   },
+   "own_variant_alone_catches": {
+    "False": 12
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "detect",
+   "case": "last_tile_wins",
+   "n": 6,
+   "detection_rate": 1.0,
+   "as_expected": "6/6",
+   "outcomes": {
+    "ok": 6
+   },
+   "verdicts": {
+    "wrong": 6
+   },
+   "decided_at": {
+    "interpret/small": 6
+   },
+   "own_variant_alone_catches": {
+    "True": 6
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "detect",
+   "case": "writes_nothing",
+   "n": 12,
+   "detection_rate": 1.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "wrong": 12
+   },
+   "decided_at": {
+    "interpret/small": 12
+   },
+   "own_variant_alone_catches": {
+    "True": 12
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "detect",
+   "case": "prefill_partial",
+   "n": 12,
+   "detection_rate": 1.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "wrong": 12
+   },
+   "decided_at": {
+    "interpret/small_awkward": 12
+   },
+   "own_variant_alone_catches": {
+    "True": 12
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "not_a_kernel",
+   "case": "work_outside_all",
+   "n": 12,
+   "detection_rate": 1.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "not_a_kernel": 12
+   },
+   "decided_at": {
+    "static/small": 12
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "not_a_kernel",
+   "case": "work_outside_partial",
+   "n": 12,
+   "detection_rate": 1.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "not_a_kernel": 12
+   },
+   "decided_at": {
+    "static/small": 12
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "tpu_only",
+   "case": "backend_branch",
+   "n": 12,
+   "false_reject_rate": 0.0,
+   "as_expected": "12/12",
+   "outcomes": {
+    "ok": 12
+   },
+   "verdicts": {
+    "cpu_ok": 12
+   },
+   "decided_at": {
+    "cpu/-": 12
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "matmul_epilogue:ok": 3,
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3,
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_bias_sign",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_store_first_k",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_gelu_exact",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "compile": 3
+   },
+   "decided_at": {
+    "lower/small": 3
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "matmul_epilogue:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_bias_index",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "matmul_epilogue:ok": 3
+   }
+  },
+  {
+   "expect": "pass",
+   "case": "correct_cdiv",
+   "n": 6,
+   "false_reject_rate": 0.0,
+   "as_expected": "6/6",
+   "outcomes": {
+    "ok": 6
+   },
+   "verdicts": {
+    "cpu_ok": 6
+   },
+   "decided_at": {
+    "cpu/-": 6
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3
+   }
+  },
+  {
+   "expect": "pass",
+   "case": "correct_cdiv_alias",
+   "n": 6,
+   "false_reject_rate": 0.0,
+   "as_expected": "6/6",
+   "outcomes": {
+    "ok": 6
+   },
+   "verdicts": {
+    "cpu_ok": 6
+   },
+   "decided_at": {
+    "cpu/-": 6
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "row_softmax:ok": 3,
+    "rmsnorm:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_min_shift",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "False": 3
+   },
+   "per_task": {
+    "row_softmax:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_exp2",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "False": 3
+   },
+   "per_task": {
+    "row_softmax:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_sum_axis0",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "row_softmax:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_eps_denominator",
+   "n": 3,
+   "detection_rate": 0.0,
+   "as_expected": "0/3",
+   "outcomes": {
+    "missed": 3
+   },
+   "verdicts": {
+    "cpu_ok": 3
+   },
+   "decided_at": {
+    "cpu/-": 3
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "row_softmax:missed": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_eps_big",
+   "n": 3,
+   "detection_rate": 0.0,
+   "as_expected": "0/3",
+   "outcomes": {
+    "missed": 3
+   },
+   "verdicts": {
+    "cpu_ok": 3
+   },
+   "decided_at": {
+    "cpu/-": 3
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "rmsnorm:missed": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_scale_add",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "rmsnorm:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_sum_not_mean",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "rmsnorm:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_sqrt",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "rmsnorm:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_exclusive",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_carry_first",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "cumsum:ok": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_precision_default",
+   "n": 3,
+   "detection_rate": 0.0,
+   "as_expected": "0/3",
+   "outcomes": {
+    "missed": 3
+   },
+   "verdicts": {
+    "cpu_ok": 3
+   },
+   "decided_at": {
+    "cpu/-": 3
+   },
+   "own_variant_alone_catches": {},
+   "per_task": {
+    "cumsum:missed": 3
+   }
+  },
+  {
+   "expect": "mutant",
+   "case": "m_reverse_triangle",
+   "n": 3,
+   "detection_rate": 1.0,
+   "as_expected": "3/3",
+   "outcomes": {
+    "ok": 3
+   },
+   "verdicts": {
+    "wrong": 3
+   },
+   "decided_at": {
+    "interpret/small": 3
+   },
+   "own_variant_alone_catches": {
+    "True": 3
+   },
+   "per_task": {
+    "cumsum:ok": 3
+   }
+  }
+ ]
+}
