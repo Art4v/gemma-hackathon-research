@@ -55,3 +55,27 @@ Also from that comment:
       pinned commit.
     - Copyright notices required by MIT/BSD sources are kept as a comment in the task module.
     - Attachment A violations have no 30-day cure, so the gen-2 model must be released openly.
+
+## 2026-12-09: Two overlap tags (Protocol v2 owner, issue #5 comment 7568377308); replaces the filter part of item 9
+
+13. **Two tags.**
+    - `jaxbench_overlap_strict`: a match on an ordered chain, or on a fusion class derived from a chain (with the gaps fixed).
+    - `jaxbench_overlap_broad`: a match on a fusion class derived from the op set of a JAXBench baseline file, counted only
+      when that set is **distinctive**: at least 3 op types, or any op outside {matmul, ew, reduce}.
+    1. The practice and held-out sets exclude strict and broad matches. Coarse file-set matches ({matmul}, {reduce, ew},
+       {ew, matmul}, …) are reported only.
+    2. The ablation drops strict rows. If broad-only rows are under ~15% of the pool, it drops strict plus broad instead.
+       The broad-only count gets posted.
+    3. JAXBench is reported in three columns, each task assigned by its own fusion class: strict overlap, broad-only
+       overlap, neither.
+    4. The op-type vocabulary and the "distinctive" rule are frozen (hashed in `gen2/ports/data/`) **before** the practice
+       and held-out sets are drawn.
+
+## 2026-12-09: student stream findings (gen2/student @ fe14152)
+
+14. **Headline student confirmed:** `google/gemma-4-12B-it` @ `43c9d014` (LoRA training and vLLM 0.35 LoRA serving both
+    verified). Secondary: `google/gemma-4-E4B-it` @ `4ecc2ba6`.
+    - 12B chat template: with thinking off, the inference prompt ends with an empty thought block. Training prompts keep it,
+      so training matches inference.
+    - Proposed primary scoring stack: bf16 vLLM with the LoRA merged, the same for every arm. Awaiting the Protocol v2
+      owner.
