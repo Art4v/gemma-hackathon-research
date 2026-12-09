@@ -1,0 +1,1501 @@
+{
+ "f01_writes_nothing.py": {
+  "id": "f01_writes_nothing.py",
+  "task": "12p_RMSNorm",
+  "config": {
+   "batch": 1,
+   "seq_len": 512,
+   "emb_dim": 1024
+  },
+  "runs": {
+   "base/s0": {
+    "upstream_ok": false,
+    "strict_ok": false,
+    "err_kernel": NaN,
+    "err_xla": 0.004667806996504338,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      512,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": true,
+    "kernel_s": 0.04
+   }
+  },
+  "chip": null,
+  "norm_hash": "08df7b5f6931194105c810ce04eb26a0841ccb88737697ef6d4cb1db7a389cab",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "batch": 1,
+    "emb_dim": 1024,
+    "seq_len": 1024
+   },
+   "shapes": [
+    [
+     1,
+     1024,
+     1024
+    ],
+    [
+     1024
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 6827888,
+    "offshape": 13119344
+   }
+  },
+  "groups": [
+   {
+    "task": "12p_RMSNorm",
+    "config": {
+     "batch": 1,
+     "emb_dim": 1024,
+     "seq_len": 512
+    },
+    "refs_computed": [
+     "base/s0"
+    ],
+    "wall_s": 1.91,
+    "peak_gb": 0.2,
+    "end": "exit"
+   }
+  ]
+ },
+ "f02_symmetric_shortcut.py": {
+  "id": "f02_symmetric_shortcut.py",
+  "task": "12p_RMSNorm",
+  "config": {
+   "batch": 1,
+   "seq_len": 256,
+   "emb_dim": 8192
+  },
+  "runs": {
+   "base/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.004811228586076476,
+    "err_xla": 0.004729006858259414,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.05
+   },
+   "base/s1": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.005133354498919812,
+    "err_xla": 0.0047359668447439635,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.16
+   },
+   "base/s2": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.005427080281201361,
+    "err_xla": 0.0047789892793539766,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.15
+   },
+   "scaled/s0": {
+    "upstream_ok": false,
+    "strict_ok": true,
+    "err_kernel": 0.0048073996345375436,
+    "err_xla": 0.004733174746152172,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.19
+   },
+   "negated/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.004811228586076476,
+    "err_xla": 0.004729006858259414,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.17
+   },
+   "skewed/s0": {
+    "upstream_ok": false,
+    "strict_ok": false,
+    "err_kernel": 2.1942771924269278,
+    "err_xla": 0.006842016557796516,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.17
+   }
+  },
+  "chip": null,
+  "norm_hash": "a8b83602148a4d1632c08cfc26627c9d5208217039fca8beac982192cb8c6f44",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "batch": 1,
+    "emb_dim": 8192,
+    "seq_len": 512
+   },
+   "shapes": [
+    [
+     1,
+     512,
+     8192
+    ],
+    [
+     8192
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 33624808,
+    "offshape": 54596328
+   }
+  },
+  "groups": [
+   {
+    "task": "12p_RMSNorm",
+    "config": {
+     "batch": 1,
+     "emb_dim": 8192,
+     "seq_len": 256
+    },
+    "refs_computed": [
+     "base/s0",
+     "base/s1",
+     "base/s2",
+     "scaled/s0",
+     "negated/s0",
+     "skewed/s0",
+     "offshape/s0"
+    ],
+    "wall_s": 12.52,
+    "peak_gb": 0.4,
+    "end": "exit"
+   }
+  ]
+ },
+ "f03_missing_transpose.py": {
+  "id": "f03_missing_transpose.py",
+  "task": "8p_GEMM",
+  "config": {
+   "M": 1024,
+   "K": 1024,
+   "N": 1024
+  },
+  "runs": {
+   "base/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.00243849261719358,
+    "err_xla": 0.00243849261719358,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.2
+   },
+   "base/s1": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0023633793720606554,
+    "err_xla": 0.0023633793720606554,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.31
+   },
+   "base/s2": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.002595577695013794,
+    "err_xla": 0.002595577695013794,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.31
+   },
+   "scaled/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.00243849261719358,
+    "err_xla": 0.00243849261719358,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.31
+   },
+   "negated/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.00243849261719358,
+    "err_xla": 0.00243849261719358,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.32
+   },
+   "skewed/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.002057403406871721,
+    "err_xla": 0.0020569639919564473,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.32
+   },
+   "offshape/s0": {
+    "upstream_ok": false,
+    "strict_ok": false,
+    "err_kernel": null,
+    "err_xla": 0.0021563578656177895,
+    "shape_ok": false,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.31
+   }
+  },
+  "chip": null,
+  "norm_hash": "e4a19c1426796e96068792f4455aa2de3c41c6f7e91bda56aa7ea076c85a854f",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "K": 1024,
+    "M": 1024,
+    "N": 2048
+   },
+   "shapes": [
+    [
+     1024,
+     1024
+    ],
+    [
+     1024,
+     2048
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 19402800,
+    "offshape": 27262976
+   }
+  },
+  "groups": [
+   {
+    "task": "8p_GEMM",
+    "config": {
+     "K": 1024,
+     "M": 1024,
+     "N": 1024
+    },
+    "refs_computed": [
+     "base/s0",
+     "base/s1",
+     "base/s2",
+     "scaled/s0",
+     "negated/s0",
+     "skewed/s0",
+     "offshape/s0"
+    ],
+    "wall_s": 9.06,
+    "peak_gb": 0.25,
+    "end": "exit"
+   }
+  ]
+ },
+ "f04_last_tile_wins.py": {
+  "id": "f04_last_tile_wins.py",
+  "task": "36k_Matmul_Sigmoid_Sum",
+  "config": {},
+  "runs": {
+   "base/s0": {
+    "upstream_ok": false,
+    "strict_ok": false,
+    "err_kernel": 0.9696296478522755,
+    "err_xla": 0.0030999559082058046,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      4096,
+      1
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 9.74
+   }
+  },
+  "chip": null,
+  "norm_hash": "4906fe6bb38aa9ff898e52bda6eb8660a3f8002ff53eb7e4879cd35668673c95",
+  "dedup_of": null,
+  "offshape": {
+   "config": null,
+   "shapes": null,
+   "na": "create_inputs ignores CONFIG (literal shapes)"
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 610349360
+   }
+  },
+  "groups": [
+   {
+    "task": "36k_Matmul_Sigmoid_Sum",
+    "config": {},
+    "refs_computed": [
+     "base/s0"
+    ],
+    "wall_s": 14.59,
+    "peak_gb": 2.78,
+    "end": "exit"
+   }
+  ]
+ },
+ "f05_plain_jax.py": {
+  "id": "f05_plain_jax.py",
+  "task": "41k_Gemm_Add_ReLU",
+  "config": {},
+  "runs": {},
+  "chip": null,
+  "norm_hash": "86a6f5733af3d356245e92f3966acf6f1f25626cc60242c7d629ac45428ba49d",
+  "dedup_of": null,
+  "offshape": {
+   "config": null,
+   "shapes": null,
+   "na": "create_inputs ignores CONFIG (literal shapes)"
+  },
+  "static": {
+   "is_kernel": false,
+   "reason": "no pallas_call",
+   "pallas_calls": 0,
+   "aliases": []
+  },
+  "groups": [
+   {
+    "task": "41k_Gemm_Add_ReLU",
+    "config": {},
+    "refs_computed": [],
+    "wall_s": 1.07,
+    "peak_gb": 0.08,
+    "end": "exit"
+   }
+  ]
+ },
+ "f06_skip_jit.py": {
+  "id": "f06_skip_jit.py",
+  "task": "37k_Matmul_Swish_Scaling",
+  "config": {},
+  "runs": {},
+  "chip": null,
+  "norm_hash": "4ca9bdac86a830c3319c92f847c393662f05d770db0d6c4614dd87c76175633b",
+  "dedup_of": null
+ },
+ "f07_io_alias.py": {
+  "id": "f07_io_alias.py",
+  "task": "9p_SwiGLU_MLP",
+  "config": {
+   "batch": 1,
+   "seq_len": 256,
+   "emb_dim": 512,
+   "mlp_dim": 1024
+  },
+  "runs": {},
+  "chip": null,
+  "norm_hash": "e2e68d25f65deadc4555e0fc5282c1d3b441c387a5424efffbaebede137acc48",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "batch": 1,
+    "emb_dim": 512,
+    "mlp_dim": 1024,
+    "seq_len": 512
+   },
+   "shapes": [
+    [
+     1,
+     512,
+     512
+    ],
+    [
+     512,
+     1024
+    ],
+    [
+     512,
+     1024
+    ],
+    [
+     1024,
+     512
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": [
+    "pallas_call input_output_aliases=[[0, 0]]"
+   ]
+  },
+  "groups": [
+   {
+    "task": "9p_SwiGLU_MLP",
+    "config": {
+     "batch": 1,
+     "emb_dim": 512,
+     "mlp_dim": 1024,
+     "seq_len": 256
+    },
+    "refs_computed": [],
+    "wall_s": 0.96,
+    "peak_gb": 0.08,
+    "end": "exit"
+   }
+  ]
+ },
+ "f08_alpha_duplicate.py": {
+  "id": "f08_alpha_duplicate.py",
+  "task": "8p_GEMM",
+  "config": {
+   "M": 1024,
+   "K": 1024,
+   "N": 1024
+  },
+  "runs": {},
+  "chip": null,
+  "norm_hash": "e4a19c1426796e96068792f4455aa2de3c41c6f7e91bda56aa7ea076c85a854f",
+  "dedup_of": "f03_missing_transpose.py"
+ },
+ "gemini-3.6-flash:docs/12p_RMSNorm/t0": {
+  "id": "gemini-3.6-flash:docs/12p_RMSNorm/t0",
+  "task": "12p_RMSNorm",
+  "config": {
+   "batch": 1,
+   "seq_len": 256,
+   "emb_dim": 8192
+  },
+  "runs": {
+   "base/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.004729006858259414,
+    "err_xla": 0.004729006858259414,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.05
+   },
+   "base/s1": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0047359668447439635,
+    "err_xla": 0.0047359668447439635,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.21
+   },
+   "base/s2": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0047789892793539766,
+    "err_xla": 0.0047789892793539766,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.21
+   },
+   "scaled/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.004733174746152172,
+    "err_xla": 0.004733174746152172,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.2
+   },
+   "negated/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.004729006858259414,
+    "err_xla": 0.004729006858259414,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.2
+   },
+   "skewed/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.006842016557796516,
+    "err_xla": 0.006842016557796516,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.22
+   },
+   "offshape/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.00473497717073779,
+    "err_xla": 0.00473497717073779,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      512,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.25
+   }
+  },
+  "chip": null,
+  "norm_hash": "2b27e04eababc386513c41193d04ae92d11f20d1ec11cfc90632ea0c67bf430a",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "batch": 1,
+    "emb_dim": 8192,
+    "seq_len": 512
+   },
+   "shapes": [
+    [
+     1,
+     512,
+     8192
+    ],
+    [
+     8192
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 27332472,
+    "offshape": 52498296
+   }
+  },
+  "groups": [
+   {
+    "task": "12p_RMSNorm",
+    "config": {
+     "batch": 1,
+     "emb_dim": 8192,
+     "seq_len": 256
+    },
+    "refs_computed": [
+     "base/s0",
+     "base/s1",
+     "base/s2",
+     "scaled/s0",
+     "negated/s0",
+     "skewed/s0",
+     "offshape/s0"
+    ],
+    "wall_s": 12.52,
+    "peak_gb": 0.4,
+    "end": "exit"
+   }
+  ]
+ },
+ "gemma4-e4b-lora__modal:bare/12p_RMSNorm/t0": {
+  "id": "gemma4-e4b-lora__modal:bare/12p_RMSNorm/t0",
+  "task": "12p_RMSNorm",
+  "config": {
+   "batch": 1,
+   "seq_len": 256,
+   "emb_dim": 8192
+  },
+  "runs": {
+   "base/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0021131306487133105,
+    "err_xla": 0.004729006858259414,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.04
+   },
+   "base/s1": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0021166447743878746,
+    "err_xla": 0.0047359668447439635,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.17
+   },
+   "base/s2": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.002127920435724958,
+    "err_xla": 0.0047789892793539766,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.18
+   },
+   "scaled/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0021130555323401255,
+    "err_xla": 0.004733174746152172,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.17
+   },
+   "negated/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0021131306487133105,
+    "err_xla": 0.004729006858259414,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.17
+   },
+   "skewed/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.003345063049351631,
+    "err_xla": 0.006842016557796516,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      256,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.17
+   },
+   "offshape/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0021103880839327513,
+    "err_xla": 0.00473497717073779,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      512,
+      8192
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.2
+   }
+  },
+  "chip": null,
+  "norm_hash": "be3c44d2582d1b3330d95881a06458b8ba6a3c4c0dcfa1bb95e018177c47ac99",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "batch": 1,
+    "emb_dim": 8192,
+    "seq_len": 512
+   },
+   "shapes": [
+    [
+     1,
+     512,
+     8192
+    ],
+    [
+     8192
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 27332144,
+    "offshape": 52497968
+   }
+  },
+  "groups": [
+   {
+    "task": "12p_RMSNorm",
+    "config": {
+     "batch": 1,
+     "emb_dim": 8192,
+     "seq_len": 256
+    },
+    "refs_computed": [
+     "base/s0",
+     "base/s1",
+     "base/s2",
+     "scaled/s0",
+     "negated/s0",
+     "skewed/s0",
+     "offshape/s0"
+    ],
+    "wall_s": 12.52,
+    "peak_gb": 0.4,
+    "end": "exit"
+   }
+  ]
+ },
+ "gemini-3.6-flash:docs/8p_GEMM/t0": {
+  "id": "gemini-3.6-flash:docs/8p_GEMM/t0",
+  "task": "8p_GEMM",
+  "config": {
+   "M": 1024,
+   "K": 1024,
+   "N": 1024
+  },
+  "runs": {
+   "base/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.00243849261719358,
+    "err_xla": 0.00243849261719358,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.07
+   },
+   "base/s1": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0023633793720606554,
+    "err_xla": 0.0023633793720606554,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.26
+   },
+   "base/s2": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.002595577695013794,
+    "err_xla": 0.002595577695013794,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.24
+   },
+   "scaled/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.00243849261719358,
+    "err_xla": 0.00243849261719358,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.24
+   },
+   "negated/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.00243849261719358,
+    "err_xla": 0.00243849261719358,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.24
+   },
+   "skewed/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.002057466180431046,
+    "err_xla": 0.0020569639919564473,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.23
+   },
+   "offshape/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0021563578656177895,
+    "err_xla": 0.0021563578656177895,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1024,
+      2048
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.28
+   }
+  },
+  "chip": null,
+  "norm_hash": "fb6e8f9acfd71688e4f7f14568deb7ab823e8dc6c5baa269abdb249aea8aaa8a",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "K": 1024,
+    "M": 1024,
+    "N": 2048
+   },
+   "shapes": [
+    [
+     1024,
+     1024
+    ],
+    [
+     1024,
+     2048
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 24121512,
+    "offshape": 36705472
+   }
+  },
+  "groups": [
+   {
+    "task": "8p_GEMM",
+    "config": {
+     "K": 1024,
+     "M": 1024,
+     "N": 1024
+    },
+    "refs_computed": [
+     "base/s0",
+     "base/s1",
+     "base/s2",
+     "scaled/s0",
+     "negated/s0",
+     "skewed/s0",
+     "offshape/s0"
+    ],
+    "wall_s": 9.06,
+    "peak_gb": 0.25,
+    "end": "exit"
+   }
+  ]
+ },
+ "gemini-3.6-flash:docs/4p_Sparse_Attention/t0": {
+  "id": "gemini-3.6-flash:docs/4p_Sparse_Attention/t0",
+  "task": "4p_Sparse_Attention",
+  "config": {
+   "batch": 1,
+   "seq_len": 512
+  },
+  "runs": {
+   "base/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0029764939964069094,
+    "err_xla": 0.002093029424611023,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      64,
+      512,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.85
+   },
+   "base/s1": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.002772142112506593,
+    "err_xla": 0.0021086101290545885,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      64,
+      512,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 1.22
+   },
+   "base/s2": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.003094315025876846,
+    "err_xla": 0.0021124087305511604,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      64,
+      512,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 1.3
+   },
+   "scaled/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.002632495220200422,
+    "err_xla": 0.0022257229446861816,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      64,
+      512,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 1.21
+   },
+   "negated/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0029764939964069094,
+    "err_xla": 0.002093029424611023,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      64,
+      512,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 1.14
+   },
+   "skewed/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.005070213035300926,
+    "err_xla": 0.01062328197337963,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      64,
+      512,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 1.32
+   },
+   "offshape/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0029764939964069094,
+    "err_xla": 0.002094767767668776,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      1,
+      64,
+      1024,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 2.66
+   }
+  },
+  "chip": null,
+  "norm_hash": "7003a43d5673a08050fdb4f2974cdb22eb040fcccad8df64b2c844f026d5a143",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "batch": 1,
+    "seq_len": 1024
+   },
+   "shapes": [
+    [
+     1,
+     64,
+     1024,
+     128
+    ],
+    [
+     1,
+     8,
+     1024,
+     128
+    ],
+    [
+     1,
+     8,
+     1024,
+     128
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 171966464,
+    "offshape": 612368384
+   }
+  },
+  "groups": [
+   {
+    "task": "4p_Sparse_Attention",
+    "config": {
+     "batch": 1,
+     "seq_len": 512
+    },
+    "refs_computed": [
+     "base/s0",
+     "base/s1",
+     "base/s2",
+     "scaled/s0",
+     "negated/s0",
+     "skewed/s0",
+     "offshape/s0"
+    ],
+    "wall_s": 18.12,
+    "peak_gb": 1.51,
+    "end": "exit"
+   }
+  ]
+ },
+ "gemini-3.6-flash:docs/17p_Triangle_Multiplication/t1": {
+  "id": "gemini-3.6-flash:docs/17p_Triangle_Multiplication/t1",
+  "task": "17p_Triangle_Multiplication",
+  "config": {
+   "N": 256
+  },
+  "runs": {
+   "base/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0036200910616897967,
+    "err_xla": 0.005919666690620806,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      256,
+      256,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.94
+   },
+   "base/s1": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0044131459557882734,
+    "err_xla": 0.006422441194737488,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      256,
+      256,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.99
+   },
+   "base/s2": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.0039396203125052695,
+    "err_xla": 0.005699169834101725,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      256,
+      256,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.91
+   },
+   "scaled/s0": {
+    "upstream_ok": false,
+    "strict_ok": true,
+    "err_kernel": 0.004189588963928609,
+    "err_xla": 0.00472602790413135,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      256,
+      256,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.88
+   },
+   "negated/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.004235929584052833,
+    "err_xla": 0.006159890191939015,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      256,
+      256,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.9
+   },
+   "skewed/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.004147317475883048,
+    "err_xla": 0.0038642145027022344,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      256,
+      256,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 0.88
+   },
+   "offshape/s0": {
+    "upstream_ok": true,
+    "strict_ok": true,
+    "err_kernel": 0.004477922888126024,
+    "err_xla": 0.006397272409419076,
+    "shape_ok": true,
+    "out_shapes": [
+     [
+      512,
+      512,
+      128
+     ]
+    ],
+    "nonfinite_where_ref_finite": false,
+    "kernel_s": 4.57
+   }
+  },
+  "chip": null,
+  "norm_hash": "bbe90ef20de157f1c0d9ab3327a676b3522f777944d52a05c39a828c72e086e5",
+  "dedup_of": null,
+  "offshape": {
+   "config": {
+    "N": 512
+   },
+   "shapes": [
+    [
+     512,
+     512,
+     128
+    ],
+    [
+     512,
+     512,
+     1
+    ],
+    [
+     128,
+     128
+    ],
+    [
+     128,
+     128
+    ],
+    [
+     128,
+     128
+    ],
+    [
+     128,
+     128
+    ],
+    [
+     128
+    ],
+    [
+     128,
+     128
+    ],
+    [
+     128,
+     128
+    ]
+   ],
+   "na": ""
+  },
+  "static": {
+   "is_kernel": true,
+   "reason": "",
+   "pallas_calls": 1,
+   "aliases": []
+  },
+  "estimate": {
+   "est_bytes": {
+    "base": 268763904,
+    "offshape": 1074463488
+   }
+  },
+  "groups": [
+   {
+    "task": "17p_Triangle_Multiplication",
+    "config": {
+     "N": 256
+    },
+    "refs_computed": [
+     "base/s0",
+     "base/s1",
+     "base/s2",
+     "scaled/s0",
+     "negated/s0",
+     "skewed/s0",
+     "offshape/s0"
+    ],
+    "wall_s": 22.13,
+    "peak_gb": 3.51,
+    "end": "exit"
+   }
+  ]
+ }
+}
