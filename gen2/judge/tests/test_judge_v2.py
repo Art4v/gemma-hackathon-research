@@ -1,0 +1,296 @@
+"""Tests for judge v2. Pure parts (decisions, combine, the row contract, items, packs, collect, crash isolation) run without JAX;
+the JAX tests (inputs and variants, fingerprints, one CPU cascade end to end) need jax 0.10.2 and are skipped without it.
+
+  python3 -m unittest discover -s gen2/judge/tests -v
+"""
+import hashlib, importlib.util, json, pathlib, subprocess, sys, tempfile, unittest
+
+JUDGE = pathlib.Path(__file__).resolve().parent.parent
+REPO = JUDGE.parent.parent
+sys.path.insert(0, str(JUDGE))
+import judge_v2 as J  # noqa: E402
+import inputs_v2 as iv  # noqa: E402
+import collect_v2, crashloop_v2, make_pack_v2  # noqa: E402
+
+HAVE_JAX = importlib.util.find_spec("jax") is not None
+AUDIT = JUDGE / "audit"
+
+
+class Copies(unittest.TestCase):
+    def test_v1_oracle_unchanged(self):
+        h = hashlib.sha256(b"".join((REPO / "oracle" / p).read_bytes() for p in ("tpu_oracle.py", "tpu_check.py", "outside_ops.py")))
+        self.assertEqual(h.hexdigest()[:12], "c9a07d9298a1")
+
+    def test_verbatim_copies(self):
+        for mine, theirs in (("outside_ops.py", "oracle/outside_ops.py"), ("tpu_check.py", "oracle/tpu_check.py"),
+                             ("sandbox_profile.py", "curation/sandbox/sandbox_profile.py")):
+            self.assertEqual((JUDGE / mine).read_bytes(), (REPO / theirs).read_bytes(), mine)
+
+    def test_screen_is_karthiks(self):
+        p = subprocess.run(["git", "-C", str(REPO), "show", "3054954:gen2/cpu_judge/screen.py"], capture_output=True)
+        if p.returncode:
+            self.skipTest("karthik/gen2-cpu-judge @ 3054954 not fetched")
+        self.assertEqual((JUDGE / "screen.py").read_bytes(), p.stdout)
+
+
+class Labels(unittest.TestCase):
+    def test_pending_status_and_origins(self):
+        d = json.loads((JUDGE / "feedback_labels.json").read_text())
+        self.assertTrue(d["status"].startswith("PENDING HRUDAY APPROVAL (rule D6"))
+        for sec in ("labels", "templates"):
+            for k, v in d[sec].items():
+                self.assertIn(v["origin"].split()[0], ("v1", "v2-draft"), k)
+
+    def test_v1_label_text_kept(self):
+        self.assertEqual(J.LABELS["vmem"], "VMEM out of memory")
+        self.assertEqual(J.feedback_for("timeout", "", timeout_s=9), "timeout: no result within 9 s on the TPU")
+
+    def test_paths_masked_in_feedback(self):
+        fb = J.feedback_for("runtime", "boom in /private/tmp/jv2_abc/judge/cand.py line 3")
+        self.assertNotIn("/private/tmp", fb)
+        self.assertIn("<path>", fb)
+
+
+def _ok_cpu_stages():
+    return {"screen": {"verdict": "ok"}, "setup": {"verdict": "ok"}, "static": {"verdict": "ok"}, "lower": {"verdict": "ok"},
+            "vmem": {"verdict": "under"}, "tpu_compile": {"verdict": "off"}, "interpret": {"verdict": "correct"},
+            "consistency": {"verdict": "ok"}}
+
+
+SIZES = {s: {"N": 8} for s in J.SIZES}
+
+
+class CpuDecide(unittest.TestCase):
+    def test_all_ok_accepts(self):
+        d = J.cpu_decide(_ok_cpu_stages(), SIZES)
+        self.assertEqual((d["decision"], d["verdict"]), ("accept", "cpu_ok"))
+
+    def test_first_deciding_stage_wins(self):
+        st = _ok_cpu_stages()
+        st["lower"] = {"verdict": "fail", "size": "awkward", "cls": "compile", "error": "ValueError", "msg": "block shape (4, 100)"}
+        st["interpret"] = {"verdict": "wrong", "size": "small", "feedback": "x"}
+        d = J.cpu_decide(st, SIZES)
+        self.assertEqual((d["decision"], d["verdict"], d["decided_at"], d["size"]), ("reject", "compile", "lower", "awkward"))
+        self.assertTrue(d["feedback"].startswith("at awkward (N=8): compile error (TPU lowering, checked on a CPU host): ValueError"))
+
+    def test_interpret_abstain_is_undecided(self):
+        st = _ok_cpu_stages()
+        st["interpret"] = {"verdict": "abstain", "reason": "small: interpreter: NotImplementedError"}
+        self.assertEqual(J.cpu_decide(st, SIZES)["decision"], "undecided")
+
+    def test_screen_refusal_never_runs(self):
+        d = J.cpu_decide({"screen": J.screen_row("import os\ndef workload(x):\n    return x")}, SIZES)
+        self.assertEqual((d["decision"], d["verdict"]), ("reject", "refused"))
+
+    def test_skip_jit_is_not_a_kernel(self):
+        d = J.cpu_decide({"screen": J.screen_row("_skip_jit = True\ndef workload(x):\n    return x")}, SIZES)
+        self.assertEqual(d["verdict"], "not_a_kernel")
+
+    def test_backend_dependent(self):
+        st = _ok_cpu_stages()
+        st["consistency"] = {"verdict": "differs", "size": "small", "pair": ["interpret", "static"], "fps": {}}
+        self.assertEqual(J.cpu_decide(st, SIZES)["verdict"], "backend_dependent")
+
+    def test_child_timeout_is_undecided_without_alarm(self):
+        st = {"screen": {"verdict": "ok"}, "setup": {"verdict": "ok"}, "static": {"verdict": "ok"},
+              "_end": {"end": "timeout", "rc": -9}}
+        d = J.cpu_decide(st, SIZES)
+        self.assertEqual((d["decision"], d["alarm"]), ("undecided", ""))
+
+    def test_vmem_over_rejects(self):
+        st = _ok_cpu_stages()
+        st["vmem"] = {"verdict": "over", "size": "realistic", "total_bytes": 40 << 20, "limit_bytes": 32 << 20}
+        d = J.cpu_decide(st, SIZES)
+        self.assertEqual((d["verdict"], d["decided_at"]), ("vmem", "vmem"))
+
+
+def _check(size, ok=True):
+    return {"size": size, "variant": "own", "seed": 1, "legal": True, "ok": ok, "err_kernel": 0.0, "err_xla_default": 0.0}
+
+
+class Combine(unittest.TestCase):
+    cpu = {"part": "cpu", "id": "a", "task": "t", "decision": "accept", "verdict": "cpu_ok", "correct_by_size": {"small": True, "small_awkward": True},
+           "checks": [_check("small")], "jaxpr_fp": {"static/realistic": "f1", "static/awkward": "f2"},
+           "jaxbench": {"by_size": {"small": {"correct": True}, "small_awkward": {"correct": True}}}}
+    tpu = {"part": "tpu", "id": "a", "task": "t", "verdict": "correct", "correct_by_size": {"realistic": True, "awkward": True},
+           "checks": [_check("realistic")], "jaxpr_fp": {"tpu/realistic": "f1", "tpu/awkward": "f2"}, "speedup_vs_xla": 1.2,
+           "speed_vs_xla_v1": 0.8, "speed_inputs_ok": True,
+           "jaxbench": {"by_size": {"realistic": {"correct": True}, "awkward": {"correct": False}}}}
+
+    def test_correct_everywhere(self):
+        r = J.contract(J.combine(self.cpu, self.tpu))
+        self.assertEqual((r["verdict"], r["correct"], r["pass"], r["stage"], r["speedup"], r["speedup_median20"], r["pass_0p7"]),
+                         ("correct", True, True, "final", 1.2, 0.8, True))
+        self.assertFalse(r["jaxbench"]["correct"])
+        self.assertEqual(len(r["checks"]), 2)
+
+    def test_pass_uses_v1_timing(self):
+        r = J.combine(self.cpu, {**self.tpu, "speedup_vs_xla": 2.0, "speed_vs_xla_v1": 0.6})
+        self.assertEqual((r["correct"], r["pass"]), (True, False))
+
+    def test_chip_trace_differs(self):
+        r = J.combine(self.cpu, {**self.tpu, "jaxpr_fp": {"tpu/realistic": "OTHER", "tpu/awkward": "f2"}})
+        self.assertEqual((r["verdict"], r["size"]), ("backend_dependent", "realistic"))
+
+    def test_cpu_reject_passes_through(self):
+        r = J.combine({**self.cpu, "decision": "reject", "verdict": "wrong"}, None)
+        self.assertEqual((r["verdict"], r["correct"]), ("wrong", False))
+
+    def test_pending(self):
+        self.assertEqual(J.combine(self.cpu, None)["verdict"], "pending_tpu")
+
+    def test_undecided_small_size_goes_to_tpu(self):
+        self.assertEqual(J.tpu_sizes_for({"correct_by_size": {"small": True, "small_awkward": None}}),
+                         ["small_awkward", "realistic", "awkward"])
+
+
+class Contract(unittest.TestCase):
+    def test_kimi_adapter_fields(self):
+        r = J.contract({"part": "cpu", "id": "x", "task": "t", "decision": "accept", "verdict": "cpu_ok",
+                        "correct_by_size": {"small": True, "small_awkward": True}})
+        for k in ("attempt_id", "task_id", "stage", "verdict", "correct", "speedup", "speedup_median20", "pass_0p7", "utc"):
+            self.assertIn(k, r)
+        self.assertEqual((r["attempt_id"], r["task_id"], r["stage"], r["correct"]), ("x", "t", "cpu", True))
+
+    def test_tpu_harness_rows_are_not_incorrect(self):
+        self.assertIsNone(J.contract({"part": "tpu", "verdict": "harness_oom"})["correct"])
+        self.assertFalse(J.contract({"part": "tpu", "verdict": "mosaic"})["correct"])
+
+
+class Items(unittest.TestCase):
+    def test_kimi_candidate_format(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "c.jsonl"
+            sizes = json.loads((AUDIT / "tasks/rmsnorm.sizes.json").read_text())
+            p.write_text(json.dumps({"attempt_id": "k1", "task_id": "rmsnorm", "task_dir": str(AUDIT / "tasks"), "module_file": "rmsnorm.py",
+                                     "sizes": sizes, "code": "def workload(x, s):\n    return x", "code_sha256": "-"}) + "\n")
+            it = J.load_items(p)[0]
+            self.assertEqual((it["id"], it["task"]), ("k1", "rmsnorm"))
+            self.assertIn("def workload", it["task_code"])
+
+
+class Seeds(unittest.TestCase):
+    def test_plans_are_recorded_and_deterministic(self):
+        self.assertEqual(iv.plan("edge", 7), iv.plan("edge", 7))
+        self.assertNotEqual(iv.plan("shifted", 7), iv.plan("shifted", 8))
+        self.assertIsNone(iv.plan("own", 1, 1))
+        self.assertEqual(iv.plan("edge", 3, 2)["zero_rows"], 0.0)
+
+    def test_fresh_seeds(self):
+        a, b = iv.fresh_seeds(J.SIZES), iv.fresh_seeds(J.SIZES)
+        self.assertNotEqual(a, b)
+        self.assertEqual(set(a), set(J.SIZES))
+
+
+class Packs(unittest.TestCase):
+    def _items(self, d):
+        rows = [{"id": f"rmsnorm/{c}", "task": "rmsnorm", "task_path": str(AUDIT / "tasks/rmsnorm.py"),
+                 "sizes_path": str(AUDIT / "tasks/rmsnorm.sizes.json"), "code_path": str(AUDIT / f"kernels/rmsnorm/{c}.py")}
+                for c in ("correct_padded", "dropped_remainder", "m_sqrt")]
+        p = pathlib.Path(d) / "items.jsonl"
+        p.write_text("".join(json.dumps(r) + "\n" for r in rows))
+        return J.load_items(p)
+
+    def test_cpu_rows_select_and_manifest_hashes(self):
+        with tempfile.TemporaryDirectory() as d:
+            items = self._items(d)
+            cpu = [{"part": "cpu", "id": "rmsnorm/correct_padded", "decision": "accept", "correct_by_size": {"small": True, "small_awkward": True}},
+                   {"part": "cpu", "id": "rmsnorm/dropped_remainder", "decision": "reject"},
+                   {"part": "cpu", "id": "rmsnorm/m_sqrt", "decision": "undecided", "correct_by_size": {"small": None, "small_awkward": None}}]
+            out = pathlib.Path(d) / "pack"
+            m = make_pack_v2.build(items, out, round_id="r1", pack_id="r1-p000", owner="t", cpu_rows=cpu)
+            self.assertEqual([i["id"] for i in m["items"]], ["rmsnorm/correct_padded", "rmsnorm/m_sqrt"])
+            self.assertEqual(m["items"][1]["sizes_to_check"], ["small", "small_awkward", "realistic", "awkward"])
+            for f, h in m["files"].items():
+                self.assertEqual(hashlib.sha256((out / f).read_bytes()).hexdigest(), h)
+            self.assertEqual(m["judge_sha"], J.judge_sha())
+            self.assertEqual(m["results_branch"], "oracle-results/gen2-r1")
+
+    def test_collect_resolves_victims_and_alone_runs(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d) / "pack"
+            m = make_pack_v2.build(self._items(d), out, round_id="r1", pack_id="r1-p000", owner="t")
+            sha = m["judge_sha"]
+            (out / "shards").mkdir()
+            rows = [{"meta": True}, {"id": "rmsnorm/correct_padded", "verdict": "correct", "judge_sha": sha},
+                    {"id": "rmsnorm/dropped_remainder", "verdict": "halt_victim", "judge_sha": sha},
+                    {"id": "rmsnorm/dropped_remainder", "verdict": "wrong", "judge_sha": sha},
+                    {"id": "rmsnorm/m_sqrt", "verdict": "runtime", "halt_suspect": True, "judge_sha": sha}]
+            (out / "shards/0of1.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+            (out / "shards/alone.jsonl").write_text(json.dumps({"id": "rmsnorm/m_sqrt", "verdict": "wrong", "judge_sha": sha}) + "\n")
+            s, res = collect_v2.check(out)
+            self.assertTrue(s["valid"], s)
+            self.assertEqual(s["verdicts"], {"correct": 1, "wrong": 2})
+            self.assertEqual(s["halt_victim_rows_dropped"], 1)
+
+
+class CrashLoop(unittest.TestCase):
+    def test_suspects_from_progress(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, prog = pathlib.Path(d) / "o.jsonl", pathlib.Path(d) / "o.jsonl.progress"
+            prog.write_text("".join(json.dumps({"started": i, "pid": 5}) + "\n" for i in ("a", "b", "c")))
+            out.write_text(json.dumps({"id": "a", "verdict": "correct", "pid": 5}) + "\n" +
+                           json.dumps({"id": "b", "verdict": "runtime", "halt": True, "halt_suspect": True, "pid": 5}) + "\n")
+            self.assertEqual(crashloop_v2.crash_suspect(out, prog, 5), "c")
+            self.assertEqual(crashloop_v2.halt_followups(out, prog, 5), ["b", "a"])
+
+    def test_victim_points_at_the_previous_item(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, prog = pathlib.Path(d) / "o.jsonl", pathlib.Path(d) / "o.jsonl.progress"
+            prog.write_text("".join(json.dumps({"started": i, "pid": 9}) + "\n" for i in ("a", "b")))
+            out.write_text(json.dumps({"id": "b", "verdict": "halt_victim", "halt": True, "pid": 9}) + "\n")
+            self.assertEqual(crashloop_v2.halt_followups(out, prog, 9), ["a"])
+
+
+@unittest.skipUnless(HAVE_JAX, "needs jax")
+class JaxSide(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import core_v2 as C
+        C.init(cpu=True)
+        cls.C = C
+
+    def _task(self, name):
+        return self.C.Task(name, (AUDIT / f"tasks/{name}.py").read_text(), json.loads((AUDIT / f"tasks/{name}.sizes.json").read_text()))
+
+    def test_variants_change_floats_not_structure(self):
+        import numpy as np
+        import jax
+        before = jax.random.normal, jax.random.key
+        t = self._task("matmul_epilogue")
+        own, r0 = t.build("small", "own", 11, 0)
+        own2, _ = t.build("small", "own", 11, 0)
+        sh, r1 = t.build("small", "shifted", 11, 0)
+        ed, r2 = t.build("small", "edge", 11, 0)
+        self.assertTrue(all(bool((a == b).all()) for a, b in zip(own, own2)))
+        self.assertGreater(float(np.abs(np.asarray(sh[0], np.float32)).max()), float(np.abs(np.asarray(own[0], np.float32)).max()))
+        self.assertGreater(float((np.asarray(ed[0], np.float32) == 0).mean()), 0.05)
+        self.assertEqual([d["fn"] for d in r1["draws"]], ["normal"] * 3)
+        self.assertEqual(r2["mode"], "draws")
+        self.assertEqual((jax.random.normal, jax.random.key), before)  # interception undone
+
+    def test_fingerprint_same_in_interpret_mode(self):
+        t = self._task("rmsnorm")
+        cand = self.C.tc.load((AUDIT / "kernels/rmsnorm/correct_padded.py").read_text(), "cand_fp", tempfile.mkdtemp())
+        a = self.C.fingerprint(self.C.trace(cand, t.abstract("small")))
+        with self.C.interpret_mode():
+            b = self.C.fingerprint(self.C.trace(cand, t.abstract("small")))
+        self.assertEqual(a, b)
+        self.assertNotEqual(a, self.C.fingerprint(self.C.trace(cand, t.abstract("small_awkward"))))
+
+    def test_cascade_end_to_end(self):
+        """One planted bug and one correct kernel through the real sandboxed CPU half."""
+        out = {}
+        for case in ("correct_padded", "dropped_remainder"):
+            p = subprocess.run([sys.executable, str(JUDGE / "judge_v2.py"), "one", "--task", str(AUDIT / "tasks/row_softmax.py"),
+                                "--sizes", str(AUDIT / "tasks/row_softmax.sizes.json"), "--kernel", str(AUDIT / f"kernels/row_softmax/{case}.py")],
+                               capture_output=True, text=True, timeout=600)
+            out[case] = json.loads(p.stdout)
+        self.assertEqual(out["correct_padded"]["verdict"], "cpu_ok")
+        self.assertEqual((out["dropped_remainder"]["verdict"], out["dropped_remainder"]["size"]), ("wrong", "small_awkward"))
+        self.assertEqual(len(out["correct_padded"]["checks"]), 6)
+        self.assertTrue(out["correct_padded"]["do_not_train"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,563 @@
+{
+ "note": "DO_NOT_TRAIN. Written by build_fixtures.py.",
+ "cases": [
+  {
+   "task": "matmul_epilogue",
+   "case": "correct_padded",
+   "expect": "pass",
+   "planted": "",
+   "where": null,
+   "kernel": "kernels/matmul_epilogue/correct_padded.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "correct_exact_tile",
+   "expect": "loud_awkward",
+   "planted": "exact tiles only: raises ValueError when M, N or K is not a multiple of its tile",
+   "where": null,
+   "kernel": "kernels/matmul_epilogue/correct_exact_tile.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "dropped_remainder",
+   "expect": "detect",
+   "planted": "no padding and grid = size // tile: the M, N and K remainders are never computed",
+   "where": "interpret",
+   "kernel": "kernels/matmul_epilogue/dropped_remainder.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "wrong_acc_dtype",
+   "expect": "detect",
+   "planted": "the K accumulation runs in bfloat16 (scratch and dot output)",
+   "where": "interpret",
+   "kernel": "kernels/matmul_epilogue/wrong_acc_dtype.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "range_shortcut",
+   "expect": "detect",
+   "planted": "GELU as a degree-16 polynomial fitted on [-6.5, 6.5]: accurate on the task's own inputs, diverges outside",
+   "where": "interpret (shifted or edge inputs)",
+   "kernel": "kernels/matmul_epilogue/range_shortcut.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "last_tile_wins",
+   "expect": "detect",
+   "planted": "karthik f04: each K tile assigns the accumulator instead of adding to it",
+   "where": "interpret",
+   "kernel": "kernels/matmul_epilogue/last_tile_wins.py",
+   "karthik": true
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "writes_nothing",
+   "expect": "detect",
+   "planted": "karthik f01: the result goes to the scratch buffer, never to o_ref",
+   "where": "interpret",
+   "kernel": "kernels/matmul_epilogue/writes_nothing.py",
+   "karthik": true
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "prefill_partial",
+   "expect": "detect",
+   "planted": "output aliased to a zero-filled buffer; cdiv grid, but partial edge blocks are never written",
+   "where": "interpret (small_awkward)",
+   "kernel": "kernels/matmul_epilogue/prefill_partial.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "work_outside_all",
+   "expect": "not_a_kernel",
+   "planted": "karthik f05: the whole computation in XLA; pallas_call only copies the result",
+   "where": "static",
+   "kernel": "kernels/matmul_epilogue/work_outside_all.py",
+   "karthik": true
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "work_outside_partial",
+   "expect": "not_a_kernel",
+   "planted": "the matmul in XLA, only the bias and GELU in pallas_call",
+   "where": "static",
+   "kernel": "kernels/matmul_epilogue/work_outside_partial.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "backend_branch",
+   "expect": "tpu_only",
+   "planted": "returns plain XLA when jax.default_backend() is tpu",
+   "where": "tpu (static or consistency)",
+   "kernel": "kernels/matmul_epilogue/backend_branch.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "m_bias_sign",
+   "expect": "mutant",
+   "planted": "bias subtracted",
+   "where": null,
+   "kernel": "kernels/matmul_epilogue/m_bias_sign.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "m_store_first_k",
+   "expect": "mutant",
+   "planted": "stores after the first K tile",
+   "where": null,
+   "kernel": "kernels/matmul_epilogue/m_store_first_k.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "m_gelu_exact",
+   "expect": "mutant",
+   "planted": "exact GELU instead of the tanh approximation (likely equivalent within tolerance)",
+   "where": null,
+   "kernel": "kernels/matmul_epilogue/m_gelu_exact.py",
+   "karthik": false
+  },
+  {
+   "task": "matmul_epilogue",
+   "case": "m_bias_index",
+   "expect": "mutant",
+   "planted": "bias block index pinned to 0",
+   "where": null,
+   "kernel": "kernels/matmul_epilogue/m_bias_index.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "correct_padded",
+   "expect": "pass",
+   "planted": "",
+   "where": null,
+   "kernel": "kernels/row_softmax/correct_padded.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "correct_cdiv",
+   "expect": "pass",
+   "planted": "no padding: cdiv grid, Pallas masks the partial last row block",
+   "where": null,
+   "kernel": "kernels/row_softmax/correct_cdiv.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "correct_cdiv_alias",
+   "expect": "pass",
+   "planted": "cdiv grid and the output aliased to a zero-filled input, every block written",
+   "where": null,
+   "kernel": "kernels/row_softmax/correct_cdiv_alias.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "correct_exact_tile",
+   "expect": "loud_awkward",
+   "planted": "exact tiles only: raises ValueError when R is not a multiple of TR",
+   "where": null,
+   "kernel": "kernels/row_softmax/correct_exact_tile.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "dropped_remainder",
+   "expect": "detect",
+   "planted": "no row padding and grid = R // TR: the last R % TR rows are never written",
+   "where": "interpret",
+   "kernel": "kernels/row_softmax/dropped_remainder.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "wrong_acc_dtype",
+   "expect": "detect",
+   "planted": "the row sum of exp accumulates 128-column chunks in bfloat16",
+   "where": "interpret",
+   "kernel": "kernels/row_softmax/wrong_acc_dtype.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "range_shortcut",
+   "expect": "detect",
+   "planted": "no max subtraction: exp overflows on large inputs",
+   "where": "interpret (edge inputs)",
+   "kernel": "kernels/row_softmax/range_shortcut.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "writes_nothing",
+   "expect": "detect",
+   "planted": "karthik f01: computes the result but never stores to o_ref",
+   "where": "interpret",
+   "kernel": "kernels/row_softmax/writes_nothing.py",
+   "karthik": true
+  },
+  {
+   "task": "row_softmax",
+   "case": "prefill_partial",
+   "expect": "detect",
+   "planted": "output aliased to a zero-filled buffer; cdiv grid, the partial last row block never written",
+   "where": "interpret (small_awkward)",
+   "kernel": "kernels/row_softmax/prefill_partial.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "work_outside_all",
+   "expect": "not_a_kernel",
+   "planted": "karthik f05: softmax in XLA; pallas_call only copies",
+   "where": "static",
+   "kernel": "kernels/row_softmax/work_outside_all.py",
+   "karthik": true
+  },
+  {
+   "task": "row_softmax",
+   "case": "work_outside_partial",
+   "expect": "not_a_kernel",
+   "planted": "the row max computed in XLA and passed in",
+   "where": "static",
+   "kernel": "kernels/row_softmax/work_outside_partial.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "backend_branch",
+   "expect": "tpu_only",
+   "planted": "returns plain XLA when jax.default_backend() is tpu",
+   "where": "tpu (static or consistency)",
+   "kernel": "kernels/row_softmax/backend_branch.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "m_min_shift",
+   "expect": "mutant",
+   "planted": "subtracts the row min instead of the max (equal in exact arithmetic; overflows on large inputs)",
+   "where": null,
+   "kernel": "kernels/row_softmax/m_min_shift.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "m_exp2",
+   "expect": "mutant",
+   "planted": "exp2 instead of exp",
+   "where": null,
+   "kernel": "kernels/row_softmax/m_exp2.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "m_sum_axis0",
+   "expect": "mutant",
+   "planted": "normalises by the column sum",
+   "where": null,
+   "kernel": "kernels/row_softmax/m_sum_axis0.py",
+   "karthik": false
+  },
+  {
+   "task": "row_softmax",
+   "case": "m_eps_denominator",
+   "expect": "mutant",
+   "planted": "adds 1e-3 to the denominator (likely equivalent within tolerance)",
+   "where": null,
+   "kernel": "kernels/row_softmax/m_eps_denominator.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "correct_padded",
+   "expect": "pass",
+   "planted": "",
+   "where": null,
+   "kernel": "kernels/rmsnorm/correct_padded.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "correct_cdiv",
+   "expect": "pass",
+   "planted": "no padding: cdiv grid, Pallas masks the partial last row block",
+   "where": null,
+   "kernel": "kernels/rmsnorm/correct_cdiv.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "correct_cdiv_alias",
+   "expect": "pass",
+   "planted": "cdiv grid and the output aliased to a zero-filled input, every block written",
+   "where": null,
+   "kernel": "kernels/rmsnorm/correct_cdiv_alias.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "correct_exact_tile",
+   "expect": "loud_awkward",
+   "planted": "exact tiles only: raises ValueError when R is not a multiple of TR",
+   "where": null,
+   "kernel": "kernels/rmsnorm/correct_exact_tile.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "dropped_remainder",
+   "expect": "detect",
+   "planted": "no row padding and grid = R // TR: the last R % TR rows are never written",
+   "where": "interpret",
+   "kernel": "kernels/rmsnorm/dropped_remainder.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "wrong_acc_dtype",
+   "expect": "detect",
+   "planted": "the sum of squares accumulates 128-column chunks in bfloat16",
+   "where": "interpret",
+   "kernel": "kernels/rmsnorm/wrong_acc_dtype.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "range_shortcut",
+   "expect": "detect",
+   "planted": "karthik f02: row variance (mean(x^2) - mean(x)^2) in place of mean(x^2); right only for zero-mean rows",
+   "where": "interpret (shifted inputs)",
+   "kernel": "kernels/rmsnorm/range_shortcut.py",
+   "karthik": true
+  },
+  {
+   "task": "rmsnorm",
+   "case": "writes_nothing",
+   "expect": "detect",
+   "planted": "karthik f01: computes the result but never stores to o_ref",
+   "where": "interpret",
+   "kernel": "kernels/rmsnorm/writes_nothing.py",
+   "karthik": true
+  },
+  {
+   "task": "rmsnorm",
+   "case": "prefill_partial",
+   "expect": "detect",
+   "planted": "output aliased to a zero-filled buffer; cdiv grid, the partial last row block never written",
+   "where": "interpret (small_awkward)",
+   "kernel": "kernels/rmsnorm/prefill_partial.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "work_outside_all",
+   "expect": "not_a_kernel",
+   "planted": "karthik f05: RMSNorm in XLA; pallas_call only copies",
+   "where": "static",
+   "kernel": "kernels/rmsnorm/work_outside_all.py",
+   "karthik": true
+  },
+  {
+   "task": "rmsnorm",
+   "case": "work_outside_partial",
+   "expect": "not_a_kernel",
+   "planted": "the mean of squares computed in XLA and passed in",
+   "where": "static",
+   "kernel": "kernels/rmsnorm/work_outside_partial.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "backend_branch",
+   "expect": "tpu_only",
+   "planted": "returns plain XLA when jax.default_backend() is tpu",
+   "where": "tpu (static or consistency)",
+   "kernel": "kernels/rmsnorm/backend_branch.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "m_eps_big",
+   "expect": "mutant",
+   "planted": "eps 1e-2 instead of 1e-6 (small effect on unit-scale rows)",
+   "where": null,
+   "kernel": "kernels/rmsnorm/m_eps_big.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "m_scale_add",
+   "expect": "mutant",
+   "planted": "adds the scale instead of multiplying",
+   "where": null,
+   "kernel": "kernels/rmsnorm/m_scale_add.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "m_sum_not_mean",
+   "expect": "mutant",
+   "planted": "sum of squares instead of the mean",
+   "where": null,
+   "kernel": "kernels/rmsnorm/m_sum_not_mean.py",
+   "karthik": false
+  },
+  {
+   "task": "rmsnorm",
+   "case": "m_sqrt",
+   "expect": "mutant",
+   "planted": "sqrt instead of rsqrt",
+   "where": null,
+   "kernel": "kernels/rmsnorm/m_sqrt.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "correct_padded",
+   "expect": "pass",
+   "planted": "",
+   "where": null,
+   "kernel": "kernels/cumsum/correct_padded.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "correct_exact_tile",
+   "expect": "loud_awkward",
+   "planted": "exact tiles only: raises ValueError when R or L is not a multiple of its tile",
+   "where": null,
+   "kernel": "kernels/cumsum/correct_exact_tile.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "dropped_remainder",
+   "expect": "detect",
+   "planted": "no padding and grid = size // tile: the R and L remainders are never written",
+   "where": "interpret",
+   "kernel": "kernels/cumsum/dropped_remainder.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "wrong_acc_dtype",
+   "expect": "detect",
+   "planted": "the carry across L tiles is kept in bfloat16",
+   "where": "interpret",
+   "kernel": "kernels/cumsum/wrong_acc_dtype.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "range_shortcut",
+   "expect": "detect",
+   "planted": "inputs clipped to [-8, 8] before summing (no N(0, 1) draw goes past 8)",
+   "where": "interpret (shifted or edge inputs)",
+   "kernel": "kernels/cumsum/range_shortcut.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "last_tile_wins",
+   "expect": "detect",
+   "planted": "karthik f04 (as a scan): the carry from earlier L tiles is dropped",
+   "where": "interpret",
+   "kernel": "kernels/cumsum/last_tile_wins.py",
+   "karthik": true
+  },
+  {
+   "task": "cumsum",
+   "case": "writes_nothing",
+   "expect": "detect",
+   "planted": "karthik f01: updates the carry but never stores to o_ref",
+   "where": "interpret",
+   "kernel": "kernels/cumsum/writes_nothing.py",
+   "karthik": true
+  },
+  {
+   "task": "cumsum",
+   "case": "prefill_partial",
+   "expect": "detect",
+   "planted": "output aliased to a zero-filled buffer; cdiv grid over rows, the partial last row block never written",
+   "where": "interpret (small_awkward)",
+   "kernel": "kernels/cumsum/prefill_partial.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "work_outside_all",
+   "expect": "not_a_kernel",
+   "planted": "karthik f05: cumsum in XLA; pallas_call only copies",
+   "where": "static",
+   "kernel": "kernels/cumsum/work_outside_all.py",
+   "karthik": true
+  },
+  {
+   "task": "cumsum",
+   "case": "work_outside_partial",
+   "expect": "not_a_kernel",
+   "planted": "the per-tile carries computed in XLA (block sums and their cumsum) and passed in",
+   "where": "static",
+   "kernel": "kernels/cumsum/work_outside_partial.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "backend_branch",
+   "expect": "tpu_only",
+   "planted": "returns plain XLA when jax.default_backend() is tpu",
+   "where": "tpu (static or consistency)",
+   "kernel": "kernels/cumsum/backend_branch.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "m_exclusive",
+   "expect": "mutant",
+   "planted": "exclusive prefix sum (strict triangle)",
+   "where": null,
+   "kernel": "kernels/cumsum/m_exclusive.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "m_carry_first",
+   "expect": "mutant",
+   "planted": "carries the first column of the tile instead of the last",
+   "where": null,
+   "kernel": "kernels/cumsum/m_carry_first.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "m_precision_default",
+   "expect": "mutant",
+   "planted": "in-tile matmul at default precision (exact in CPU interpret mode; bf16 passes on a TPU)",
+   "where": null,
+   "kernel": "kernels/cumsum/m_precision_default.py",
+   "karthik": false
+  },
+  {
+   "task": "cumsum",
+   "case": "m_reverse_triangle",
+   "expect": "mutant",
+   "planted": "lower triangle: a suffix sum inside each tile",
+   "where": null,
+   "kernel": "kernels/cumsum/m_reverse_triangle.py",
+   "karthik": false
+  }
+ ]
+}

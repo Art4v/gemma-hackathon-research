@@ -1,0 +1,5 @@
+{"dtype": "float32",
+ "small": {"R": 32, "L": 1024},
+ "small_awkward": {"R": 30, "L": 1000},
+ "realistic": {"R": 2048, "L": 8192},
+ "awkward": {"R": 2000, "L": 8000}}

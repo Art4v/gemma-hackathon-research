@@ -1,0 +1,142 @@
+"""Build a self-contained judge v2 TPU pack: one folder that a Cloud TPU VM (or Karthik's agent) runs with no checkout.
+
+  python gen2/judge/make_pack_v2.py ITEMS.jsonl OUT_DIR --round R --owner NAME [--pack-id ID] [--cpu-rows CPU.jsonl] [--all]
+                                    [--shards 1] [--timeout 900]
+
+ITEMS.jsonl: judge_v2's items or the Kimi runner's candidates (judge_v2.load_items reads both). With --cpu-rows, only candidates
+the CPU half accepted or left undecided go in (--all: every candidate, for audits), each with the sizes the TPU must check
+(realistic and awkward, plus any small size the CPU could not decide), and the CPU rows are copied in for the final combine.
+
+Hand-off (SPEC_CHANGES 2026-12-09): commit OUT_DIR to branch gen2-packs/<round> (packs/<round>/<pack_id>/); the TPU side runs
+`bash run.sh` in it and returns verdicts/<pack_id>.jsonl (and final/, summary.json, shards/, logs/) on oracle-results/gen2-<round>.
+Nothing here pushes.
+
+OUT_DIR gets:
+  judge/          judge_v2's files copied verbatim (judge_sha hashes judge_v2.JUDGE_FILES in order), crashloop_v2.py, collect_v2.py
+  pack.json       {"round", "pack_id", "tasks": {task: {"code", "sizes"}}, "items": [{id, task, code, sizes_to_check}]}
+  cpu_rows.jsonl  the CPU rows of these items, when given
+  run.sh          checks every file against MANIFEST.json, the VM's security (v1's checks), pins JAX, then crashloop_v2.py
+  MANIFEST.json   round, pack_id, owner, judge_sha, judge_commit, n_items, shards, timeout, results_branch, the sha256 of every
+                  file, and per item its code, task module and sizes sha256 and its CPU decision
+Pure: imports without JAX; nothing here runs any candidate.
+"""
+import argparse, json, pathlib, re, shutil, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE)]
+import judge_v2 as J  # noqa: E402
+
+ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
+EXTRA_FILES = ("crashloop_v2.py", "collect_v2.py")
+
+RUN_SH = r'''#!/usr/bin/env bash
+# judge v2 TPU pack __PACK__ (round __ROUND__, __OWNER__): __N_ITEMS__ items, __SHARDS__ shard(s); judge_sha __JUDGE_SHA__.
+#   bash run.sh [--cpu-smoke]   -> verdicts/__PACK__.jsonl (TPU rows), final/__PACK__.jsonl (CPU + TPU), summary.json
+# Resumable: rerun after any stop. Return everything under this folder (verdicts/, final/, summary.json, shards/, logs/,
+# crashloop.json) on branch __RESULTS__. --cpu-smoke: interpret mode on CPU at the small sizes, plumbing only.
+set -euo pipefail
+cd "$(dirname "$0")"
+PY=${PYTHON:-python3}
+SMOKE=""
+[ "${1:-}" = "--cpu-smoke" ] && SMOKE="--cpu-smoke"
+"$PY" - <<'EOF'
+import hashlib, json, pathlib, sys
+m = json.loads(pathlib.Path("MANIFEST.json").read_text())
+bad = [p for p, h in m["files"].items() if not pathlib.Path(p).is_file() or hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest() != h]
+sys.exit(f"refusing to run: changed or missing since the pack was built: {bad}" if bad else 0)
+EOF
+export JUDGE_COMMIT=__COMMIT__ PYTHONDONTWRITEBYTECODE=1
+VM_CHECKS=1
+if [ "${ORACLE_ON_COLAB:-}" = 1 ]; then  # as v1: Colab runs as root and holds no credentials of ours (oracle/colab.sh)
+  echo "ORACLE_ON_COLAB=1: Cloud VM security checks skipped (no project credentials in a Colab session); file check done above" >&2
+  VM_CHECKS=""
+fi
+if [ -z "$SMOKE" ] && [ -n "$VM_CHECKS" ]; then  # v1's checks, verbatim: model-written code must not reach the service-account token
+  command -v curl >/dev/null || { echo "refusing to run: no curl to verify the metadata block" >&2; exit 1; }
+  for u in http://169.254.169.254 http://metadata.google.internal "http://[fd20:ce::254]"; do
+    if [ "$(curl -s -m 4 -o /dev/null -w '%{http_code}' -H 'Metadata-Flavor: Google' \
+          "$u/computeMetadata/v1/instance/service-accounts/default/token" 2>/dev/null)" = 200 ]; then
+      echo "refusing to run: the metadata token is reachable at $u; block it first (QUEUE.md, VM security)" >&2; exit 1; fi
+  done
+  if sudo -n true 2>/dev/null; then
+    echo "refusing to run: this user has passwordless sudo and could lift the metadata block; run jobs as a no-sudo user (QUEUE.md)" >&2; exit 1; fi
+  for s in ${RUNSH_SOCKETS:-/var/run/docker.sock /run/docker.sock /run/containerd/containerd.sock}; do
+    if [ -w "$s" ]; then echo "refusing to run: this user can write the container socket $s, which is root (QUEUE.md)" >&2; exit 1; fi
+  done
+  if id -Gn | tr ' ' '\n' | grep -qxE 'docker|sudo|adm|google-sudoers|wheel|lxd|disk|root'; then
+    echo "refusing to run: this user is in an admin group ($(id -Gn)); run jobs as a no-sudo user (QUEUE.md)" >&2; exit 1; fi
+fi
+if [ -z "$SMOKE" ]; then  # pin JAX once here, not in N shards at once
+  PIN=$(sed -n 's/^JAX_PIN = "\([^"]*\)".*/\1/p' judge/tpu_check.py)
+  "$PY" -c "import jax, sys; sys.exit(jax.__version__ != '$PIN')" 2>/dev/null || "$PY" -m pip install -q "jax[tpu]==$PIN"
+fi
+mkdir -p shards logs verdicts
+exec "$PY" judge/crashloop_v2.py . --shards __SHARDS__ --timeout __TIMEOUT__ $SMOKE
+'''
+
+
+def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner: str, shards: int = 1, timeout: int = J.TIMEOUT_S,
+          cpu_rows: list | None = None, include_all: bool = False, sizes_to_check: list | None = None) -> dict:
+    """sizes_to_check: every item checks these sizes on the chip (audits); default: realistic and awkward plus CPU-undecided ones."""
+    for name, v in (("round", round_id), ("pack_id", pack_id)):
+        if not ID.fullmatch(v or ""):
+            raise ValueError(f"{name} {v!r}: letters, digits, '.', '_', '-' only")
+    out = pathlib.Path(out)
+    if out.exists():
+        raise FileExistsError(f"{out} exists: a pack is built once")
+    cpu = {r["id"]: r for r in (cpu_rows or []) if r.get("part") == "cpu"}
+    chosen = []
+    for it in items:
+        c = cpu.get(it["id"])
+        if cpu_rows is not None and not include_all and (c is None or c.get("decision") not in (J.ACCEPT, J.UNDECIDED)):
+            continue
+        chosen.append((it, c))
+    if not chosen:
+        raise ValueError("no items to pack (none accepted or undecided by the CPU half?)")
+    tasks = {}
+    for it, _ in chosen:
+        tasks.setdefault(it["task"], {"code": it["task_code"], "sizes": it["sizes"]})
+    pack_items = [{"id": it["id"], "task": it["task"], "code": it["code"],
+                   "sizes_to_check": sizes_to_check or (J.tpu_sizes_for(c) if c else ["realistic", "awkward"])} for it, c in chosen]
+    (out / "judge").mkdir(parents=True)
+    for f in (*J.JUDGE_FILES, *EXTRA_FILES):
+        shutil.copyfile(HERE / f, out / "judge" / f)
+    (out / "pack.json").write_text(json.dumps({"round": round_id, "pack_id": pack_id, "tasks": tasks, "items": pack_items}))
+    if cpu:
+        (out / "cpu_rows.jsonl").write_text("".join(json.dumps(c) + "\n" for _, c in chosen if c))
+    sha, commit = J.judge_sha(out / "judge"), J.judge_commit()
+    results = f"oracle-results/gen2-{round_id}"
+    subs = {"__PACK__": pack_id, "__ROUND__": round_id, "__OWNER__": owner, "__N_ITEMS__": str(len(pack_items)),
+            "__SHARDS__": str(shards), "__JUDGE_SHA__": sha, "__COMMIT__": commit, "__TIMEOUT__": str(timeout), "__RESULTS__": results}
+    sh = RUN_SH
+    for k, v in subs.items():
+        sh = sh.replace(k, v)
+    (out / "run.sh").write_text(sh)
+    (out / "run.sh").chmod(0o755)
+    m = {"round": round_id, "pack_id": pack_id, "owner": owner, "judge_sha": sha, "judge_commit": commit, "n_items": len(pack_items),
+         "shards": shards, "timeout_s": timeout, "results_branch": results, "results": f"verdicts/{pack_id}.jsonl",
+         "labels_status": J.LABELS_STATUS,
+         "files": {str(p.relative_to(out)): J.sha256(p.read_bytes()) for p in sorted(out.rglob("*")) if p.is_file()},
+         "items": [{"id": it["id"], "task": it["task"], "code_sha256": J.sha256(it["code"]), "task_sha256": J.sha256(it["task_code"]),
+                    "sizes_sha256": J.sha256(json.dumps(it["sizes"], sort_keys=True)), "do_not_train": J.DO_NOT_TRAIN in it["code"],
+                    "cpu_decision": (c or {}).get("decision"), "sizes_to_check": pi["sizes_to_check"]}
+                   for (it, c), pi in zip(chosen, pack_items)]}
+    (out / "MANIFEST.json").write_text(json.dumps(m, indent=1) + "\n")
+    return m
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("items"); ap.add_argument("out")
+    ap.add_argument("--round", required=True); ap.add_argument("--pack-id"); ap.add_argument("--owner", required=True)
+    ap.add_argument("--cpu-rows"); ap.add_argument("--all", action="store_true")
+    ap.add_argument("--shards", type=int, default=1); ap.add_argument("--timeout", type=int, default=J.TIMEOUT_S)
+    a = ap.parse_args(argv)
+    cpu_rows = J.read_rows(a.cpu_rows) if a.cpu_rows else None
+    m = build(J.load_items(a.items), pathlib.Path(a.out), round_id=a.round, pack_id=a.pack_id or f"{a.round}-p000", owner=a.owner,
+              shards=a.shards, timeout=a.timeout, cpu_rows=cpu_rows, include_all=a.all)
+    print(f"{a.out}: {m['n_items']} items, {m['shards']} shard(s), judge_sha {m['judge_sha']}; results on {m['results_branch']}")
+
+
+if __name__ == "__main__":
+    main()

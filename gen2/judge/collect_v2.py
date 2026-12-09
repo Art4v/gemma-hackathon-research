@@ -1,0 +1,85 @@
+"""Collect a judge v2 TPU pack's rows, resolve re-runs, check them against MANIFEST.json, and summarise.
+
+  python judge/collect_v2.py PACK_DIR            -> PACK_DIR/verdicts/<round>.jsonl, final/<round>.jsonl, summary.json; exit 1 unless valid
+
+Rows are read from shards/*.jsonl (never only results/: a process that judged everything and was then killed leaves its rows only
+there, crashloop.py's Nov 11 lesson). Per id: halt_victim rows never count; a row from an alone re-run (shards/alone.jsonl, written
+by crashloop_v2.py) overrides the shard rows; otherwise the last row wins. Valid: every manifest item has exactly one resolved row,
+every row carries the manifest's judge_sha. verdicts/ gets the TPU rows (what the Kimi runner's adapter reads); final/ gets the
+combined CPU + TPU rows when the pack carries cpu_rows.jsonl. Pure: no JAX.
+"""
+import collections, json, pathlib, statistics, sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE)]
+import judge_v2 as J  # noqa: E402
+
+
+def _rows(p: pathlib.Path) -> list:
+    return [json.loads(l) for l in p.read_text().splitlines() if l.startswith("{")] if p.exists() else []
+
+
+def resolve(shard_rows: list, alone_rows: list) -> dict:
+    out = {}
+    for r in shard_rows:
+        if not r.get("meta") and "id" in r and r.get("verdict") != "halt_victim":
+            out[r["id"]] = r
+    for r in alone_rows:
+        if not r.get("meta") and "id" in r and r.get("verdict") != "halt_victim":
+            out[r["id"]] = {**r, "alone": True}
+    return out
+
+
+def check(pack: pathlib.Path) -> tuple:
+    pack = pathlib.Path(pack)
+    m = json.loads((pack / "MANIFEST.json").read_text())
+    shard_rows = [r for f in sorted((pack / "shards").glob("*of*.jsonl")) for r in _rows(f)]
+    alone = _rows(pack / "shards" / "alone.jsonl")
+    res = resolve(shard_rows, alone)
+    want = [i["id"] for i in m["items"]]
+    victims = collections.Counter(r["id"] for r in shard_rows if r.get("verdict") == "halt_victim")
+    s = {"round": m["round"], "pack_id": m["pack_id"], "judge_sha": m["judge_sha"], "n_items": len(want), "n_rows": len(res),
+         "missing": [i for i in want if i not in res], "unexpected": sorted(i for i in res if i not in set(want)),
+         "judge_sha_mismatch": sorted(i for i, r in res.items() if r.get("judge_sha") != m["judge_sha"]),
+         "halt_victim_rows_dropped": sum(victims.values()),
+         "alone_reruns": sum(1 for r in alone if not r.get("meta"))}
+    s["valid"] = bool(res) and not any(s[k] for k in ("missing", "unexpected", "judge_sha_mismatch"))
+    rows = [res[i] for i in want if i in res]
+    corr = [r for r in rows if r.get("verdict") == "correct"]
+    sp = [r["speedup_vs_xla"] for r in corr if r.get("speedup_vs_xla") is not None]
+    sp1 = [r["speed_vs_xla_v1"] for r in corr if r.get("speed_vs_xla_v1") is not None]
+    by_dtype = collections.defaultdict(list)
+    for r in corr:
+        if r.get("speedup_vs_xla") is not None:
+            by_dtype[r.get("speed_dtype")].append(r["speedup_vs_xla"])
+    jb = collections.Counter((r.get("verdict") == "correct", (r.get("jaxbench") or {}).get("by_size") and
+                              all(v.get("correct") for v in r["jaxbench"]["by_size"].values())) for r in rows)
+    s.update(verdicts=dict(sorted(collections.Counter(r.get("verdict") for r in rows).items())), n_correct=len(corr),
+             n_pass_0p7=sum(bool(r.get("pass")) for r in rows), median_speedup_correct=statistics.median(sp) if sp else None,
+             median_speedup_v1_correct=statistics.median(sp1) if sp1 else None,
+             median_speedup_by_dtype={k: statistics.median(v) for k, v in by_dtype.items()},
+             timing_methods=dict(collections.Counter(r.get("timing_method") for r in corr)),
+             strict_vs_jaxbench={f"strict={a} jaxbench={b}": n for (a, b), n in sorted(jb.items(), key=str)})
+    return s, rows
+
+
+def main(argv=None) -> None:
+    pack = pathlib.Path((argv or sys.argv[1:])[0])
+    s, rows = check(pack)
+    m = json.loads((pack / "MANIFEST.json").read_text())
+    (pack / "verdicts").mkdir(exist_ok=True)
+    name = m["pack_id"]
+    (pack / "verdicts" / f"{name}.jsonl").write_text("".join(json.dumps(J.contract(r)) + "\n" for r in rows))
+    cpu_path = pack / "cpu_rows.jsonl"
+    if cpu_path.exists():
+        cpu = {r["id"]: r for r in _rows(cpu_path)}
+        (pack / "final").mkdir(exist_ok=True)
+        (pack / "final" / f"{name}.jsonl").write_text(
+            "".join(json.dumps(J.contract(J.combine(cpu.get(r["id"]), r))) + "\n" for r in rows))
+    (pack / "summary.json").write_text(json.dumps(s, indent=1) + "\n")
+    print(json.dumps(s, indent=1))
+    sys.exit(0 if s["valid"] else 1)
+
+
+if __name__ == "__main__":
+    main()

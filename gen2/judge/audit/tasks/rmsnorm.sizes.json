@@ -1,0 +1,5 @@
+{"dtype": "bfloat16",
+ "small": {"R": 64, "D": 1024},
+ "small_awkward": {"R": 60, "D": 1000},
+ "realistic": {"R": 16384, "D": 4096},
+ "awkward": {"R": 16000, "D": 4000}}
