@@ -64,6 +64,8 @@ Or run the notebook top to bottom. It downloads the release and the run rows, ch
 Third-party material keeps its own license:
 - the JAXBench tasks in `benchmarks/`;
 - the Pallas documentation excerpts in `pallas_guides/upstream/` (see the `LICENSE` there);
-- KernelBench (MIT) and the permissively licensed KernelBook subset.
+- KernelBench (MIT);
+- KernelBook (GPU Mode), which since 2026-06-09 is under the June 9 Researcher Reciprocity License v1.0. It applies to the
+  KernelBook-derived dataset rows and to the adapter trained on them; see [NOTICE.md](NOTICE.md).
 
 Kimi K3.1's outputs are subject to its model license.
