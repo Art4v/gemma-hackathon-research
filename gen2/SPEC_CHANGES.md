@@ -79,3 +79,23 @@ Also from that comment:
       so training matches inference.
     - Proposed primary scoring stack: bf16 vLLM with the LoRA merged, the same for every arm. Awaiting the Protocol v2
       owner.
+
+## 2026-12-09: sizes sampler fix (gen2/sizes @ 7ae9fda); found by the ports stream
+
+15. **Feature-map channels and re-freeze.**
+    - *Bug:* the ports task `kbook_17704_quadexp` is an elementwise op on a (B, C, H, W) tensor, and C is its only tiled
+      dim. Its realistic C came from ViT/SAM patch-embedding layers, whose first channels value is the RGB input (3). The
+      awkward step only moves tiled dims of at least 8, so the task got no awkward size and failed the sizes check. W was
+      also drawn independently of H, so feature maps could be non-square.
+    - *Fix:* `configs.json` now lists each vision/audio/SSM model's feature maps (`activations`: channels with their
+      spatial size or token count). Tasks outside the `conv` family take channels, spatial and token dims from one feature
+      map, so H = W. Kernel, groups and patch values still come from real conv layers. `conv` tasks still draw whole layers,
+      including the 3-channel stem paired with its output channels. Realistic draws with a free tiled dim of at least 128
+      are tried first, so the awkward size can move a large dim.
+    - *Check:* the sampler gives all four sizes for all 275 ports tasks present on 2026-12-09, `kbook_17704_quadexp` and
+      `kbook_4233_channelattentionmodule` included.
+    - *Re-freeze:* sampler.py sha256 `629ee1d16a2694f43c5b1a1395a33c53add88d9c9f6e23acb6664c1205e867cf`, configs.json
+      `76f8d5d36fcbf6dc8fa6c6f4fab788ef71b1f89d4dd618caf34a3d4505ea94c6`, seed 20261209, freeze sha256 `62bee215…`. The old
+      freeze (`d0a2b634…`, sampler `e9ac89d6…`) is kept in FREEZE.txt marked superseded.
+    - **Every task's sizes.json must be regenerated with the new sampler.** Sizes made with the old freeze are void, even
+      where they happen to be valid.
