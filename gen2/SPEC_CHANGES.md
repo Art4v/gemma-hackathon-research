@@ -1,0 +1,28 @@
+# Changes to gen2/SPEC.md after the 2026-12-09 freeze
+
+Each entry: date, who proposed, who approved, the change, and the reason.
+
+## 2026-12-09: Protocol v2 owner's review (Karthik's side, issue #5 comment 7567583583)
+
+1. **Training-target selection: no 0.7x filter.** Keep the fastest correct kernel per task. Where no kernel is fast, the
+   fastest correct-but-slow kernel is still the target. Speed is reported as a continuous speedup vs XLA. `pass` (correct and
+   ≥ 0.7x) remains only as a reported column, for comparison with gen-1. *Reason:* the gen-2 goal is kernels as fast as
+   possible; a hard bar discards correct targets for hard families.
+2. **Primary timing column matches upstream JAXBench (profiler timing).** v1's median of 20 calls after 3 warm-ups stays as
+   the second column.
+3. **Judge v2 gets a deviceless TPU compile stage** between CPU lowering and interpret mode: compile for v6e on a CPU-only
+   machine with `jax.experimental.topologies.get_topology_desc` (topology `v6e:1x1`), `jax[tpu]==0.10.2` and its matching
+   libtpu. This stage runs on GCP, not EC2, because libtpu's license is the Google Cloud terms. *Reason:* all 27 false
+   accepts of Karthik's CPU cascade were chip-side compile failures (Mosaic or VMEM) or a timeout. Karthik's side is
+   measuring it on the 323 chip-labelled items. If precision is high, most generation rounds are judged on CPU, and the TPU is
+   kept for audits and final scoring.
+4. **Sandboxing.** Candidate code runs in a network-isolated container on VMs with no service-account scopes and with
+   metadata access blocked. A kernel whose traced jaxpr differs between the TPU-compile stage and the interpret stage is
+   rejected (a kernel can branch on the backend). Karthik's `sandbox.py` uses macOS `sandbox-exec` and needs a Linux port.
+5. **Feedback labels:** Karthik will confirm who writes or approves `gen2/judge/feedback_labels.json`.
+
+Also from that comment:
+- Planted fixtures written by agents start with `# DO_NOT_TRAIN`, and the row builder must refuse any file containing it.
+- Pack handoff: we push packs to `gen2-packs/<round>`, and Karthik's agent returns verdict rows on
+  `oracle-results/gen2-<round>`. TPU rules: on-demand only, each VM deleted when its queue is empty, a post on #5 before
+  each session.
