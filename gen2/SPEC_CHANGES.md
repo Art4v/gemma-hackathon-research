@@ -37,3 +37,21 @@ Also from that comment:
    stands unless Karthik's side changes it.*
 8. **`dims_schema` format and role list:** as in `gen2/sizes/sampler.py`. Unknown roles or families are rejected. Any edit to
    `sampler.py` requires re-running `sampler.py freeze` before sampling.
+
+## 2026-12-09: Protocol v2 owner's answers on the ports stream (issue #5 comment 7568191199)
+
+9. **Keep and tag.** Rows sharing a fusion class with a JAXBench task stay in the training pool, tagged
+   `jaxbench_fusion_overlap`. JAXBench is reported split into overlap and non-overlap, and one ablation trains without the
+   tagged rows. **No tagged task goes into the practice set or the held-out slice.**
+10. **The out-of-distribution slice holds two classes:** 3D convolution (conv3d/convT3d) and variable-length/ragged attention.
+    Both stay out of every source of training data, including `kimi_authored` tasks; this is enforced in the authoring prompt
+    and in the task checks.
+11. **Family mix:** reduction_norm is subsampled to ≤ 25%, preferring rows without JAXBench overlap. Matmul families
+    combined are 26%, within the 35% cap.
+12. **KernelBook license built in from the start (gen-2):**
+    - Gen-2 dataset and model terms carry Attachment A as an enforceable term, with a notice to later users, plus the
+      license link and attribution (sections 4.1-4.5).
+    - Each task.json `source_ref` records the KernelBook uuid and the original repo, commit and license, checked at the
+      pinned commit.
+    - Copyright notices required by MIT/BSD sources are kept as a comment in the task module.
+    - Attachment A violations have no 30-day cure, so the gen-2 model must be released openly.
