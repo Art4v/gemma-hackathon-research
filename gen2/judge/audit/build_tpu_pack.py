@@ -34,6 +34,12 @@ The TPU half then verifies every reference file's sha256 against refs/refs_manif
 as well, judges with the chip's answer, and records the CPU-built answer's verdict next to it (checks[].ok_alt). summary.json's
 `validate_refs` gives the largest CPU-vs-chip difference between the two answers, the checks that disagree, and whether every
 verdict matches; `ref_source` counts where each answer came from. Return refs/refs_manifest.json too (not the refs themselves).
+
+**Since audit-1b (audit-1c):** the Linux sandbox passes its own gate: bubblewrap with only the system dirs, the interpreter's
+install and the scratch dir mounted, plus a seccomp filter the child installs that denies exec (bwrap alone never did). Put the
+venv outside /home and /root (run.sh refuses otherwise; e.g. /opt/oracle/venv, then `PYTHON=/opt/oracle/venv/bin/python bash
+run.sh`); bubblewrap and unprivileged user namespaces are required. run.sh now exports libtpu's TPU_* variables for a v6e-1, as
+oracle/vm.sh does, since the metadata server is blocked.
 """
 
 
