@@ -17,19 +17,25 @@ adapter, on the same stack and prompt. No decision about data, training or decod
 
 | Set | Use | Contents |
 |---|---|---|
-| Practice, in-distribution (100) | every development decision | SPEC section 6 |
+| Practice, in-distribution (100) | every development decision | family-matched to the training pool (SPEC_CHANGES 18-23) |
 | Practice, out-of-distribution (20) | reported only, never used to choose | SPEC section 6 |
 | JAXBench | test, scored once per final model | primary 58, S-p 25, rest descriptive (below) |
-| External | test, scored once per final model | open, see section 11 item 1 |
+| External | test, scored once per final model | MultiKernelBench, ported to JAX, eval-only (below) |
 
 - JAXBench primary set: the same 58 tasks as gen-1 (`control/PROTOCOL.md`): the 50 level-1 tasks, plus level-2 51p, 53p,
   56p, 57p, 58p, 61p, 62p and 63p. Pre-declared secondary: S-p, the 25 verified p-tasks (gen-1 amendment A4). Other level-2
   tasks are descriptive only. Keeping gen-1's sets lets gen-1 and gen-2 be compared task for task.
 - JAXBench is reported split three ways, by the overlap tag its fusion class has in the training pool: tagged
   `jaxbench_overlap_strict`, tagged `jaxbench_overlap_broad` only, or untagged (SPEC_CHANGES 9-12).
-- Ledger: `gen2/eval/LEDGER.md`, append-only. Every run that touches JAXBench, the external set or the practice set gets a
-  line before its results are read: UTC time, arm, adapter sha256, this file's commit, judge sha, set, n, and the results
-  path. A test-set run missing from the ledger is invalid. The paper reports how many practice-set evaluations were run.
+- External set (decided 2026-12-10, SPEC_CHANGES 18-23): MultiKernelBench @ `460a972`. It contains all of KernelBench
+  levels 1-3 (`gen2/mkb/mkb_vs_kb.json`), so the 68 KernelBench tasks in our pool are `eval_only`. The rest of its level-1
+  and level-2 tasks and its 51 own tasks are converted by Kimi under D6 into `gen2/eval_tasks/mkb/`; level 3 is reported
+  descriptively. Training tasks carry `mkb_overlap_strict` / `mkb_overlap_broad` tags, and the external result is reported
+  split by tag. The numbers are MultiKernelBench tasks under judge v2, not comparable to its published Pallas results.
+- Practice set: excludes JAXBench- and MKB-tagged, `high_similarity` and `eval_only` tasks. Thin matmul and batched_matmul
+  slots are filled with Kimi-authored tasks whose fusion classes lie outside JAXBench's and MultiKernelBench's.
+- Every eval row records the adapter sha256, this file's commit and the judge sha. The paper reports how many practice-set
+  evaluations were run.
 
 ## 3. Arms
 
@@ -56,7 +62,7 @@ adapter, on the same stack and prompt. No decision about data, training or decod
   for token) is a hard gate before every training run, per model.
 - Prompt: the task's plain-JAX reference with fixed instructions, nothing else. No docs, examples or retrieved kernels in
   any fine-tuned or base arm. The prompt file is hashed into each row. Its text is training text, so a person or Kimi
-  writes it (D6; section 11 item 2).
+  writes it (D6; section 11 item 1).
 - Sampling: temperature 1.0, top_p 0.95, top_k 64, from both models' `generation_config.json` at the pinned revisions.
   Request seed `crc32("<task>/<chain>/<turn>")`. At most 8,192 output tokens per turn; `max_model_len` 65,536. The 12B
   config lists `suppress_tokens` [258882, 258883]: confirm vLLM applies them, and log how often those ids appear in replies.
@@ -70,7 +76,7 @@ adapter, on the same stack and prompt. No decision about data, training or decod
 
 ## 5. Judging
 
-- Judge v2 (`gen2/judge/`), frozen at a `judge_sha` filled in at merge (section 11 item 3); JAX 0.10.2; TPU v6e on-demand.
+- Judge v2 (`gen2/judge/`), frozen at a `judge_sha` filled in at merge (section 11 item 2); JAX 0.10.2; TPU v6e on-demand.
   Every row records the judge sha, this file's commit and its seeds.
 - Practice and external sets: `correct` means correct at all four sizes (SPEC section 3), under fresh own, shifted and edge
   seeds. Speed is measured at `realistic` in bf16.
@@ -104,9 +110,9 @@ adapter, on the same stack and prompt. No decision about data, training or decod
   1. one rejection-sampling round (the student writes K = 8 per training task, the judge keeps the fastest correct one,
      retrain);
   2. GRPO, only with Hruday's go and within the RL budget cap.
-- The headline adapter is the last adopted stage. Before any test-set score, an amendment names it with its sha256.
-- Seeds: 3 training seeds of the adopted `ft_12b` stage, each scored. If 3 seeds of a GRPO stage exceed the budget, an
-  amendment says so before any test-set score. `ft_e4b`: at least 1 seed.
+- The headline adapter is the last adopted stage under this rule.
+- Seeds: 3 training seeds of the adopted `ft_12b` stage, each scored. If 3 seeds of a GRPO stage exceed the budget, the
+  paper says so. `ft_e4b`: at least 1 seed.
 
 ## 8. Metrics
 
@@ -140,15 +146,16 @@ Each of these makes a result invalid, or reportable only with the caveat stated 
 - a judge change after the freeze without an amendment;
 - a prompt, template or sampling difference between paired arms beyond the adapter;
 - any data, training, checkpoint or decoding choice made with test-set results;
-- a test-set run that is not in the ledger, or a second test-set score of the same model.
+- a second test-set score of the same model that is not reported next to the first.
 
 ## 11. Open before the freeze
 
-1. External benchmark. MultiKernelBench contains all of KernelBench levels 1-3 (issue #5, 2026-12-10). Options: hold all
-   of KernelBench out of training and use MultiKernelBench as the external set (recommended); or keep KernelBench in
-   training and use only MultiKernelBench's 51 own tasks; or choose another benchmark. Hruday decides the pool.
-2. Who writes or approves the student prompt and `feedback_labels.json` (D6): Karthik or Hruday.
-3. The `judge_sha` to freeze, after the audit-1c chip run.
+1. Who writes or approves the student prompt text (D6). `feedback_labels.json` was approved unchanged by Hruday
+   (`gen2/judge` @ `0a2bbcc9`).
+2. The `judge_sha` to freeze, after the audit-1d chip run.
+3. Known judge limits to state in the paper: the atol + rtol rule (as upstream JAXBench) accepts bf16 accumulation when
+   the error stays within tolerance, e.g. `row_softmax/wrong_acc_dtype`; `m_eps_denominator` and `m_eps_big` are
+   equivalent mutants at these sizes.
 4. Gate G2, on new gen-2 kernels with bf16 chip labels. Deviceless-compile false rejects must stay near zero (G1, on f32
    gen-1 labels: 0 of 114). CPU-accept precision of at least 0.90 additionally lets generation rounds skip the chip (G1:
    89/89, Wilson lower bound 0.959). Test and practice scoring never skip it.

@@ -1,0 +1,2557 @@
+[
+ {
+  "mkb": "activation/elu",
+  "kb_name": [
+   "level1/31_ELU"
+  ],
+  "kb_forward": [
+   "level1/31_ELU"
+  ]
+ },
+ {
+  "mkb": "activation/gelu",
+  "kb_name": [
+   "level1/26_GELU_"
+  ],
+  "kb_forward": [
+   "level1/26_GELU_"
+  ]
+ },
+ {
+  "mkb": "activation/hardsigmoid",
+  "kb_name": [
+   "level1/28_HardSigmoid"
+  ],
+  "kb_forward": [
+   "level1/28_HardSigmoid"
+  ]
+ },
+ {
+  "mkb": "activation/hardtanh",
+  "kb_name": [
+   "level1/32_HardTanh"
+  ],
+  "kb_forward": [
+   "level1/32_HardTanh"
+  ]
+ },
+ {
+  "mkb": "activation/leaky_relu",
+  "kb_name": [
+   "level1/20_LeakyReLU"
+  ],
+  "kb_forward": [
+   "level1/20_LeakyReLU"
+  ]
+ },
+ {
+  "mkb": "activation/log_softmax",
+  "kb_name": [
+   "level1/24_LogSoftmax"
+  ],
+  "kb_forward": [
+   "level1/24_LogSoftmax"
+  ]
+ },
+ {
+  "mkb": "activation/min_gpt_new_gelu",
+  "kb_name": [
+   "level1/88_MinGPTNewGelu"
+  ],
+  "kb_forward": [
+   "level1/88_MinGPTNewGelu",
+   "level3/44_MiniGPTBlock",
+   "level3/50_ReLUSelfAttention"
+  ]
+ },
+ {
+  "mkb": "activation/relu",
+  "kb_name": [
+   "level1/19_ReLU"
+  ],
+  "kb_forward": [
+   "level1/19_ReLU"
+  ]
+ },
+ {
+  "mkb": "activation/selu",
+  "kb_name": [
+   "level1/27_SELU_"
+  ],
+  "kb_forward": [
+   "level1/27_SELU_"
+  ]
+ },
+ {
+  "mkb": "activation/sigmoid",
+  "kb_name": [
+   "level1/21_Sigmoid"
+  ],
+  "kb_forward": [
+   "level1/21_Sigmoid"
+  ]
+ },
+ {
+  "mkb": "activation/softmax",
+  "kb_name": [
+   "level1/23_Softmax"
+  ],
+  "kb_forward": [
+   "level1/23_Softmax"
+  ]
+ },
+ {
+  "mkb": "activation/softplus",
+  "kb_name": [
+   "level1/29_Softplus"
+  ],
+  "kb_forward": [
+   "level1/29_Softplus"
+  ]
+ },
+ {
+  "mkb": "activation/softsign",
+  "kb_name": [
+   "level1/30_Softsign"
+  ],
+  "kb_forward": [
+   "level1/30_Softsign"
+  ]
+ },
+ {
+  "mkb": "activation/swish",
+  "kb_name": [
+   "level1/25_Swish"
+  ],
+  "kb_forward": [
+   "level1/25_Swish"
+  ]
+ },
+ {
+  "mkb": "activation/tanh",
+  "kb_name": [
+   "level1/22_Tanh"
+  ],
+  "kb_forward": [
+   "level1/22_Tanh"
+  ]
+ },
+ {
+  "mkb": "arch/alexnet",
+  "kb_name": [
+   "level3/5_AlexNet"
+  ],
+  "kb_forward": [
+   "level3/5_AlexNet"
+  ]
+ },
+ {
+  "mkb": "arch/convolutional_vision_transformer",
+  "kb_name": [
+   "level3/32_ConvolutionalVisionTransformer"
+  ],
+  "kb_forward": [
+   "level3/32_ConvolutionalVisionTransformer"
+  ]
+ },
+ {
+  "mkb": "arch/deep_narrow_mlp",
+  "kb_name": [
+   "level3/3_DeepNarrowMLP"
+  ],
+  "kb_forward": [
+   "level3/1_MLP",
+   "level3/2_ShallowWideMLP",
+   "level3/3_DeepNarrowMLP"
+  ]
+ },
+ {
+  "mkb": "arch/densenet121",
+  "kb_name": [
+   "level3/15_DenseNet121"
+  ],
+  "kb_forward": [
+   "level3/14_DenseNet121DenseBlock",
+   "level3/15_DenseNet121",
+   "level3/16_DenseNet201"
+  ]
+ },
+ {
+  "mkb": "arch/densenet121_dense_block",
+  "kb_name": [
+   "level3/14_DenseNet121DenseBlock"
+  ],
+  "kb_forward": [
+   "level3/14_DenseNet121DenseBlock",
+   "level3/15_DenseNet121",
+   "level3/16_DenseNet201"
+  ]
+ },
+ {
+  "mkb": "arch/densenet121_transition_layer",
+  "kb_name": [
+   "level3/13_DenseNet121TransitionLayer"
+  ],
+  "kb_forward": [
+   "level3/13_DenseNet121TransitionLayer"
+  ]
+ },
+ {
+  "mkb": "arch/densenet201",
+  "kb_name": [
+   "level3/16_DenseNet201"
+  ],
+  "kb_forward": [
+   "level3/14_DenseNet121DenseBlock",
+   "level3/15_DenseNet121",
+   "level3/16_DenseNet201"
+  ]
+ },
+ {
+  "mkb": "arch/efficientnet_b0",
+  "kb_name": [
+   "level3/22_EfficientNetB0"
+  ],
+  "kb_forward": [
+   "level3/22_EfficientNetB0"
+  ]
+ },
+ {
+  "mkb": "arch/efficientnet_b1",
+  "kb_name": [
+   "level3/23_EfficientNetB1"
+  ],
+  "kb_forward": [
+   "level3/23_EfficientNetB1"
+  ]
+ },
+ {
+  "mkb": "arch/efficientnet_b2",
+  "kb_name": [
+   "level3/24_EfficientNetB2"
+  ],
+  "kb_forward": [
+   "level3/24_EfficientNetB2"
+  ]
+ },
+ {
+  "mkb": "arch/efficientnet_mb_conv",
+  "kb_name": [
+   "level3/21_EfficientNetMBConv"
+  ],
+  "kb_forward": [
+   "level3/21_EfficientNetMBConv"
+  ]
+ },
+ {
+  "mkb": "arch/googlenet_inception_module",
+  "kb_name": [
+   "level3/6_GoogleNetInceptionModule"
+  ],
+  "kb_forward": [
+   "level3/6_GoogleNetInceptionModule",
+   "level3/7_GoogleNetInceptionV1"
+  ]
+ },
+ {
+  "mkb": "arch/googlenet_inception_v1",
+  "kb_name": [
+   "level3/7_GoogleNetInceptionV1"
+  ],
+  "kb_forward": [
+   "level3/6_GoogleNetInceptionModule",
+   "level3/7_GoogleNetInceptionV1"
+  ]
+ },
+ {
+  "mkb": "arch/gru",
+  "kb_name": [
+   "level3/39_GRU"
+  ],
+  "kb_forward": [
+   "level3/39_GRU",
+   "level3/41_GRUBidirectional"
+  ]
+ },
+ {
+  "mkb": "arch/gru_bidirectional_hidden",
+  "kb_name": [
+   "level3/42_GRUBidirectionalHidden"
+  ],
+  "kb_forward": [
+   "level3/40_GRUHidden",
+   "level3/42_GRUBidirectionalHidden"
+  ]
+ },
+ {
+  "mkb": "arch/gru_birectional",
+  "kb_name": [],
+  "kb_forward": [
+   "level3/39_GRU",
+   "level3/41_GRUBidirectional"
+  ]
+ },
+ {
+  "mkb": "arch/gru_hidden",
+  "kb_name": [
+   "level3/40_GRUHidden"
+  ],
+  "kb_forward": [
+   "level3/40_GRUHidden",
+   "level3/42_GRUBidirectionalHidden"
+  ]
+ },
+ {
+  "mkb": "arch/lenet5",
+  "kb_name": [
+   "level3/4_LeNet5"
+  ],
+  "kb_forward": [
+   "level3/4_LeNet5"
+  ]
+ },
+ {
+  "mkb": "arch/lstm",
+  "kb_name": [
+   "level3/35_LSTM"
+  ],
+  "kb_forward": [
+   "level3/35_LSTM"
+  ]
+ },
+ {
+  "mkb": "arch/lstm_bidirectional",
+  "kb_name": [
+   "level3/38_LSTMBidirectional"
+  ],
+  "kb_forward": [
+   "level3/38_LSTMBidirectional"
+  ]
+ },
+ {
+  "mkb": "arch/lstm_cn",
+  "kb_name": [
+   "level3/37_LSTMCn"
+  ],
+  "kb_forward": [
+   "level3/37_LSTMCn"
+  ]
+ },
+ {
+  "mkb": "arch/lstm_hn",
+  "kb_name": [
+   "level3/36_LSTMHn"
+  ],
+  "kb_forward": [
+   "level3/36_LSTMHn"
+  ]
+ },
+ {
+  "mkb": "arch/mamba_return_final_state",
+  "kb_name": [],
+  "kb_forward": [
+   "level3/49_Mamba2ReturnFinalState"
+  ]
+ },
+ {
+  "mkb": "arch/mamba_return_y",
+  "kb_name": [],
+  "kb_forward": [
+   "level3/48_Mamba2ReturnY"
+  ]
+ },
+ {
+  "mkb": "arch/min_gpt_causal_attention",
+  "kb_name": [
+   "level3/43_MinGPTCausalAttention"
+  ],
+  "kb_forward": [
+   "level3/43_MinGPTCausalAttention"
+  ]
+ },
+ {
+  "mkb": "arch/mini_gpt_block",
+  "kb_name": [
+   "level3/44_MiniGPTBlock"
+  ],
+  "kb_forward": [
+   "level1/88_MinGPTNewGelu",
+   "level3/44_MiniGPTBlock",
+   "level3/50_ReLUSelfAttention"
+  ]
+ },
+ {
+  "mkb": "arch/mlp",
+  "kb_name": [
+   "level3/1_MLP"
+  ],
+  "kb_forward": [
+   "level3/1_MLP",
+   "level3/2_ShallowWideMLP",
+   "level3/3_DeepNarrowMLP"
+  ]
+ },
+ {
+  "mkb": "arch/mobilenet_v1",
+  "kb_name": [
+   "level3/19_MobileNetV1"
+  ],
+  "kb_forward": [
+   "level3/19_MobileNetV1"
+  ]
+ },
+ {
+  "mkb": "arch/mobilenet_v2",
+  "kb_name": [
+   "level3/20_MobileNetV2"
+  ],
+  "kb_forward": [
+   "level3/20_MobileNetV2"
+  ]
+ },
+ {
+  "mkb": "arch/net_vlad_no_ghost_clusters",
+  "kb_name": [
+   "level3/47_NetVladNoGhostClusters"
+  ],
+  "kb_forward": [
+   "level3/46_NetVladWithGhostClusters",
+   "level3/47_NetVladNoGhostClusters"
+  ]
+ },
+ {
+  "mkb": "arch/net_vlad_with_ghost_clusters",
+  "kb_name": [
+   "level3/46_NetVladWithGhostClusters"
+  ],
+  "kb_forward": [
+   "level3/46_NetVladWithGhostClusters",
+   "level3/47_NetVladNoGhostClusters"
+  ]
+ },
+ {
+  "mkb": "arch/regnet",
+  "kb_name": [
+   "level3/27_RegNet"
+  ],
+  "kb_forward": [
+   "level3/27_RegNet"
+  ]
+ },
+ {
+  "mkb": "arch/relu_self_attention",
+  "kb_name": [
+   "level3/50_ReLUSelfAttention"
+  ],
+  "kb_forward": [
+   "level1/88_MinGPTNewGelu",
+   "level3/44_MiniGPTBlock",
+   "level3/50_ReLUSelfAttention"
+  ]
+ },
+ {
+  "mkb": "arch/resnet101",
+  "kb_name": [
+   "level3/10_ResNet101"
+  ],
+  "kb_forward": [
+   "level3/10_ResNet101"
+  ]
+ },
+ {
+  "mkb": "arch/resnet18",
+  "kb_name": [
+   "level3/9_ResNet18"
+  ],
+  "kb_forward": [
+   "level3/8_ResNetBasicBlock",
+   "level3/9_ResNet18"
+  ]
+ },
+ {
+  "mkb": "arch/resnet_basic_block",
+  "kb_name": [
+   "level3/8_ResNetBasicBlock"
+  ],
+  "kb_forward": [
+   "level3/8_ResNetBasicBlock",
+   "level3/9_ResNet18"
+  ]
+ },
+ {
+  "mkb": "arch/shallow_wide_mlp",
+  "kb_name": [
+   "level3/2_ShallowWideMLP"
+  ],
+  "kb_forward": [
+   "level3/1_MLP",
+   "level3/2_ShallowWideMLP",
+   "level3/3_DeepNarrowMLP"
+  ]
+ },
+ {
+  "mkb": "arch/shufflenet",
+  "kb_name": [
+   "level3/26_ShuffleNet"
+  ],
+  "kb_forward": [
+   "level3/25_ShuffleNetUnit",
+   "level3/26_ShuffleNet"
+  ]
+ },
+ {
+  "mkb": "arch/shufflenet_unit",
+  "kb_name": [
+   "level3/25_ShuffleNetUnit"
+  ],
+  "kb_forward": [
+   "level3/25_ShuffleNetUnit",
+   "level3/26_ShuffleNet"
+  ]
+ },
+ {
+  "mkb": "arch/squeeze_net",
+  "kb_name": [
+   "level3/18_SqueezeNet"
+  ],
+  "kb_forward": [
+   "level3/17_SqueezeNetFireModule",
+   "level3/18_SqueezeNet"
+  ]
+ },
+ {
+  "mkb": "arch/squeeze_net_fire_module",
+  "kb_name": [
+   "level3/17_SqueezeNetFireModule"
+  ],
+  "kb_forward": [
+   "level3/17_SqueezeNetFireModule",
+   "level3/18_SqueezeNet"
+  ]
+ },
+ {
+  "mkb": "arch/swin_mlp",
+  "kb_name": [
+   "level3/29_SwinMLP"
+  ],
+  "kb_forward": [
+   "level3/29_SwinMLP",
+   "level3/30_SwinTransformerV2"
+  ]
+ },
+ {
+  "mkb": "arch/swintransformer_v2",
+  "kb_name": [
+   "level3/30_SwinTransformerV2"
+  ],
+  "kb_forward": [
+   "level3/29_SwinMLP",
+   "level3/30_SwinTransformerV2"
+  ]
+ },
+ {
+  "mkb": "arch/unet_softmax",
+  "kb_name": [
+   "level3/45_UNetSoftmax"
+  ],
+  "kb_forward": [
+   "level3/45_UNetSoftmax"
+  ]
+ },
+ {
+  "mkb": "arch/vanilla_rnn",
+  "kb_name": [
+   "level3/33_VanillaRNN"
+  ],
+  "kb_forward": [
+   "level3/33_VanillaRNN"
+  ]
+ },
+ {
+  "mkb": "arch/vanilla_rnn_hidden",
+  "kb_name": [
+   "level3/34_VanillaRNNHidden"
+  ],
+  "kb_forward": [
+   "level3/34_VanillaRNNHidden"
+  ]
+ },
+ {
+  "mkb": "arch/vgg16",
+  "kb_name": [
+   "level3/11_VGG16"
+  ],
+  "kb_forward": [
+   "level3/11_VGG16"
+  ]
+ },
+ {
+  "mkb": "arch/vgg19",
+  "kb_name": [
+   "level3/12_VGG19"
+  ],
+  "kb_forward": [
+   "level3/12_VGG19"
+  ]
+ },
+ {
+  "mkb": "arch/vision_attention",
+  "kb_name": [
+   "level3/31_VisionAttention"
+  ],
+  "kb_forward": [
+   "level3/31_VisionAttention"
+  ]
+ },
+ {
+  "mkb": "arch/vision_transformer",
+  "kb_name": [
+   "level3/28_VisionTransformer"
+  ],
+  "kb_forward": [
+   "level3/28_VisionTransformer"
+  ]
+ },
+ {
+  "mkb": "attention/causal_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/cross_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/cross_modal_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/group_query_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/kv_cached_attention_inference",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/kv_cached_chat_batch_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/kv_cached_speculative_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/linear_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/multi_head_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/multi_query_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/scaled_dot_product_attention",
+  "kb_name": [
+   "level1/97_ScaledDotProductAttention"
+  ],
+  "kb_forward": [
+   "level1/97_ScaledDotProductAttention"
+  ]
+ },
+ {
+  "mkb": "attention/scaled_dot_product_attention_inference",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/scaled_dot_product_attention_long_context",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/sparse_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "attention/windowed_causal_attention",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/add_bias_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/add_bias_four_dim_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/clamp_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/division_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/elmentwise_mul_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/logic_and_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/max_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/power_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/subtract_with_bias_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "broadcast/where_broadcast",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "convolution/conv_depthwise_2d_asymmetric_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/85_conv_depthwise_2D_asymmetric_input_asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/85_conv_depthwise_2D_asymmetric_input_asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_depthwise_2d_asymmetric_input_square_kernel",
+  "kb_name": [
+   "level1/84_conv_depthwise_2D_asymmetric_input_square_kernel"
+  ],
+  "kb_forward": [
+   "level1/84_conv_depthwise_2D_asymmetric_input_square_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_depthwise_2d_square_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/83_conv_depthwise_2D_square_input_asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/82_conv_depthwise_2D_square_input_square_kernel",
+   "level1/83_conv_depthwise_2D_square_input_asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_depthwise_2d_square_input_square_kernel",
+  "kb_name": [
+   "level1/82_conv_depthwise_2D_square_input_square_kernel"
+  ],
+  "kb_forward": [
+   "level1/82_conv_depthwise_2D_square_input_square_kernel",
+   "level1/83_conv_depthwise_2D_square_input_asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_depthwise_separable_2d",
+  "kb_name": [
+   "level1/86_conv_depthwise_separable_2D"
+  ],
+  "kb_forward": [
+   "level1/86_conv_depthwise_separable_2D"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_pointwise_2d",
+  "kb_name": [
+   "level1/87_conv_pointwise_2D"
+  ],
+  "kb_forward": [
+   "level1/87_conv_pointwise_2D"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_1d",
+  "kb_name": [
+   "level1/67_conv_standard_1D"
+  ],
+  "kb_forward": [
+   "level1/67_conv_standard_1D",
+   "level1/76_conv_standard_1D_dilated_strided__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_1d_dilated_strided",
+  "kb_name": [
+   "level1/76_conv_standard_1D_dilated_strided__"
+  ],
+  "kb_forward": [
+   "level1/67_conv_standard_1D",
+   "level1/76_conv_standard_1D_dilated_strided__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_2d_asymmetric_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/56_conv_standard_2D__asymmetric_input__asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/55_conv_standard_2D__asymmetric_input__square_kernel",
+   "level1/56_conv_standard_2D__asymmetric_input__asymmetric_kernel",
+   "level1/62_conv_standard_2D__square_input__asymmetric_kernel",
+   "level1/63_conv_standard_2D__square_input__square_kernel",
+   "level1/80_conv_standard_2D_square_input_asymmetric_kernel___dilated____padded__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_2d_asymmetric_input_square_kernel",
+  "kb_name": [
+   "level1/55_conv_standard_2D__asymmetric_input__square_kernel"
+  ],
+  "kb_forward": [
+   "level1/55_conv_standard_2D__asymmetric_input__square_kernel",
+   "level1/56_conv_standard_2D__asymmetric_input__asymmetric_kernel",
+   "level1/62_conv_standard_2D__square_input__asymmetric_kernel",
+   "level1/63_conv_standard_2D__square_input__square_kernel",
+   "level1/80_conv_standard_2D_square_input_asymmetric_kernel___dilated____padded__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_2d_square_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/62_conv_standard_2D__square_input__asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/55_conv_standard_2D__asymmetric_input__square_kernel",
+   "level1/56_conv_standard_2D__asymmetric_input__asymmetric_kernel",
+   "level1/62_conv_standard_2D__square_input__asymmetric_kernel",
+   "level1/63_conv_standard_2D__square_input__square_kernel",
+   "level1/80_conv_standard_2D_square_input_asymmetric_kernel___dilated____padded__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_2d_square_input_asymmetric_kernel_dilated_padded",
+  "kb_name": [
+   "level1/80_conv_standard_2D_square_input_asymmetric_kernel___dilated____padded__"
+  ],
+  "kb_forward": [
+   "level1/55_conv_standard_2D__asymmetric_input__square_kernel",
+   "level1/56_conv_standard_2D__asymmetric_input__asymmetric_kernel",
+   "level1/62_conv_standard_2D__square_input__asymmetric_kernel",
+   "level1/63_conv_standard_2D__square_input__square_kernel",
+   "level1/80_conv_standard_2D_square_input_asymmetric_kernel___dilated____padded__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_2d_square_input_square_kernel",
+  "kb_name": [
+   "level1/50_conv_standard_2D__square_input__square_kernel",
+   "level1/63_conv_standard_2D__square_input__square_kernel"
+  ],
+  "kb_forward": [
+   "level1/50_conv_standard_2D__square_input__square_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_3d_asymmetric_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/66_conv_standard_3D__asymmetric_input__asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/66_conv_standard_3D__asymmetric_input__asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_3d_asymmetric_input_square_kernel",
+  "kb_name": [
+   "level1/59_conv_standard_3D__asymmetric_input__square_kernel"
+  ],
+  "kb_forward": [
+   "level1/59_conv_standard_3D__asymmetric_input__square_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_3d_square_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/60_conv_standard_3D__square_input__asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/60_conv_standard_3D__square_input__asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_standard_3d_square_input_square_kernel",
+  "kb_name": [
+   "level1/54_conv_standard_3D__square_input__square_kernel"
+  ],
+  "kb_forward": [
+   "level1/54_conv_standard_3D__square_input__square_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_1d",
+  "kb_name": [
+   "level1/64_conv_transposed_1D"
+  ],
+  "kb_forward": [
+   "level1/64_conv_transposed_1D",
+   "level1/74_conv_transposed_1D_dilated",
+   "level1/79_conv_transposed_1D_asymmetric_input_square_kernel___padded____strided____dilated__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_1d_asymmetric_input_square_kernel_padded_strided_dilated",
+  "kb_name": [
+   "level1/79_conv_transposed_1D_asymmetric_input_square_kernel___padded____strided____dilated__"
+  ],
+  "kb_forward": [
+   "level1/64_conv_transposed_1D",
+   "level1/74_conv_transposed_1D_dilated",
+   "level1/79_conv_transposed_1D_asymmetric_input_square_kernel___padded____strided____dilated__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_1d_dilated",
+  "kb_name": [
+   "level1/74_conv_transposed_1D_dilated"
+  ],
+  "kb_forward": [
+   "level1/64_conv_transposed_1D",
+   "level1/74_conv_transposed_1D_dilated",
+   "level1/79_conv_transposed_1D_asymmetric_input_square_kernel___padded____strided____dilated__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/69_conv_transposed_2D__asymmetric_input__asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/69_conv_transposed_2D__asymmetric_input__asymmetric_kernel",
+   "level1/71_conv_transposed_2D__asymmetric_input__square_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel_padded",
+  "kb_name": [
+   "level1/78_conv_transposed_2D_asymmetric_input_asymmetric_kernel___padded__"
+  ],
+  "kb_forward": [
+   "level1/75_conv_transposed_2D_asymmetric_input_asymmetric_kernel_strided__grouped____padded____dilated__",
+   "level1/78_conv_transposed_2D_asymmetric_input_asymmetric_kernel___padded__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel_strided_grouped_padded_dilated",
+  "kb_name": [
+   "level1/75_conv_transposed_2D_asymmetric_input_asymmetric_kernel_strided__grouped____padded____dilated__"
+  ],
+  "kb_forward": [
+   "level1/75_conv_transposed_2D_asymmetric_input_asymmetric_kernel_strided__grouped____padded____dilated__",
+   "level1/78_conv_transposed_2D_asymmetric_input_asymmetric_kernel___padded__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_2d_asymmetric_input_square_kernel",
+  "kb_name": [
+   "level1/71_conv_transposed_2D__asymmetric_input__square_kernel"
+  ],
+  "kb_forward": [
+   "level1/69_conv_transposed_2D__asymmetric_input__asymmetric_kernel",
+   "level1/71_conv_transposed_2D__asymmetric_input__square_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_2d_asymmetric_input_square_kernel_dilated_padded_strided",
+  "kb_name": [
+   "level1/81_conv_transposed_2D_asymmetric_input_square_kernel___dilated____padded____strided__"
+  ],
+  "kb_forward": [
+   "level1/81_conv_transposed_2D_asymmetric_input_square_kernel___dilated____padded____strided__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_2d_square_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/65_conv_transposed_2D__square_input__asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/57_conv_transposed_2D__square_input__square_kernel",
+   "level1/65_conv_transposed_2D__square_input__asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_2d_square_input_square_kernel",
+  "kb_name": [
+   "level1/57_conv_transposed_2D__square_input__square_kernel"
+  ],
+  "kb_forward": [
+   "level1/57_conv_transposed_2D__square_input__square_kernel",
+   "level1/65_conv_transposed_2D__square_input__asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_3d_asymmetric_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/58_conv_transposed_3D__asymmetric_input__asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/58_conv_transposed_3D__asymmetric_input__asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_3d_asymmetric_input_asymmetric_kernel_strided_padded_grouped",
+  "kb_name": [
+   "level1/72_conv_transposed_3D_asymmetric_input_asymmetric_kernel___strided_padded_grouped_"
+  ],
+  "kb_forward": [
+   "level1/72_conv_transposed_3D_asymmetric_input_asymmetric_kernel___strided_padded_grouped_",
+   "level1/73_conv_transposed_3D_asymmetric_input_square_kernel__strided_padded__grouped",
+   "level1/77_conv_transposed_3D_square_input_square_kernel___padded____dilated____strided__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_3d_asymmetric_input_square_kernel",
+  "kb_name": [
+   "level1/70_conv_transposed_3D__asymmetric_input__square_kernel"
+  ],
+  "kb_forward": [
+   "level1/61_conv_transposed_3D__square_input__square_kernel",
+   "level1/70_conv_transposed_3D__asymmetric_input__square_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_3d_asymmetric_input_square_kernel_strided_padded_grouped",
+  "kb_name": [
+   "level1/73_conv_transposed_3D_asymmetric_input_square_kernel__strided_padded__grouped"
+  ],
+  "kb_forward": [
+   "level1/72_conv_transposed_3D_asymmetric_input_asymmetric_kernel___strided_padded_grouped_",
+   "level1/73_conv_transposed_3D_asymmetric_input_square_kernel__strided_padded__grouped",
+   "level1/77_conv_transposed_3D_square_input_square_kernel___padded____dilated____strided__"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_3d_square_input_asymmetric_kernel",
+  "kb_name": [
+   "level1/68_conv_transposed_3D__square_input__asymmetric_kernel"
+  ],
+  "kb_forward": [
+   "level1/68_conv_transposed_3D__square_input__asymmetric_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_3d_square_input_square_kernel",
+  "kb_name": [
+   "level1/61_conv_transposed_3D__square_input__square_kernel"
+  ],
+  "kb_forward": [
+   "level1/61_conv_transposed_3D__square_input__square_kernel",
+   "level1/70_conv_transposed_3D__asymmetric_input__square_kernel"
+  ]
+ },
+ {
+  "mkb": "convolution/conv_transposed_3d_square_input_square_kernel_padded_dilated_strided",
+  "kb_name": [
+   "level1/77_conv_transposed_3D_square_input_square_kernel___padded____dilated____strided__"
+  ],
+  "kb_forward": [
+   "level1/72_conv_transposed_3D_asymmetric_input_asymmetric_kernel___strided_padded_grouped_",
+   "level1/73_conv_transposed_3D_asymmetric_input_square_kernel__strided_padded__grouped",
+   "level1/77_conv_transposed_3D_square_input_square_kernel___padded____dilated____strided__"
+  ]
+ },
+ {
+  "mkb": "fuse/bmm_instance_norm_sum_residual_add_multiply",
+  "kb_name": [
+   "level2/28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply"
+  ],
+  "kb_forward": [
+   "level2/28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_activation_batch_norm",
+  "kb_name": [
+   "level2/52_Conv2d_Activation_BatchNorm"
+  ],
+  "kb_forward": [
+   "level2/52_Conv2d_Activation_BatchNorm"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_add_scale_sigmoid_group_norm",
+  "kb_name": [
+   "level2/21_Conv2d_Add_Scale_Sigmoid_GroupNorm"
+  ],
+  "kb_forward": [
+   "level2/21_Conv2d_Add_Scale_Sigmoid_GroupNorm"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_avg_pool_sigmoid_sum",
+  "kb_name": [
+   "level2/65_Conv2d_AvgPool_Sigmoid_Sum"
+  ],
+  "kb_forward": [
+   "level2/65_Conv2d_AvgPool_Sigmoid_Sum"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_batch_norm_scaling",
+  "kb_name": [
+   "level2/73_Conv2d_BatchNorm_Scaling"
+  ],
+  "kb_forward": [
+   "level2/73_Conv2d_BatchNorm_Scaling"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_divide_leaky_relu",
+  "kb_name": [
+   "level2/71_Conv2d_Divide_LeakyReLU"
+  ],
+  "kb_forward": [
+   "level2/71_Conv2d_Divide_LeakyReLU"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_gelu_global_avg_pool",
+  "kb_name": [
+   "level2/67_Conv2d_GELU_GlobalAvgPool"
+  ],
+  "kb_forward": [
+   "level2/67_Conv2d_GELU_GlobalAvgPool"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_group_norm_scale_max_pool_clamp",
+  "kb_name": [
+   "level2/85_Conv2d_GroupNorm_Scale_MaxPool_Clamp"
+  ],
+  "kb_forward": [
+   "level2/85_Conv2d_GroupNorm_Scale_MaxPool_Clamp"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_group_norm_tanh_hard_swish_residual_add_log_sum_exp",
+  "kb_name": [
+   "level2/92_Conv2d_GroupNorm_Tanh_HardSwish_ResidualAdd_LogSumExp"
+  ],
+  "kb_forward": [
+   "level2/92_Conv2d_GroupNorm_Tanh_HardSwish_ResidualAdd_LogSumExp"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_hard_swish_relu",
+  "kb_name": [
+   "level2/69_Conv2d_HardSwish_ReLU"
+  ],
+  "kb_forward": [
+   "level2/69_Conv2d_HardSwish_ReLU"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_instance_norm_divide",
+  "kb_name": [
+   "level2/17_Conv2d_InstanceNorm_Divide"
+  ],
+  "kb_forward": [
+   "level2/17_Conv2d_InstanceNorm_Divide"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_min_add_multiply",
+  "kb_name": [
+   "level2/31_Conv2d_Min_Add_Multiply"
+  ],
+  "kb_forward": [
+   "level2/31_Conv2d_Min_Add_Multiply"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_min_tanh_tanh",
+  "kb_name": [
+   "level2/25_Conv2d_Min_Tanh_Tanh"
+  ],
+  "kb_forward": [
+   "level2/25_Conv2d_Min_Tanh_Tanh"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_mish_mish",
+  "kb_name": [
+   "level2/4_Conv2d_Mish_Mish"
+  ],
+  "kb_forward": [
+   "level2/4_Conv2d_Mish_Mish"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_multiply_leaky_relu_gelu",
+  "kb_name": [
+   "level2/54_Conv2d_Multiply_LeakyReLU_GELU"
+  ],
+  "kb_forward": [
+   "level2/54_Conv2d_Multiply_LeakyReLU_GELU"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_relu_bias_add",
+  "kb_name": [
+   "level2/1_Conv2D_ReLU_BiasAdd"
+  ],
+  "kb_forward": [
+   "level2/1_Conv2D_ReLU_BiasAdd"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_relu_hard_swish",
+  "kb_name": [
+   "level2/57_Conv2d_ReLU_HardSwish"
+  ],
+  "kb_forward": [
+   "level2/57_Conv2d_ReLU_HardSwish"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_scaling_min",
+  "kb_name": [
+   "level2/32_Conv2d_Scaling_Min"
+  ],
+  "kb_forward": [
+   "level2/32_Conv2d_Scaling_Min"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_subtract_hard_swish_max_pool_mish",
+  "kb_name": [
+   "level2/35_Conv2d_Subtract_HardSwish_MaxPool_Mish"
+  ],
+  "kb_forward": [
+   "level2/35_Conv2d_Subtract_HardSwish_MaxPool_Mish"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_subtract_subtract_mish",
+  "kb_name": [
+   "level2/87_Conv2d_Subtract_Subtract_Mish"
+  ],
+  "kb_forward": [
+   "level2/87_Conv2d_Subtract_Subtract_Mish"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_subtract_tanh_subtract_avg_pool",
+  "kb_name": [
+   "level2/46_Conv2d_Subtract_Tanh_Subtract_AvgPool"
+  ],
+  "kb_forward": [
+   "level2/46_Conv2d_Subtract_Tanh_Subtract_AvgPool"
+  ]
+ },
+ {
+  "mkb": "fuse/conv2d_tanh_scaling_bias_add_max",
+  "kb_name": [
+   "level2/82_Conv2d_Tanh_Scaling_BiasAdd_Max"
+  ],
+  "kb_forward": [
+   "level2/82_Conv2d_Tanh_Scaling_BiasAdd_Max"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_divide_max_global_avg_pool_bias_add_sum",
+  "kb_name": [
+   "level2/8_Conv3d_Divide_Max_GlobalAvgPool_BiasAdd_Sum"
+  ],
+  "kb_forward": [
+   "level2/8_Conv3d_Divide_Max_GlobalAvgPool_BiasAdd_Sum"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_group_norm_mean",
+  "kb_name": [
+   "level2/23_Conv3d_GroupNorm_Mean"
+  ],
+  "kb_forward": [
+   "level2/23_Conv3d_GroupNorm_Mean"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_group_norm_min_clamp_dropout",
+  "kb_name": [
+   "level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout"
+  ],
+  "kb_forward": [
+   "level2/83_Conv3d_GroupNorm_Min_Clamp_Dropout"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_hardswish_relu_softmax_mean",
+  "kb_name": [],
+  "kb_forward": [
+   "level2/27_Conv3d_HardSwish_GroupNorm_Mean"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_leaky_relu_sum_clamp_gelu",
+  "kb_name": [
+   "level2/90_Conv3d_LeakyReLU_Sum_Clamp_GELU"
+  ],
+  "kb_forward": [
+   "level2/90_Conv3d_LeakyReLU_Sum_Clamp_GELU"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_max_log_sum_exp_relu",
+  "kb_name": [
+   "level2/43_Conv3d_Max_LogSumExp_ReLU"
+  ],
+  "kb_forward": [
+   "level2/43_Conv3d_Max_LogSumExp_ReLU"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_min_softmax",
+  "kb_name": [
+   "level2/24_Conv3d_Min_Softmax"
+  ],
+  "kb_forward": [
+   "level2/24_Conv3d_Min_Softmax"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_mish_tanh",
+  "kb_name": [
+   "level2/47_Conv3d_Mish_Tanh"
+  ],
+  "kb_forward": [
+   "level2/47_Conv3d_Mish_Tanh"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_multiply_instance_norm_clamp_multiply_max",
+  "kb_name": [
+   "level2/79_Conv3d_Multiply_InstanceNorm_Clamp_Multiply_Max"
+  ],
+  "kb_forward": [
+   "level2/79_Conv3d_Multiply_InstanceNorm_Clamp_Multiply_Max"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_relu_leaky_relu_gelu_sigmoid_bias_add",
+  "kb_name": [
+   "level2/7_Conv3d_ReLU_LeakyReLU_GELU_Sigmoid_BiasAdd"
+  ],
+  "kb_forward": [
+   "level2/7_Conv3d_ReLU_LeakyReLU_GELU_Sigmoid_BiasAdd"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_scaling_tanh_multiply_sigmoid",
+  "kb_name": [
+   "level2/48_Conv3d_Scaling_Tanh_Multiply_Sigmoid"
+  ],
+  "kb_forward": [
+   "level2/48_Conv3d_Scaling_Tanh_Multiply_Sigmoid"
+  ]
+ },
+ {
+  "mkb": "fuse/conv3d_softmax_max_pool_max_pool",
+  "kb_name": [
+   "level2/6_Conv3d_Softmax_MaxPool_MaxPool"
+  ],
+  "kb_forward": [
+   "level2/6_Conv3d_Softmax_MaxPool_MaxPool"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose2d_add_min_gelu_multiply",
+  "kb_name": [
+   "level2/93_ConvTranspose2d_Add_Min_GELU_Multiply"
+  ],
+  "kb_forward": [
+   "level2/93_ConvTranspose2d_Add_Min_GELU_Multiply"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose2d_bias_add_clamp_scaling_clamp_divide",
+  "kb_name": [
+   "level2/2_ConvTranspose2d_BiasAdd_Clamp_Scaling_Clamp_Divide"
+  ],
+  "kb_forward": [
+   "level2/2_ConvTranspose2d_BiasAdd_Clamp_Scaling_Clamp_Divide"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose2d_gelu_group_norm",
+  "kb_name": [
+   "level2/19_ConvTranspose2d_GELU_GroupNorm"
+  ],
+  "kb_forward": [
+   "level2/19_ConvTranspose2d_GELU_GroupNorm"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose2d_max_pool_hardtanh_mean_tanh",
+  "kb_name": [
+   "level2/10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh"
+  ],
+  "kb_forward": [
+   "level2/10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose2d_min_sum_gelu_add",
+  "kb_name": [
+   "level2/36_ConvTranspose2d_Min_Sum_GELU_Add"
+  ],
+  "kb_forward": [
+   "level2/36_ConvTranspose2d_Min_Sum_GELU_Add"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose2d_mish_add_hardtanh_scaling",
+  "kb_name": [
+   "level2/16_ConvTranspose2d_Mish_Add_Hardtanh_Scaling"
+  ],
+  "kb_forward": [
+   "level2/16_ConvTranspose2d_Mish_Add_Hardtanh_Scaling"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose2d_multiply_global_avg_pool_global_avg_pool_mean",
+  "kb_name": [
+   "level2/44_ConvTranspose2d_Multiply_GlobalAvgPool_GlobalAvgPool_Mean"
+  ],
+  "kb_forward": [
+   "level2/44_ConvTranspose2d_Multiply_GlobalAvgPool_GlobalAvgPool_Mean"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose2d_subtract_tanh",
+  "kb_name": [
+   "level2/5_ConvTranspose2d_Subtract_Tanh"
+  ],
+  "kb_forward": [
+   "level2/5_ConvTranspose2d_Subtract_Tanh"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_add_hard_swish",
+  "kb_name": [
+   "level2/26_ConvTranspose3d_Add_HardSwish"
+  ],
+  "kb_forward": [
+   "level2/26_ConvTranspose3d_Add_HardSwish"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_avg_pool_clamp_softmax_multiply",
+  "kb_name": [
+   "level2/38_ConvTranspose3d_AvgPool_Clamp_Softmax_Multiply"
+  ],
+  "kb_forward": [
+   "level2/38_ConvTranspose3d_AvgPool_Clamp_Softmax_Multiply"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_batch_norm_avg_pool_avg_pool",
+  "kb_name": [
+   "level2/72_ConvTranspose3d_BatchNorm_AvgPool_AvgPool"
+  ],
+  "kb_forward": [
+   "level2/72_ConvTranspose3d_BatchNorm_AvgPool_AvgPool"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_batch_norm_subtract",
+  "kb_name": [
+   "level2/15_ConvTranspose3d_BatchNorm_Subtract"
+  ],
+  "kb_forward": [
+   "level2/15_ConvTranspose3d_BatchNorm_Subtract"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_clamp_min_divide",
+  "kb_name": [
+   "level2/100_ConvTranspose3d_Clamp_Min_Divide"
+  ],
+  "kb_forward": [
+   "level2/100_ConvTranspose3d_Clamp_Min_Divide"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_layer_norm_gelu_scaling",
+  "kb_name": [
+   "level2/34_ConvTranspose3d_LayerNorm_GELU_Scaling"
+  ],
+  "kb_forward": [
+   "level2/34_ConvTranspose3d_LayerNorm_GELU_Scaling"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_leaky_relu_multiply_leaky_relu_max",
+  "kb_name": [
+   "level2/74_ConvTranspose3d_LeakyReLU_Multiply_LeakyReLU_Max"
+  ],
+  "kb_forward": [
+   "level2/74_ConvTranspose3d_LeakyReLU_Multiply_LeakyReLU_Max"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_log_sum_exp_hard_swish_subtract_clamp_max",
+  "kb_name": [],
+  "kb_forward": [
+   "level2/58_ConvTranspose3d_LogSumExp_HardSwish_Subtract_Clamp"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_max_max_sum",
+  "kb_name": [
+   "level2/78_ConvTranspose3d_Max_Max_Sum"
+  ],
+  "kb_forward": [
+   "level2/78_ConvTranspose3d_Max_Max_Sum"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_max_pool_softmax_subtract_swish_max",
+  "kb_name": [
+   "level2/89_ConvTranspose3d_MaxPool_Softmax_Subtract_Swish_Max"
+  ],
+  "kb_forward": [
+   "level2/89_ConvTranspose3d_MaxPool_Softmax_Subtract_Swish_Max"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_multiply_max_global_avg_pool_clamp",
+  "kb_name": [
+   "level2/96_ConvTranspose3d_Multiply_Max_GlobalAvgPool_Clamp"
+  ],
+  "kb_forward": [
+   "level2/96_ConvTranspose3d_Multiply_Max_GlobalAvgPool_Clamp"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_scale_batch_norm_global_avg_pool",
+  "kb_name": [
+   "level2/77_ConvTranspose3d_Scale_BatchNorm_GlobalAvgPool"
+  ],
+  "kb_forward": [
+   "level2/77_ConvTranspose3d_Scale_BatchNorm_GlobalAvgPool"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_scaling_avg_pool_bias_add_scaling",
+  "kb_name": [
+   "level2/50_ConvTranspose3d_Scaling_AvgPool_BiasAdd_Scaling"
+  ],
+  "kb_forward": [
+   "level2/50_ConvTranspose3d_Scaling_AvgPool_BiasAdd_Scaling"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_softmax_sigmoid",
+  "kb_name": [
+   "level2/49_ConvTranspose3d_Softmax_Sigmoid"
+  ],
+  "kb_forward": [
+   "level2/49_ConvTranspose3d_Softmax_Sigmoid"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_sum_layer_norm_avg_pool_gelu",
+  "kb_name": [
+   "level2/3_ConvTranspose3d_Sum_LayerNorm_AvgPool_GELU"
+  ],
+  "kb_forward": [
+   "level2/3_ConvTranspose3d_Sum_LayerNorm_AvgPool_GELU"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_sum_residual_add_multiply_residual_add",
+  "kb_name": [
+   "level2/20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd"
+  ],
+  "kb_forward": [
+   "level2/20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd"
+  ]
+ },
+ {
+  "mkb": "fuse/conv_transpose3d_swish_group_norm_hard_swish",
+  "kb_name": [
+   "level2/60_ConvTranspose3d_Swish_GroupNorm_HardSwish"
+  ],
+  "kb_forward": [
+   "level2/60_ConvTranspose3d_Swish_GroupNorm_HardSwish"
+  ]
+ },
+ {
+  "mkb": "fuse/convtranspose2d_batchnorm_tanh_maxpool_groupnorm",
+  "kb_name": [
+   "level2/11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm"
+  ],
+  "kb_forward": [
+   "level2/11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm"
+  ]
+ },
+ {
+  "mkb": "fuse/convtranspose2d_globalavgpool_biasadd_logsumexp_sum_multiply",
+  "kb_name": [
+   "level2/42_ConvTranspose2d_GlobalAvgPool_BiasAdd_LogSumExp_Sum_Multiply"
+  ],
+  "kb_forward": [
+   "level2/42_ConvTranspose2d_GlobalAvgPool_BiasAdd_LogSumExp_Sum_Multiply"
+  ]
+ },
+ {
+  "mkb": "fuse/convtranspose2d_softmax_biasadd_scaling_sigmoid",
+  "kb_name": [
+   "level2/91_ConvTranspose2d_Softmax_BiasAdd_Scaling_Sigmoid"
+  ],
+  "kb_forward": [
+   "level2/91_ConvTranspose2d_Softmax_BiasAdd_Scaling_Sigmoid"
+  ]
+ },
+ {
+  "mkb": "fuse/convtranspose3d_mean_add_softmax_tanh_scaling",
+  "kb_name": [
+   "level2/13_ConvTranspose3d_Mean_Add_Softmax_Tanh_Scaling"
+  ],
+  "kb_forward": [
+   "level2/13_ConvTranspose3d_Mean_Add_Softmax_Tanh_Scaling"
+  ]
+ },
+ {
+  "mkb": "fuse/convtranspose3d_relu_groupnorm",
+  "kb_name": [
+   "level2/61_ConvTranspose3d_ReLU_GroupNorm"
+  ],
+  "kb_forward": [
+   "level2/61_ConvTranspose3d_ReLU_GroupNorm"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_add_relu",
+  "kb_name": [
+   "level2/76_Gemm_Add_ReLU"
+  ],
+  "kb_forward": [
+   "level2/76_Gemm_Add_ReLU"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_batch_norm_gelu_group_norm_mean_relu",
+  "kb_name": [],
+  "kb_forward": [
+   "level2/41_Gemm_BatchNorm_GELU_ReLU"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_batch_norm_scaling_softmax",
+  "kb_name": [
+   "level2/84_Gemm_BatchNorm_Scaling_Softmax"
+  ],
+  "kb_forward": [
+   "level2/84_Gemm_BatchNorm_Scaling_Softmax"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_bias_add_hardtanh_mish_group_norm",
+  "kb_name": [
+   "level2/94_Gemm_BiasAdd_Hardtanh_Mish_GroupNorm"
+  ],
+  "kb_forward": [
+   "level2/94_Gemm_BiasAdd_Hardtanh_Mish_GroupNorm"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_divide_sum_scaling",
+  "kb_name": [
+   "level2/14_Gemm_Divide_Sum_Scaling"
+  ],
+  "kb_forward": [
+   "level2/14_Gemm_Divide_Sum_Scaling"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_group_norm_hardtanh",
+  "kb_name": [
+   "level2/30_Gemm_GroupNorm_Hardtanh"
+  ],
+  "kb_forward": [
+   "level2/30_Gemm_GroupNorm_Hardtanh"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_group_norm_min_bias_add",
+  "kb_name": [
+   "level2/75_Gemm_GroupNorm_Min_BiasAdd"
+  ],
+  "kb_forward": [
+   "level2/75_Gemm_GroupNorm_Min_BiasAdd"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_group_norm_swish_multiply_swish",
+  "kb_name": [
+   "level2/88_Gemm_GroupNorm_Swish_Multiply_Swish"
+  ],
+  "kb_forward": [
+   "level2/88_Gemm_GroupNorm_Swish_Multiply_Swish"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_log_sum_exp_leaky_relu_leaky_relu_gelu_gelu",
+  "kb_name": [
+   "level2/64_Gemm_LogSumExp_LeakyReLU_LeakyReLU_GELU_GELU"
+  ],
+  "kb_forward": [
+   "level2/64_Gemm_LogSumExp_LeakyReLU_LeakyReLU_GELU_GELU"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_max_subtract_gelu",
+  "kb_name": [
+   "level2/80_Gemm_Max_Subtract_GELU"
+  ],
+  "kb_forward": [
+   "level2/80_Gemm_Max_Subtract_GELU"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_multiply_leakyrelu",
+  "kb_name": [
+   "level2/12_Gemm_Multiply_LeakyReLU"
+  ],
+  "kb_forward": [
+   "level2/12_Gemm_Multiply_LeakyReLU"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_relu_divide",
+  "kb_name": [
+   "level2/63_Gemm_ReLU_Divide"
+  ],
+  "kb_forward": [
+   "level2/63_Gemm_ReLU_Divide"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_scale_batch_norm",
+  "kb_name": [
+   "level2/33_Gemm_Scale_BatchNorm",
+   "level2/39_Gemm_Scale_BatchNorm"
+  ],
+  "kb_forward": [
+   "level2/33_Gemm_Scale_BatchNorm",
+   "level2/39_Gemm_Scale_BatchNorm"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_scale_batchnorm",
+  "kb_name": [
+   "level2/33_Gemm_Scale_BatchNorm",
+   "level2/39_Gemm_Scale_BatchNorm"
+  ],
+  "kb_forward": [
+   "level2/33_Gemm_Scale_BatchNorm",
+   "level2/39_Gemm_Scale_BatchNorm"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_scaling_hard_tanh_gelu",
+  "kb_name": [
+   "level2/53_Gemm_Scaling_Hardtanh_GELU"
+  ],
+  "kb_forward": [
+   "level2/53_Gemm_Scaling_Hardtanh_GELU"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_sigmoid_scaling_residual_add",
+  "kb_name": [
+   "level2/70_Gemm_Sigmoid_Scaling_ResidualAdd"
+  ],
+  "kb_forward": [
+   "level2/70_Gemm_Sigmoid_Scaling_ResidualAdd"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_sigmoid_sum_log_sum_exp",
+  "kb_name": [],
+  "kb_forward": [
+   "level2/45_Gemm_Sigmoid_LogSumExp"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_subtract_global_avg_pool_log_sum_exp_gelu_residual_add",
+  "kb_name": [
+   "level2/51_Gemm_Subtract_GlobalAvgPool_LogSumExp_GELU_ResidualAdd"
+  ],
+  "kb_forward": [
+   "level2/51_Gemm_Subtract_GlobalAvgPool_LogSumExp_GELU_ResidualAdd"
+  ]
+ },
+ {
+  "mkb": "fuse/gemm_swish_divide_clamp_tanh_clamp",
+  "kb_name": [
+   "level2/81_Gemm_Swish_Divide_Clamp_Tanh_Clamp"
+  ],
+  "kb_forward": [
+   "level2/81_Gemm_Swish_Divide_Clamp_Tanh_Clamp"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_add_swish_tanh_gelu_hardtanh",
+  "kb_name": [
+   "level2/95_Matmul_Add_Swish_Tanh_GELU_Hardtanh"
+  ],
+  "kb_forward": [
+   "level2/95_Matmul_Add_Swish_Tanh_GELU_Hardtanh"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_avg_pool_gelu_scale_max",
+  "kb_name": [
+   "level2/98_Matmul_AvgPool_GELU_Scale_Max"
+  ],
+  "kb_forward": [
+   "level2/98_Matmul_AvgPool_GELU_Scale_Max"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_batch_norm_bias_add_divide_swish",
+  "kb_name": [
+   "level2/97_Matmul_BatchNorm_BiasAdd_Divide_Swish"
+  ],
+  "kb_forward": [
+   "level2/97_Matmul_BatchNorm_BiasAdd_Divide_Swish"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_divide_gelu",
+  "kb_name": [
+   "level2/86_Matmul_Divide_GELU"
+  ],
+  "kb_forward": [
+   "level2/86_Matmul_Divide_GELU"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_dropout_mean_softmax",
+  "kb_name": [],
+  "kb_forward": [
+   "level2/66_Matmul_Dropout_Softmax"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_gelu_softmax",
+  "kb_name": [
+   "level2/99_Matmul_GELU_Softmax"
+  ],
+  "kb_forward": [
+   "level2/99_Matmul_GELU_Softmax"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_group_norm_leaky_relu_sum",
+  "kb_name": [
+   "level2/62_Matmul_GroupNorm_LeakyReLU_Sum"
+  ],
+  "kb_forward": [
+   "level2/62_Matmul_GroupNorm_LeakyReLU_Sum"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_max_pool_sum_scale",
+  "kb_name": [
+   "level2/55_Matmul_MaxPool_Sum_Scale"
+  ],
+  "kb_forward": [
+   "level2/55_Matmul_MaxPool_Sum_Scale"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_min_subtract",
+  "kb_name": [
+   "level2/68_Matmul_Min_Subtract"
+  ],
+  "kb_forward": [
+   "level2/68_Matmul_Min_Subtract"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_mish_mish",
+  "kb_name": [
+   "level2/29_Matmul_Mish_Mish"
+  ],
+  "kb_forward": [
+   "level2/29_Matmul_Mish_Mish"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_scale_residual_add_clamp_log_sum_exp_mish",
+  "kb_name": [
+   "level2/22_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish"
+  ],
+  "kb_forward": [
+   "level2/22_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_scaling_residual_add",
+  "kb_name": [
+   "level2/40_Matmul_Scaling_ResidualAdd"
+  ],
+  "kb_forward": [
+   "level2/40_Matmul_Scaling_ResidualAdd"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_sigmoid_sum",
+  "kb_name": [
+   "level2/56_Matmul_Sigmoid_Sum"
+  ],
+  "kb_forward": [
+   "level2/56_Matmul_Sigmoid_Sum"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_subtract_multiply_relu",
+  "kb_name": [
+   "level2/9_Matmul_Subtract_Multiply_ReLU"
+  ],
+  "kb_forward": [
+   "level2/9_Matmul_Subtract_Multiply_ReLU"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_sum_max_avg_pool_log_sum_exp_log_sum_exp",
+  "kb_name": [
+   "level2/18_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp"
+  ],
+  "kb_forward": [
+   "level2/18_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_swish_scaling",
+  "kb_name": [
+   "level2/59_Matmul_Swish_Scaling"
+  ],
+  "kb_forward": [
+   "level2/59_Matmul_Swish_Scaling"
+  ]
+ },
+ {
+  "mkb": "fuse/matmul_swish_sum_group_norm",
+  "kb_name": [
+   "level2/37_Matmul_Swish_Sum_GroupNorm"
+  ],
+  "kb_forward": [
+   "level2/37_Matmul_Swish_Sum_GroupNorm"
+  ]
+ },
+ {
+  "mkb": "index/argmax_over_a_dimension",
+  "kb_name": [
+   "level1/51_Argmax_over_a_dimension"
+  ],
+  "kb_forward": [
+   "level1/51_Argmax_over_a_dimension"
+  ]
+ },
+ {
+  "mkb": "index/argmin_over_a_dimension",
+  "kb_name": [
+   "level1/52_Argmin_over_a_dimension"
+  ],
+  "kb_forward": [
+   "level1/52_Argmin_over_a_dimension"
+  ]
+ },
+ {
+  "mkb": "index/embedding",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/gather",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/index_add",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/index_copy",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/index_select",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/inplace_update",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/masked_fill",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/scatter",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/scatter_add",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "index/take_along_dim",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "loss/cosine_similarity_loss",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "loss/cross_entropy_loss",
+  "kb_name": [
+   "level1/95_CrossEntropyLoss"
+  ],
+  "kb_forward": [
+   "level1/95_CrossEntropyLoss"
+  ]
+ },
+ {
+  "mkb": "loss/hinge_loss",
+  "kb_name": [
+   "level1/100_HingeLoss"
+  ],
+  "kb_forward": [
+   "level1/100_HingeLoss"
+  ]
+ },
+ {
+  "mkb": "loss/huber_loss",
+  "kb_name": [
+   "level1/96_HuberLoss"
+  ],
+  "kb_forward": [
+   "level1/96_HuberLoss"
+  ]
+ },
+ {
+  "mkb": "loss/kl_div_loss",
+  "kb_name": [
+   "level1/98_KLDivLoss"
+  ],
+  "kb_forward": [
+   "level1/98_KLDivLoss"
+  ]
+ },
+ {
+  "mkb": "loss/mse_loss",
+  "kb_name": [
+   "level1/94_MSELoss"
+  ],
+  "kb_forward": [
+   "level1/94_MSELoss"
+  ]
+ },
+ {
+  "mkb": "loss/triplet_margin_loss",
+  "kb_name": [
+   "level1/99_TripletMarginLoss"
+  ],
+  "kb_forward": [
+   "level1/99_TripletMarginLoss"
+  ]
+ },
+ {
+  "mkb": "math/cumprod",
+  "kb_name": [
+   "level1/90_cumprod"
+  ],
+  "kb_forward": [
+   "level1/90_cumprod"
+  ]
+ },
+ {
+  "mkb": "math/cumsum",
+  "kb_name": [
+   "level1/89_cumsum"
+  ],
+  "kb_forward": [
+   "level1/89_cumsum"
+  ]
+ },
+ {
+  "mkb": "math/cumsum_exclusive",
+  "kb_name": [
+   "level1/92_cumsum_exclusive"
+  ],
+  "kb_forward": [
+   "level1/92_cumsum_exclusive"
+  ]
+ },
+ {
+  "mkb": "math/cumsum_reverse",
+  "kb_name": [
+   "level1/91_cumsum_reverse"
+  ],
+  "kb_forward": [
+   "level1/91_cumsum_reverse"
+  ]
+ },
+ {
+  "mkb": "math/masked_cumsum",
+  "kb_name": [
+   "level1/93_masked_cumsum"
+  ],
+  "kb_forward": [
+   "level1/93_masked_cumsum"
+  ]
+ },
+ {
+  "mkb": "math/matrix_scalar_multiplication",
+  "kb_name": [
+   "level1/5_Matrix_scalar_multiplication"
+  ],
+  "kb_forward": [
+   "level1/5_Matrix_scalar_multiplication"
+  ]
+ },
+ {
+  "mkb": "matmul/batched_matrix_multiplication",
+  "kb_name": [
+   "level1/3_Batched_matrix_multiplication"
+  ],
+  "kb_forward": [
+   "level1/3_Batched_matrix_multiplication"
+  ]
+ },
+ {
+  "mkb": "matmul/four_dim_tensor_matrix_multiplication",
+  "kb_name": [],
+  "kb_forward": [
+   "level1/11_4D_tensor_matrix_multiplication"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_for_lower_triangular_matrices",
+  "kb_name": [
+   "level1/15_Matmul_for_lower_triangular_matrices"
+  ],
+  "kb_forward": [
+   "level1/15_Matmul_for_lower_triangular_matrices"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_for_symmetric_matrices",
+  "kb_name": [
+   "level1/13_Matmul_for_symmetric_matrices"
+  ],
+  "kb_forward": [
+   "level1/13_Matmul_for_symmetric_matrices"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_for_upper_triangular_matrices",
+  "kb_name": [
+   "level1/14_Matmul_for_upper_triangular_matrices"
+  ],
+  "kb_forward": [
+   "level1/14_Matmul_for_upper_triangular_matrices"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_with_diagonal_matrices",
+  "kb_name": [
+   "level1/12_Matmul_with_diagonal_matrices_"
+  ],
+  "kb_forward": []
+ },
+ {
+  "mkb": "matmul/matmul_with_irregular_shapes",
+  "kb_name": [
+   "level1/8_Matmul_with_irregular_shapes_"
+  ],
+  "kb_forward": [
+   "level1/8_Matmul_with_irregular_shapes_"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_with_large_k_dimension",
+  "kb_name": [
+   "level1/6_Matmul_with_large_K_dimension_"
+  ],
+  "kb_forward": [
+   "level1/6_Matmul_with_large_K_dimension_"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_with_small_k_dimension",
+  "kb_name": [
+   "level1/7_Matmul_with_small_K_dimension_"
+  ],
+  "kb_forward": [
+   "level1/2_Standard_matrix_multiplication_",
+   "level1/7_Matmul_with_small_K_dimension_"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_with_transposed_a",
+  "kb_name": [
+   "level1/16_Matmul_with_transposed_A"
+  ],
+  "kb_forward": [
+   "level1/16_Matmul_with_transposed_A"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_with_transposed_b",
+  "kb_name": [
+   "level1/17_Matmul_with_transposed_B"
+  ],
+  "kb_forward": [
+   "level1/17_Matmul_with_transposed_B"
+  ]
+ },
+ {
+  "mkb": "matmul/matmul_with_transposed_both",
+  "kb_name": [
+   "level1/18_Matmul_with_transposed_both"
+  ],
+  "kb_forward": [
+   "level1/18_Matmul_with_transposed_both"
+  ]
+ },
+ {
+  "mkb": "matmul/matrix_vector_multiplication",
+  "kb_name": [
+   "level1/4_Matrix_vector_multiplication_"
+  ],
+  "kb_forward": [
+   "level1/4_Matrix_vector_multiplication_"
+  ]
+ },
+ {
+  "mkb": "matmul/square_matrix_multiplication",
+  "kb_name": [
+   "level1/1_Square_matrix_multiplication_"
+  ],
+  "kb_forward": [
+   "level1/1_Square_matrix_multiplication_"
+  ]
+ },
+ {
+  "mkb": "matmul/standard_matrix_multiplication",
+  "kb_name": [
+   "level1/2_Standard_matrix_multiplication_"
+  ],
+  "kb_forward": [
+   "level1/2_Standard_matrix_multiplication_",
+   "level1/7_Matmul_with_small_K_dimension_"
+  ]
+ },
+ {
+  "mkb": "matmul/tall_skinny_matrix_multiplication",
+  "kb_name": [
+   "level1/9_Tall_skinny_matrix_multiplication_"
+  ],
+  "kb_forward": [
+   "level1/9_Tall_skinny_matrix_multiplication_"
+  ]
+ },
+ {
+  "mkb": "matmul/three_dim_tensor_matrix_multiplication",
+  "kb_name": [],
+  "kb_forward": [
+   "level1/10_3D_tensor_matrix_multiplication"
+  ]
+ },
+ {
+  "mkb": "normalization/batch_norm",
+  "kb_name": [
+   "level1/33_BatchNorm"
+  ],
+  "kb_forward": [
+   "level1/33_BatchNorm"
+  ]
+ },
+ {
+  "mkb": "normalization/frobenius_norm",
+  "kb_name": [
+   "level1/37_FrobeniusNorm_"
+  ],
+  "kb_forward": [
+   "level1/37_FrobeniusNorm_"
+  ]
+ },
+ {
+  "mkb": "normalization/group_norm",
+  "kb_name": [
+   "level1/35_GroupNorm_"
+  ],
+  "kb_forward": [
+   "level1/35_GroupNorm_"
+  ]
+ },
+ {
+  "mkb": "normalization/instance_norm",
+  "kb_name": [
+   "level1/34_InstanceNorm"
+  ],
+  "kb_forward": [
+   "level1/34_InstanceNorm"
+  ]
+ },
+ {
+  "mkb": "normalization/l1_norm",
+  "kb_name": [
+   "level1/38_L1Norm_"
+  ],
+  "kb_forward": [
+   "level1/38_L1Norm_"
+  ]
+ },
+ {
+  "mkb": "normalization/l2_norm",
+  "kb_name": [
+   "level1/39_L2Norm_"
+  ],
+  "kb_forward": [
+   "level1/39_L2Norm_"
+  ]
+ },
+ {
+  "mkb": "normalization/layer_norm",
+  "kb_name": [
+   "level1/40_LayerNorm"
+  ],
+  "kb_forward": [
+   "level1/40_LayerNorm"
+  ]
+ },
+ {
+  "mkb": "normalization/rms_norm",
+  "kb_name": [
+   "level1/36_RMSNorm_"
+  ],
+  "kb_forward": [
+   "level1/36_RMSNorm_"
+  ]
+ },
+ {
+  "mkb": "optimizer/adagrad",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "optimizer/adam",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "optimizer/lamb",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "optimizer/rmsprop",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "optimizer/sgd",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "pooling/average_pooling_1d",
+  "kb_name": [
+   "level1/44_Average_Pooling_1D"
+  ],
+  "kb_forward": [
+   "level1/44_Average_Pooling_1D"
+  ]
+ },
+ {
+  "mkb": "pooling/average_pooling_2d",
+  "kb_name": [
+   "level1/45_Average_Pooling_2D"
+  ],
+  "kb_forward": [
+   "level1/45_Average_Pooling_2D"
+  ]
+ },
+ {
+  "mkb": "pooling/average_pooling_3d",
+  "kb_name": [
+   "level1/46_Average_Pooling_3D"
+  ],
+  "kb_forward": [
+   "level1/46_Average_Pooling_3D"
+  ]
+ },
+ {
+  "mkb": "pooling/max_pooling_1d",
+  "kb_name": [
+   "level1/41_Max_Pooling_1D"
+  ],
+  "kb_forward": [
+   "level1/41_Max_Pooling_1D"
+  ]
+ },
+ {
+  "mkb": "pooling/max_pooling_2d",
+  "kb_name": [
+   "level1/42_Max_Pooling_2D"
+  ],
+  "kb_forward": [
+   "level1/42_Max_Pooling_2D"
+  ]
+ },
+ {
+  "mkb": "pooling/max_pooling_3d",
+  "kb_name": [
+   "level1/43_Max_Pooling_3D"
+  ],
+  "kb_forward": [
+   "level1/43_Max_Pooling_3D"
+  ]
+ },
+ {
+  "mkb": "reduce/max_reduction_over_a_dimension",
+  "kb_name": [
+   "level1/49_Max_reduction_over_a_dimension"
+  ],
+  "kb_forward": [
+   "level1/49_Max_reduction_over_a_dimension"
+  ]
+ },
+ {
+  "mkb": "reduce/mean_reduction_over_a_dimension",
+  "kb_name": [
+   "level1/48_Mean_reduction_over_a_dimension"
+  ],
+  "kb_forward": [
+   "level1/48_Mean_reduction_over_a_dimension"
+  ]
+ },
+ {
+  "mkb": "reduce/min_reduction_over_a_dimension",
+  "kb_name": [
+   "level1/53_Min_reduction_over_a_dimension"
+  ],
+  "kb_forward": [
+   "level1/53_Min_reduction_over_a_dimension"
+  ]
+ },
+ {
+  "mkb": "reduce/product_reduction_over_a_dimension",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "reduce/sum_reduction_over_a_dimension",
+  "kb_name": [
+   "level1/47_Sum_reduction_over_a_dimension"
+  ],
+  "kb_forward": [
+   "level1/47_Sum_reduction_over_a_dimension"
+  ]
+ },
+ {
+  "mkb": "resize/bicubic_upsample",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/bilinear_upsample",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/downsample_bilinear",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/grid_sample_affine",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/grid_sample_random_warp",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/interpolate_dynamic",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/nearest_neighbor_upsample",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/resize_with_antialias",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/trilinear_upsample",
+  "kb_name": [],
+  "kb_forward": []
+ },
+ {
+  "mkb": "resize/upsample_grid_sample",
+  "kb_name": [],
+  "kb_forward": []
+ }
+]
