@@ -1,0 +1,1017 @@
+{
+ "round": "audit-1c",
+ "pack_id": "audit-1c-p000",
+ "owner": "judge-audit",
+ "judge_sha": "001d0f92cdf3",
+ "judge_commit": "e74ccfb",
+ "n_items": 65,
+ "shards": 1,
+ "timeout_s": 900,
+ "results_branch": "oracle-results/gen2-audit-1c",
+ "results": "verdicts/audit-1c-p000.jsonl",
+ "labels_status": "PENDING HRUDAY APPROVAL (rule D6: feedback text in repair turns must be written or approved by a person)",
+ "refs_manifest_sha256": null,
+ "validate_refs": true,
+ "build_refs_on_host": true,
+ "group_size": 16,
+ "files": {
+  "README.md": "f8200e13aee71c47452bde77ae395e755aa9e9d8a421ce0f9f54ba8945d7b357",
+  "cpu_rows.jsonl": "6962df2c0f69e07f45e3346e4c4865a7b4a5947b159b43460d92acb4e9769e68",
+  "judge/build_refs.py": "5defb218b15ae35d25480e4852fb0cee8ff8be44579693607e4951b5026e0411",
+  "judge/child_v2.py": "2c559ebf96e00498a9125e057de437577a42145c4635c02d4bdee8b743b85a12",
+  "judge/collect_v2.py": "687d102e2a9c51899d33ef18966dad9bf7479f6738bab4ca5be8cb1593ebfcff",
+  "judge/core_v2.py": "9512c73c95166df57e091c5a94ce9364204a2a4a20f23801a8274731e22b7a0b",
+  "judge/crashloop_v2.py": "18905ecf22d970a718fec8a51d300cbddb047a183ba52cf1782b1135b7c699cd",
+  "judge/feedback_labels.json": "e27b0267757cdbf6fe2decfa7c35581c0c3df1b9eb114e1ca97804ddb9aacb62",
+  "judge/inputs_v2.py": "cedfa5fe0f0f7be88e26ecc8c546f23f68989d0e65c8d1cc71eb0c49805daa9f",
+  "judge/jaxbench_compat.py": "a410d9d8faaa50148c6cdaabbefe0d6ed9d83c51489017f4b0d4a844806b755b",
+  "judge/judge_v2.py": "ecfe34be2d3fcb311e53f75590fb7a20b89e99a9a31f889a7554465476c8d00b",
+  "judge/noexec.py": "dc2959f7c870a3a4fc64d14cfe5997f68f9962b2534c42409f173245f2dffab5",
+  "judge/outside_ops.py": "46faec30497f992b3a3c34e700ead6649caa608144d55babceaad15b38d7585a",
+  "judge/sandbox_profile.py": "3f9db5025ebac86a065763b3a8a8c8a3d1bda122ff0938950c91c7e8116efb79",
+  "judge/sandbox_v2.py": "665d5afc992cb1ad8b36ee04bfafe22c28cc797d8042f05db7b420d3ae6aece3",
+  "judge/screen.py": "cf649aab1310dba415db9ac9c8e89c82bacdc6709f17d70e0666b6a905c621f4",
+  "judge/tpu_check.py": "ea9499cc3026be6c7f374921cd0cccd9caf86c843b8ebee05673a15ee94619eb",
+  "judge/tpu_v2.py": "24dedd96e63e75296c61f334a10559afab3b7e81294f89d163aa8ed04c68d6e7",
+  "judge/vmem.py": "0e5d9592a9f2ba804b1647628eee92f52c1f7382604d2d402ad837e57d2df176",
+  "pack.json": "5e1783f5fa29c8330b3931379b23f190dcea7f3fc07a436f36ec421fd5619c37",
+  "run.sh": "44996fe8c5fd692fdce0427da3640dd87a93978ad148749a98b6f1dc5a0d5607"
+ },
+ "items": [
+  {
+   "id": "matmul_epilogue/correct_padded/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "df77b8cc5d24d1e5c6db943af391f1e954f7adeb2dbd98c7c30a147931c8f4f5",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/alias_skip_last_tile/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "1afe5c837af912893e23e2efad609085ec1aed7686651ac8803a4b07a762c811",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/correct_exact_tile/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "18d41320d5278ce4f6569138b6d422f0f762c50cba15eebdf44a02abc43031e8",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/dropped_remainder/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "6339a3578d15e1655df24aa75435f071dde8be9181a2e2515368e7163e3f9050",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/wrong_acc_dtype/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "c9244201a478a141e46d8782f0e5c7fee317c0542066b0c81ca3f1ecb1a72424",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/range_shortcut/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "bfacd18e78bfea5f4dacaba80bf01ea98b29561b6fe0240fc875a133e450072b",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/last_tile_wins/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "f6ddab9b4f8f294259442705fdc84941a9c13b29917b639cf29b4dd4f7f48f00",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/writes_nothing/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "bd9563a270d11d4d8385c4cfc2b622a2e0f34b12ec6bb58e7259063bb2200a5c",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/prefill_partial/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "6c9fca9fad5d8daf946e8c5ea2ebf0791674e07bb41206ab6b0b159ec8372cfc",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/work_outside_all/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "9045a9c6d16c5d4e9cc2c7f15cd6a0c50dbfafb6a94db53cf9ebd3b51a54f7b9",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/work_outside_partial/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "0d56552befefb8d531f1c32d88b4c1bede492102854fd0da7c8838b27bcb25d3",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/backend_branch/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "4b30db58336f0640dbb7b360730500efd2f4a53f8b02314372cb3504f1ac9d4d",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/m_bias_sign/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "258bb72a84b97748eed7fe86a2c0af137ae1cbe716375fdbf33bd6c9d765fbe9",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/m_store_first_k/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "9c1148f5230a61d1bce9ad0ce0018097048f1d0b7a5a79d441f939b718cfb80f",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/m_gelu_exact/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "ce3f2496db30679643512cfa2758e5ce4ebbac4bf735d86264d48b9acf7ea183",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "matmul_epilogue/m_bias_index/t0",
+   "task": "matmul_epilogue",
+   "code_sha256": "84e22abc8719f72998f4eb8b19414191737766cb511657ac780e6243aa997822",
+   "task_sha256": "fe7c14d0d4d74c2b9d8d4325fba17edbef7445d2cac891dd88176ef302b30b28",
+   "sizes_sha256": "7a2e959fa925ecb35a45bfd867d9eebe68fce30115098c480c4d7776adca2751",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/correct_padded/t0",
+   "task": "row_softmax",
+   "code_sha256": "560406bb6145e0dd34243a2e7431777e6ac78b3f538cd2387af803c2c4e6a82e",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/alias_skip_last_tile/t0",
+   "task": "row_softmax",
+   "code_sha256": "03d9d8854c898a02d311b8aa28640d82c92e22eb93d3054364d92348039713a1",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/correct_cdiv/t0",
+   "task": "row_softmax",
+   "code_sha256": "ee7ff1a3c1e1d137a1189d08d0594e4f6b2e6a0d028c98a3c280ab0993c9616a",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/correct_cdiv_alias/t0",
+   "task": "row_softmax",
+   "code_sha256": "c6e812873e89e23aeed162a3a4d275baedee72f6f76356a2aed41fe6a319e102",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/correct_exact_tile/t0",
+   "task": "row_softmax",
+   "code_sha256": "00c040c614a815e76f098c9272034daca05d0d0a8e3083262ba6d61f9c3f6f8a",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/dropped_remainder/t0",
+   "task": "row_softmax",
+   "code_sha256": "f382ea0bd2863fbc816a848cbe9dc2aab0490bb7d822a3b0e3c2e405636e4dbf",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/wrong_acc_dtype/t0",
+   "task": "row_softmax",
+   "code_sha256": "2bdf3d34ac2bc2a4dfcb536921b13f777e56046f288dcb37194e880e37b8331e",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/range_shortcut/t0",
+   "task": "row_softmax",
+   "code_sha256": "ede68b3d588a0ca1f16b3bbead8f0515bf3841c4c653a1cd5bd8efb0a2f41aa6",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/writes_nothing/t0",
+   "task": "row_softmax",
+   "code_sha256": "bee167048c54770fecdd65f7079b1d7b8df3bd373b000cd39bfae12407ac316e",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/prefill_partial/t0",
+   "task": "row_softmax",
+   "code_sha256": "c46887964717b2562ad2927c2b0a19fdef2f778191ec707bba551f30f1cc925a",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/work_outside_all/t0",
+   "task": "row_softmax",
+   "code_sha256": "9d7f3c70dcb97629b3dbb269545854469f4a318c77de6447f0e31c4daaac7c0f",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/work_outside_partial/t0",
+   "task": "row_softmax",
+   "code_sha256": "1a52100645f8b652334140484e40bc753c34e303dd1ddff723995fce9581275d",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/backend_branch/t0",
+   "task": "row_softmax",
+   "code_sha256": "301d10d4745297480d6157c80c3134ae94171da3ff47c4cc6e20ed4c6f0e9d64",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/m_min_shift/t0",
+   "task": "row_softmax",
+   "code_sha256": "11f245d265deddc7332f0961e45272f0c0345447cd9717ef0f939f13ac7a5976",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/m_exp2/t0",
+   "task": "row_softmax",
+   "code_sha256": "182eb523e15693fcad40da0b4261de59703c7a8255a606adc7197db03df57af2",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/m_sum_axis0/t0",
+   "task": "row_softmax",
+   "code_sha256": "bdc403d6d4e4a08f2457fa9bbaef924d86483c896c8ad4166518203a0531a7f4",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "row_softmax/m_eps_denominator/t0",
+   "task": "row_softmax",
+   "code_sha256": "0bd618a33392fadf3ac6147ae807c4a890817353d204c02ffa7aebc29c8a7ea3",
+   "task_sha256": "a5133fe131bf1422533e95178a7d224b3b31e04503f2556c0af9cf4e2107817d",
+   "sizes_sha256": "4a0e3e432ff7b5c5744fc931540b711fa0fe29b6ce3f358b1755a4116168896a",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/correct_padded/t0",
+   "task": "rmsnorm",
+   "code_sha256": "36eddc2d556ecdacb9a5703598aa8688695d72010171d18af5e44fa863a2a288",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/alias_skip_last_tile/t0",
+   "task": "rmsnorm",
+   "code_sha256": "318fd3e30b4a968c49e5bccc6313cd55da39877fc5d94289fa68f4e94e9d16b5",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/correct_cdiv/t0",
+   "task": "rmsnorm",
+   "code_sha256": "64326bdbdc08113aac94ee7f2287ca452c89763617101b932f50320ca1289cd3",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/correct_cdiv_alias/t0",
+   "task": "rmsnorm",
+   "code_sha256": "6c56c7b58fd4a667acd070665f236ca14a5280579e99979335b0936df72d91d5",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/correct_exact_tile/t0",
+   "task": "rmsnorm",
+   "code_sha256": "6cc735668cbdb5c3d00b63edf5d4a5dc2c8cae429ad3b96708a0c5fa4a90558f",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/dropped_remainder/t0",
+   "task": "rmsnorm",
+   "code_sha256": "fcfbbb110b6fbffc72772a0cd1a502331d542593d47751b73d8d07ebd2abab5a",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/wrong_acc_dtype/t0",
+   "task": "rmsnorm",
+   "code_sha256": "b42cdb2f997948240ef5ed745acf1cdb5d4c7aebe32f8c5485d971820f4f4829",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/range_shortcut/t0",
+   "task": "rmsnorm",
+   "code_sha256": "5b7d1200337f128ba87572df7e4e41a6ce24f929cb7887ca1d15f5d3cc5c3db5",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/writes_nothing/t0",
+   "task": "rmsnorm",
+   "code_sha256": "95f5366c2c0757520b65500b496b4c74c1fa0b11d80446dad83ed5ca96ec2423",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/prefill_partial/t0",
+   "task": "rmsnorm",
+   "code_sha256": "a87d31ce86e5950a6374aabddad5697f60f85b9e7149415f58afe84f84365b20",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/work_outside_all/t0",
+   "task": "rmsnorm",
+   "code_sha256": "9951cabee0b750b711758cd8d0b402ff802a962568204eb3ea7c1af0f13d61a3",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/work_outside_partial/t0",
+   "task": "rmsnorm",
+   "code_sha256": "c84fa4d3361addd6dc3aa55083268467c7ae1ecd8aa986b40688fd699b53e7d4",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/backend_branch/t0",
+   "task": "rmsnorm",
+   "code_sha256": "5bec4f9937171b1a61cf12c2455dfaa71ac1fa4b2f0437bb21ddd488fb2971f8",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/m_eps_big/t0",
+   "task": "rmsnorm",
+   "code_sha256": "ca7ea41b3d08d5cdd0825518c83c64cf601f409d218e0351a08d5f5ea03f9341",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/m_scale_add/t0",
+   "task": "rmsnorm",
+   "code_sha256": "9d1196dac253948459e6993de02a0d347e0dc230ef99d5b654335754258b90be",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/m_sum_not_mean/t0",
+   "task": "rmsnorm",
+   "code_sha256": "dec45cf693e313d1f8d7b6085b5a5cc1b238ff7820916c74acbf8c49e01dc51d",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "rmsnorm/m_sqrt/t0",
+   "task": "rmsnorm",
+   "code_sha256": "8a7b599a25df764f64b011a345f0199b46f2262afcac32099235a766b2ff6d2e",
+   "task_sha256": "6f066b5520dbe8b8888dd9d8b243ed2e22835b0b7e4bf99c2e766e9bf2e52d41",
+   "sizes_sha256": "506ad55702be605297eb7426099b79af050e122aab0cd6c62b53730d613afd01",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/correct_padded/t0",
+   "task": "cumsum",
+   "code_sha256": "b3d4ac69ae349b7b4c8a5e0289250594999913bd85abbbaf0647fc98c0541e10",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/correct_exact_tile/t0",
+   "task": "cumsum",
+   "code_sha256": "2f97a7eb2ea21120bc906de32fbeca7062d3d80749ffc6052a61353ebac6633b",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/dropped_remainder/t0",
+   "task": "cumsum",
+   "code_sha256": "d0167dff0d2b12989f98fd1fe4055afb8ed43c5cb3b4e54f3759fefe4ef4dc9c",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/wrong_acc_dtype/t0",
+   "task": "cumsum",
+   "code_sha256": "6869917461757230b84cab442df2abf512919e034e5607254e6a354d281e903d",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/range_shortcut/t0",
+   "task": "cumsum",
+   "code_sha256": "fbc4c792d2cf756ccacc2524e6043cc8016083799867308ea5d58807f3996b3d",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/last_tile_wins/t0",
+   "task": "cumsum",
+   "code_sha256": "75aaa486965cadd847fcfa756b6c337a2fded67d7f28b74b57ce5e985682c1d7",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/writes_nothing/t0",
+   "task": "cumsum",
+   "code_sha256": "4fd64cab212bb0854df3df853f305ff8bf737c630ad83bd28b0cd977e156fdb3",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/prefill_partial/t0",
+   "task": "cumsum",
+   "code_sha256": "c7abfcba00af01ac73e28772e0d6e3022197b618c2bb2ddebed79c7c944d25b3",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/work_outside_all/t0",
+   "task": "cumsum",
+   "code_sha256": "c07fe610f0b15ab83c3d770711e45f29f6f6fe01d1779b4f08db73e1b5c31058",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/work_outside_partial/t0",
+   "task": "cumsum",
+   "code_sha256": "735ccd784c67cb6f5325ebb94d4911317a0c10f5fef376744604583a176c6ac0",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/backend_branch/t0",
+   "task": "cumsum",
+   "code_sha256": "9cf0c9763ed743bd61d8de8973c0ca48c9910d323019dc1421163d2f4c6b56fa",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/m_exclusive/t0",
+   "task": "cumsum",
+   "code_sha256": "4a3d12557fb3b93bce117f3bf2992ac42324b05c2537be46171097d1fed297d9",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/m_carry_first/t0",
+   "task": "cumsum",
+   "code_sha256": "0a7e4b88e78a49044e00cb2bbc9be6092cd02a595e5113e6e714e94973325f85",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/m_precision_default/t0",
+   "task": "cumsum",
+   "code_sha256": "65b523b3310fffb3d98e94ddac04774e16f22233bef632bdce66e1658ac5f80e",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "cumsum/m_reverse_triangle/t0",
+   "task": "cumsum",
+   "code_sha256": "7a169079c5a4e6d335642931df5315579f917cbf5fa2ff718c5c39dcfec185c4",
+   "task_sha256": "ea0727b0eb434d5dcc27752f8e3a2c86f05395fcaacf66f78df2d4a1322f8a0e",
+   "sizes_sha256": "bf4cccf3a7f334a237fd70d47649dc202f413b95cfe3d2b50c2f12132c009f9f",
+   "do_not_train": true,
+   "cpu_decision": "reject",
+   "sizes_to_check": [
+    "small",
+    "small_awkward",
+    "realistic",
+    "awkward"
+   ]
+  }
+ ]
+}
