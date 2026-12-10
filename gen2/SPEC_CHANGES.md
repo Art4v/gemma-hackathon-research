@@ -106,3 +106,14 @@ Also from that comment:
     the $60 run produced 646 tasks at about $0.08 each, and 3,573 screened candidates remain. The raise targets roughly 1,700
     tasks in total, comparable to gen-1's 1,672 problems. The family caps (section 4, item 11) still apply at split time. The
     practice and held-out split is drawn once, from the final pool.
+
+## 2026-12-10: deviceless compile adopted; G2 gate (issue #5 comments 7571680349, 7577752859)
+
+17. **Judge v2 `--tpu-compile` (deviceless v6e compile on a CPU VM, GCP only) is adopted** as a CPU-cascade stage.
+    - Karthik's G1 measurement: 25/26 chip Mosaic/VMEM false accepts caught at 300 s (26/26 at 1200 s), 0/114 false rejects,
+      62/62 chip compile failures reproduced. Precision of a CPU accept rose from 0.767 to 1.000 (Wilson 0.959–1.000).
+    - A timeout sends the kernel to the chip; it is never a rejection.
+    - **G2 gate:** CPU verdicts may admit training rows *without* chip confirmation only once G2 holds: bf16 chip labels on new
+      gen-2 kernels show CPU-accept precision ≥ 0.90. Until then, every training target is confirmed on the chip.
+    - Linux sandbox for the CPU half: bwrap with minimal binds, plus a seccomp no-exec filter. No fallback to weaker isolation.
+      The venv must be outside /home and /root.
