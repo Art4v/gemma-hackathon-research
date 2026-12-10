@@ -1,0 +1,2487 @@
+{
+ "frozen_at": "2026-12-10T08:30:45+00:00",
+ "mkb_repo": "wzzll123/MultiKernelBench",
+ "mkb_commit": "460a972c9be7ce18035984321d38b910e27df95f",
+ "kernelbench_commit": "423217d9fda91e0c2d67e4a43bf62f96f6d104f1",
+ "spec_change": 18,
+ "items": [
+  {
+   "mkb_id": "activation/elu",
+   "category": "activation",
+   "kernelbench": "kb1/31_ELU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_elu"
+  },
+  {
+   "mkb_id": "activation/gelu",
+   "category": "activation",
+   "kernelbench": "kb1/26_GELU_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_gelu"
+  },
+  {
+   "mkb_id": "activation/hardsigmoid",
+   "category": "activation",
+   "kernelbench": "kb1/28_HardSigmoid",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_hardsigmoid"
+  },
+  {
+   "mkb_id": "activation/hardtanh",
+   "category": "activation",
+   "kernelbench": "kb1/32_HardTanh",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_hardtanh"
+  },
+  {
+   "mkb_id": "activation/leaky_relu",
+   "category": "activation",
+   "kernelbench": "kb1/20_LeakyReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_leaky_relu"
+  },
+  {
+   "mkb_id": "activation/log_softmax",
+   "category": "activation",
+   "kernelbench": "kb1/24_LogSoftmax",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_024_logsoftmax",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "activation/min_gpt_new_gelu",
+   "category": "activation",
+   "kernelbench": "kb1/88_MinGPTNewGelu",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_088_mingptnewgelu",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "activation/relu",
+   "category": "activation",
+   "kernelbench": "kb1/19_ReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_relu"
+  },
+  {
+   "mkb_id": "activation/selu",
+   "category": "activation",
+   "kernelbench": "kb1/27_SELU_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_selu"
+  },
+  {
+   "mkb_id": "activation/sigmoid",
+   "category": "activation",
+   "kernelbench": "kb1/21_Sigmoid",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_sigmoid"
+  },
+  {
+   "mkb_id": "activation/softmax",
+   "category": "activation",
+   "kernelbench": "kb1/23_Softmax",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_023_softmax",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "activation/softplus",
+   "category": "activation",
+   "kernelbench": "kb1/29_Softplus",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_softplus"
+  },
+  {
+   "mkb_id": "activation/softsign",
+   "category": "activation",
+   "kernelbench": "kb1/30_Softsign",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_030_softsign",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "activation/swish",
+   "category": "activation",
+   "kernelbench": "kb1/25_Swish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_025_swish",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "activation/tanh",
+   "category": "activation",
+   "kernelbench": "kb1/22_Tanh",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_activation_tanh"
+  },
+  {
+   "mkb_id": "arch/alexnet",
+   "category": "arch",
+   "kernelbench": "kb3/5_AlexNet",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/convolutional_vision_transformer",
+   "category": "arch",
+   "kernelbench": "kb3/32_ConvolutionalVisionTransformer",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/deep_narrow_mlp",
+   "category": "arch",
+   "kernelbench": "kb3/3_DeepNarrowMLP",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/densenet121",
+   "category": "arch",
+   "kernelbench": "kb3/15_DenseNet121",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/densenet121_dense_block",
+   "category": "arch",
+   "kernelbench": "kb3/14_DenseNet121DenseBlock",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/densenet121_transition_layer",
+   "category": "arch",
+   "kernelbench": "kb3/13_DenseNet121TransitionLayer",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/densenet201",
+   "category": "arch",
+   "kernelbench": "kb3/16_DenseNet201",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/efficientnet_b0",
+   "category": "arch",
+   "kernelbench": "kb3/22_EfficientNetB0",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/efficientnet_b1",
+   "category": "arch",
+   "kernelbench": "kb3/23_EfficientNetB1",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/efficientnet_b2",
+   "category": "arch",
+   "kernelbench": "kb3/24_EfficientNetB2",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/efficientnet_mb_conv",
+   "category": "arch",
+   "kernelbench": "kb3/21_EfficientNetMBConv",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/googlenet_inception_module",
+   "category": "arch",
+   "kernelbench": "kb3/6_GoogleNetInceptionModule",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/googlenet_inception_v1",
+   "category": "arch",
+   "kernelbench": "kb3/7_GoogleNetInceptionV1",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/gru",
+   "category": "arch",
+   "kernelbench": "kb3/39_GRU",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/gru_bidirectional_hidden",
+   "category": "arch",
+   "kernelbench": "kb3/42_GRUBidirectionalHidden",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/gru_birectional",
+   "category": "arch",
+   "kernelbench": "kb3/39_GRU",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/gru_hidden",
+   "category": "arch",
+   "kernelbench": "kb3/40_GRUHidden",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/lenet5",
+   "category": "arch",
+   "kernelbench": "kb3/4_LeNet5",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/lstm",
+   "category": "arch",
+   "kernelbench": "kb3/35_LSTM",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/lstm_bidirectional",
+   "category": "arch",
+   "kernelbench": "kb3/38_LSTMBidirectional",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/lstm_cn",
+   "category": "arch",
+   "kernelbench": "kb3/37_LSTMCn",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/lstm_hn",
+   "category": "arch",
+   "kernelbench": "kb3/36_LSTMHn",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/mamba_return_final_state",
+   "category": "arch",
+   "kernelbench": "kb3/49_Mamba2ReturnFinalState",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/mamba_return_y",
+   "category": "arch",
+   "kernelbench": "kb3/48_Mamba2ReturnY",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/min_gpt_causal_attention",
+   "category": "arch",
+   "kernelbench": "kb3/43_MinGPTCausalAttention",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/mini_gpt_block",
+   "category": "arch",
+   "kernelbench": "kb3/44_MiniGPTBlock",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/mlp",
+   "category": "arch",
+   "kernelbench": "kb3/1_MLP",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/mobilenet_v1",
+   "category": "arch",
+   "kernelbench": "kb3/19_MobileNetV1",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/mobilenet_v2",
+   "category": "arch",
+   "kernelbench": "kb3/20_MobileNetV2",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/net_vlad_no_ghost_clusters",
+   "category": "arch",
+   "kernelbench": "kb3/47_NetVladNoGhostClusters",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/net_vlad_with_ghost_clusters",
+   "category": "arch",
+   "kernelbench": "kb3/46_NetVladWithGhostClusters",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/regnet",
+   "category": "arch",
+   "kernelbench": "kb3/27_RegNet",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/relu_self_attention",
+   "category": "arch",
+   "kernelbench": "kb3/50_ReLUSelfAttention",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/resnet101",
+   "category": "arch",
+   "kernelbench": "kb3/10_ResNet101",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/resnet18",
+   "category": "arch",
+   "kernelbench": "kb3/9_ResNet18",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/resnet_basic_block",
+   "category": "arch",
+   "kernelbench": "kb3/8_ResNetBasicBlock",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/shallow_wide_mlp",
+   "category": "arch",
+   "kernelbench": "kb3/2_ShallowWideMLP",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/shufflenet",
+   "category": "arch",
+   "kernelbench": "kb3/26_ShuffleNet",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/shufflenet_unit",
+   "category": "arch",
+   "kernelbench": "kb3/25_ShuffleNetUnit",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/squeeze_net",
+   "category": "arch",
+   "kernelbench": "kb3/18_SqueezeNet",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/squeeze_net_fire_module",
+   "category": "arch",
+   "kernelbench": "kb3/17_SqueezeNetFireModule",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/swin_mlp",
+   "category": "arch",
+   "kernelbench": "kb3/29_SwinMLP",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/swintransformer_v2",
+   "category": "arch",
+   "kernelbench": "kb3/30_SwinTransformerV2",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/unet_softmax",
+   "category": "arch",
+   "kernelbench": "kb3/45_UNetSoftmax",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/vanilla_rnn",
+   "category": "arch",
+   "kernelbench": "kb3/33_VanillaRNN",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/vanilla_rnn_hidden",
+   "category": "arch",
+   "kernelbench": "kb3/34_VanillaRNNHidden",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/vgg16",
+   "category": "arch",
+   "kernelbench": "kb3/11_VGG16",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/vgg19",
+   "category": "arch",
+   "kernelbench": "kb3/12_VGG19",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/vision_attention",
+   "category": "arch",
+   "kernelbench": "kb3/31_VisionAttention",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "arch/vision_transformer",
+   "category": "arch",
+   "kernelbench": "kb3/28_VisionTransformer",
+   "mkb_own": false,
+   "status": "not_converted",
+   "reason": "KernelBench L3 / MKB arch: reported descriptively only (SPEC change 18)"
+  },
+  {
+   "mkb_id": "attention/causal_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_causal_attention"
+  },
+  {
+   "mkb_id": "attention/cross_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_cross_attention"
+  },
+  {
+   "mkb_id": "attention/cross_modal_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_cross_modal_attention"
+  },
+  {
+   "mkb_id": "attention/group_query_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_group_query_attention"
+  },
+  {
+   "mkb_id": "attention/kv_cached_attention_inference",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_kv_cached_attention_inference"
+  },
+  {
+   "mkb_id": "attention/kv_cached_chat_batch_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_kv_cached_chat_batch_attention"
+  },
+  {
+   "mkb_id": "attention/kv_cached_speculative_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_kv_cached_speculative_attention"
+  },
+  {
+   "mkb_id": "attention/linear_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_linear_attention"
+  },
+  {
+   "mkb_id": "attention/multi_head_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_multi_head_attention"
+  },
+  {
+   "mkb_id": "attention/multi_query_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_multi_query_attention"
+  },
+  {
+   "mkb_id": "attention/scaled_dot_product_attention",
+   "category": "attention",
+   "kernelbench": "kb1/97_ScaledDotProductAttention",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_scaled_dot_product_attention"
+  },
+  {
+   "mkb_id": "attention/scaled_dot_product_attention_inference",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_scaled_dot_product_attention_inference"
+  },
+  {
+   "mkb_id": "attention/scaled_dot_product_attention_long_context",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_scaled_dot_product_attention_long_context"
+  },
+  {
+   "mkb_id": "attention/sparse_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_sparse_attention"
+  },
+  {
+   "mkb_id": "attention/windowed_causal_attention",
+   "category": "attention",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_attention_windowed_causal_attention"
+  },
+  {
+   "mkb_id": "broadcast/add_bias_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_add_bias_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/add_bias_four_dim_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_add_bias_four_dim_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/clamp_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_clamp_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/division_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_division_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/elmentwise_mul_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_elmentwise_mul_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/logic_and_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_logic_and_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/max_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_max_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/power_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_power_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/subtract_with_bias_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_subtract_with_bias_broadcast"
+  },
+  {
+   "mkb_id": "broadcast/where_broadcast",
+   "category": "broadcast",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_broadcast_where_broadcast"
+  },
+  {
+   "mkb_id": "convolution/conv_depthwise_2d_asymmetric_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/85_conv_depthwise_2D_asymmetric_input_asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_depthwise_2d_asymmetric_input_asymmetric_ke"
+  },
+  {
+   "mkb_id": "convolution/conv_depthwise_2d_asymmetric_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/84_conv_depthwise_2D_asymmetric_input_square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_depthwise_2d_asymmetric_input_square_kernel"
+  },
+  {
+   "mkb_id": "convolution/conv_depthwise_2d_square_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/83_conv_depthwise_2D_square_input_asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_depthwise_2d_square_input_asymmetric_kernel"
+  },
+  {
+   "mkb_id": "convolution/conv_depthwise_2d_square_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/82_conv_depthwise_2D_square_input_square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_082_conv_depthwise_2d_square_input_square_kernel",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "convolution/conv_depthwise_separable_2d",
+   "category": "convolution",
+   "kernelbench": "kb1/86_conv_depthwise_separable_2D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_086_conv_depthwise_separable_2d",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "convolution/conv_pointwise_2d",
+   "category": "convolution",
+   "kernelbench": "kb1/87_conv_pointwise_2D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_pointwise_2d"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_1d",
+   "category": "convolution",
+   "kernelbench": "kb1/67_conv_standard_1D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_067_conv_standard_1d",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_1d_dilated_strided",
+   "category": "convolution",
+   "kernelbench": "kb1/76_conv_standard_1D_dilated_strided__",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_standard_1d_dilated_strided"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_2d_asymmetric_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/56_conv_standard_2D__asymmetric_input__asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_standard_2d_asymmetric_input_asymmetric_ker"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_2d_asymmetric_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/55_conv_standard_2D__asymmetric_input__square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_standard_2d_asymmetric_input_square_kernel"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_2d_square_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/62_conv_standard_2D__square_input__asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_standard_2d_square_input_asymmetric_kernel"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_2d_square_input_asymmetric_kernel_dilated_padded",
+   "category": "convolution",
+   "kernelbench": "kb1/80_conv_standard_2D_square_input_asymmetric_kernel___dilated____padded__",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_standard_2d_square_input_asymmetric_kernel_"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_2d_square_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/50_conv_standard_2D__square_input__square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_050_conv_standard_2d_square_input_square_kernel",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_3d_asymmetric_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/66_conv_standard_3D__asymmetric_input__asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_standard_3d_asymmetric_input_asymmetric_ker"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_3d_asymmetric_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/59_conv_standard_3D__asymmetric_input__square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_standard_3d_asymmetric_input_square_kernel"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_3d_square_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/60_conv_standard_3D__square_input__asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_standard_3d_square_input_asymmetric_kernel"
+  },
+  {
+   "mkb_id": "convolution/conv_standard_3d_square_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/54_conv_standard_3D__square_input__square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_054_conv_standard_3d_square_input_square_kernel",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_1d",
+   "category": "convolution",
+   "kernelbench": "kb1/64_conv_transposed_1D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_064_conv_transposed_1d",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_1d_asymmetric_input_square_kernel_padded_strided_dilated",
+   "category": "convolution",
+   "kernelbench": "kb1/79_conv_transposed_1D_asymmetric_input_square_kernel___padded____strided____dilated__",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_1d_asymmetric_input_square_kerne"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_1d_dilated",
+   "category": "convolution",
+   "kernelbench": "kb1/74_conv_transposed_1D_dilated",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_1d_dilated"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/69_conv_transposed_2D__asymmetric_input__asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_2d_asymmetric_input_asymmetric_k"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel_padded",
+   "category": "convolution",
+   "kernelbench": "kb1/78_conv_transposed_2D_asymmetric_input_asymmetric_kernel___padded__",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_2d_asymmetric_input_asymmetric_k"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_2d_asymmetric_input_asymmetric_kernel_strided_grouped_padded_dilated",
+   "category": "convolution",
+   "kernelbench": "kb1/75_conv_transposed_2D_asymmetric_input_asymmetric_kernel_strided__grouped____padded____dilated__",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_2d_asymmetric_input_asymmetric_k"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_2d_asymmetric_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/71_conv_transposed_2D__asymmetric_input__square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_2d_asymmetric_input_square_kerne"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_2d_asymmetric_input_square_kernel_dilated_padded_strided",
+   "category": "convolution",
+   "kernelbench": "kb1/81_conv_transposed_2D_asymmetric_input_square_kernel___dilated____padded____strided__",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_2d_asymmetric_input_square_kerne"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_2d_square_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/65_conv_transposed_2D__square_input__asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_2d_square_input_asymmetric_kerne"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_2d_square_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/57_conv_transposed_2D__square_input__square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_057_conv_transposed_2d_square_input_square_kernel",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_3d_asymmetric_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/58_conv_transposed_3D__asymmetric_input__asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_058_conv_transposed_3d_asymmetric_input_asymmetric_k",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_3d_asymmetric_input_asymmetric_kernel_strided_padded_grouped",
+   "category": "convolution",
+   "kernelbench": "kb1/72_conv_transposed_3D_asymmetric_input_asymmetric_kernel___strided_padded_grouped_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_3d_asymmetric_input_asymmetric_k"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_3d_asymmetric_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/70_conv_transposed_3D__asymmetric_input__square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_3d_asymmetric_input_square_kerne"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_3d_asymmetric_input_square_kernel_strided_padded_grouped",
+   "category": "convolution",
+   "kernelbench": "kb1/73_conv_transposed_3D_asymmetric_input_square_kernel__strided_padded__grouped",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_3d_asymmetric_input_square_kerne"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_3d_square_input_asymmetric_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/68_conv_transposed_3D__square_input__asymmetric_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_3d_square_input_asymmetric_kerne"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_3d_square_input_square_kernel",
+   "category": "convolution",
+   "kernelbench": "kb1/61_conv_transposed_3D__square_input__square_kernel",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_3d_square_input_square_kernel"
+  },
+  {
+   "mkb_id": "convolution/conv_transposed_3d_square_input_square_kernel_padded_dilated_strided",
+   "category": "convolution",
+   "kernelbench": "kb1/77_conv_transposed_3D_square_input_square_kernel___padded____dilated____strided__",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_convolution_conv_transposed_3d_square_input_square_kernel_pa"
+  },
+  {
+   "mkb_id": "fuse/bmm_instance_norm_sum_residual_add_multiply",
+   "category": "fuse",
+   "kernelbench": "kb2/28_BMM_InstanceNorm_Sum_ResidualAdd_Multiply",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_bmm_instance_norm_sum_residual_add_multiply"
+  },
+  {
+   "mkb_id": "fuse/conv2d_activation_batch_norm",
+   "category": "fuse",
+   "kernelbench": "kb2/52_Conv2d_Activation_BatchNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_activation_batch_norm"
+  },
+  {
+   "mkb_id": "fuse/conv2d_add_scale_sigmoid_group_norm",
+   "category": "fuse",
+   "kernelbench": "kb2/21_Conv2d_Add_Scale_Sigmoid_GroupNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_add_scale_sigmoid_group_norm"
+  },
+  {
+   "mkb_id": "fuse/conv2d_avg_pool_sigmoid_sum",
+   "category": "fuse",
+   "kernelbench": "kb2/65_Conv2d_AvgPool_Sigmoid_Sum",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_065_conv2d_avgpool_sigmoid_sum",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv2d_batch_norm_scaling",
+   "category": "fuse",
+   "kernelbench": "kb2/73_Conv2d_BatchNorm_Scaling",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_batch_norm_scaling"
+  },
+  {
+   "mkb_id": "fuse/conv2d_divide_leaky_relu",
+   "category": "fuse",
+   "kernelbench": "kb2/71_Conv2d_Divide_LeakyReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_divide_leaky_relu"
+  },
+  {
+   "mkb_id": "fuse/conv2d_gelu_global_avg_pool",
+   "category": "fuse",
+   "kernelbench": "kb2/67_Conv2d_GELU_GlobalAvgPool",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_gelu_global_avg_pool"
+  },
+  {
+   "mkb_id": "fuse/conv2d_group_norm_scale_max_pool_clamp",
+   "category": "fuse",
+   "kernelbench": "kb2/85_Conv2d_GroupNorm_Scale_MaxPool_Clamp",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_085_conv2d_groupnorm_scale_maxpool_clamp",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv2d_group_norm_tanh_hard_swish_residual_add_log_sum_exp",
+   "category": "fuse",
+   "kernelbench": "kb2/92_Conv2d_GroupNorm_Tanh_HardSwish_ResidualAdd_LogSumExp",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_group_norm_tanh_hard_swish_residual_add_log_sum_"
+  },
+  {
+   "mkb_id": "fuse/conv2d_hard_swish_relu",
+   "category": "fuse",
+   "kernelbench": "kb2/69_Conv2d_HardSwish_ReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_hard_swish_relu"
+  },
+  {
+   "mkb_id": "fuse/conv2d_instance_norm_divide",
+   "category": "fuse",
+   "kernelbench": "kb2/17_Conv2d_InstanceNorm_Divide",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_instance_norm_divide"
+  },
+  {
+   "mkb_id": "fuse/conv2d_min_add_multiply",
+   "category": "fuse",
+   "kernelbench": "kb2/31_Conv2d_Min_Add_Multiply",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_min_add_multiply"
+  },
+  {
+   "mkb_id": "fuse/conv2d_min_tanh_tanh",
+   "category": "fuse",
+   "kernelbench": "kb2/25_Conv2d_Min_Tanh_Tanh",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_025_conv2d_min_tanh_tanh",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv2d_mish_mish",
+   "category": "fuse",
+   "kernelbench": "kb2/4_Conv2d_Mish_Mish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_mish_mish"
+  },
+  {
+   "mkb_id": "fuse/conv2d_multiply_leaky_relu_gelu",
+   "category": "fuse",
+   "kernelbench": "kb2/54_Conv2d_Multiply_LeakyReLU_GELU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_multiply_leaky_relu_gelu"
+  },
+  {
+   "mkb_id": "fuse/conv2d_relu_bias_add",
+   "category": "fuse",
+   "kernelbench": "kb2/1_Conv2D_ReLU_BiasAdd",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_relu_bias_add"
+  },
+  {
+   "mkb_id": "fuse/conv2d_relu_hard_swish",
+   "category": "fuse",
+   "kernelbench": "kb2/57_Conv2d_ReLU_HardSwish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_relu_hard_swish"
+  },
+  {
+   "mkb_id": "fuse/conv2d_scaling_min",
+   "category": "fuse",
+   "kernelbench": "kb2/32_Conv2d_Scaling_Min",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_scaling_min"
+  },
+  {
+   "mkb_id": "fuse/conv2d_subtract_hard_swish_max_pool_mish",
+   "category": "fuse",
+   "kernelbench": "kb2/35_Conv2d_Subtract_HardSwish_MaxPool_Mish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_035_conv2d_subtract_hardswish_maxpool_mish",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv2d_subtract_subtract_mish",
+   "category": "fuse",
+   "kernelbench": "kb2/87_Conv2d_Subtract_Subtract_Mish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv2d_subtract_subtract_mish"
+  },
+  {
+   "mkb_id": "fuse/conv2d_subtract_tanh_subtract_avg_pool",
+   "category": "fuse",
+   "kernelbench": "kb2/46_Conv2d_Subtract_Tanh_Subtract_AvgPool",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_046_conv2d_subtract_tanh_subtract_avgpool",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv2d_tanh_scaling_bias_add_max",
+   "category": "fuse",
+   "kernelbench": "kb2/82_Conv2d_Tanh_Scaling_BiasAdd_Max",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_082_conv2d_tanh_scaling_biasadd_max",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv3d_divide_max_global_avg_pool_bias_add_sum",
+   "category": "fuse",
+   "kernelbench": "kb2/8_Conv3d_Divide_Max_GlobalAvgPool_BiasAdd_Sum",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv3d_divide_max_global_avg_pool_bias_add_sum"
+  },
+  {
+   "mkb_id": "fuse/conv3d_group_norm_mean",
+   "category": "fuse",
+   "kernelbench": "kb2/23_Conv3d_GroupNorm_Mean",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv3d_group_norm_mean"
+  },
+  {
+   "mkb_id": "fuse/conv3d_group_norm_min_clamp_dropout",
+   "category": "fuse",
+   "kernelbench": "kb2/83_Conv3d_GroupNorm_Min_Clamp_Dropout",
+   "mkb_own": false,
+   "status": "failed",
+   "reason": "check `finite` failed: every output is constant at DIMS (degenerate task)"
+  },
+  {
+   "mkb_id": "fuse/conv3d_hardswish_relu_softmax_mean",
+   "category": "fuse",
+   "kernelbench": "kb2/27_Conv3d_HardSwish_GroupNorm_Mean",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_027_conv3d_hardswish_groupnorm_mean",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv3d_leaky_relu_sum_clamp_gelu",
+   "category": "fuse",
+   "kernelbench": "kb2/90_Conv3d_LeakyReLU_Sum_Clamp_GELU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv3d_leaky_relu_sum_clamp_gelu"
+  },
+  {
+   "mkb_id": "fuse/conv3d_max_log_sum_exp_relu",
+   "category": "fuse",
+   "kernelbench": "kb2/43_Conv3d_Max_LogSumExp_ReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_043_conv3d_max_logsumexp_relu",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv3d_min_softmax",
+   "category": "fuse",
+   "kernelbench": "kb2/24_Conv3d_Min_Softmax",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_024_conv3d_min_softmax",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv3d_mish_tanh",
+   "category": "fuse",
+   "kernelbench": "kb2/47_Conv3d_Mish_Tanh",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv3d_mish_tanh"
+  },
+  {
+   "mkb_id": "fuse/conv3d_multiply_instance_norm_clamp_multiply_max",
+   "category": "fuse",
+   "kernelbench": "kb2/79_Conv3d_Multiply_InstanceNorm_Clamp_Multiply_Max",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_079_conv3d_multiply_instancenorm_clamp_multiply_max",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv3d_relu_leaky_relu_gelu_sigmoid_bias_add",
+   "category": "fuse",
+   "kernelbench": "kb2/7_Conv3d_ReLU_LeakyReLU_GELU_Sigmoid_BiasAdd",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv3d_relu_leaky_relu_gelu_sigmoid_bias_add"
+  },
+  {
+   "mkb_id": "fuse/conv3d_scaling_tanh_multiply_sigmoid",
+   "category": "fuse",
+   "kernelbench": "kb2/48_Conv3d_Scaling_Tanh_Multiply_Sigmoid",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv3d_scaling_tanh_multiply_sigmoid"
+  },
+  {
+   "mkb_id": "fuse/conv3d_softmax_max_pool_max_pool",
+   "category": "fuse",
+   "kernelbench": "kb2/6_Conv3d_Softmax_MaxPool_MaxPool",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv3d_softmax_max_pool_max_pool"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose2d_add_min_gelu_multiply",
+   "category": "fuse",
+   "kernelbench": "kb2/93_ConvTranspose2d_Add_Min_GELU_Multiply",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_093_convtranspose2d_add_min_gelu_multiply",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose2d_bias_add_clamp_scaling_clamp_divide",
+   "category": "fuse",
+   "kernelbench": "kb2/2_ConvTranspose2d_BiasAdd_Clamp_Scaling_Clamp_Divide",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv_transpose2d_bias_add_clamp_scaling_clamp_divide"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose2d_gelu_group_norm",
+   "category": "fuse",
+   "kernelbench": "kb2/19_ConvTranspose2d_GELU_GroupNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_019_convtranspose2d_gelu_groupnorm",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose2d_max_pool_hardtanh_mean_tanh",
+   "category": "fuse",
+   "kernelbench": "kb2/10_ConvTranspose2d_MaxPool_Hardtanh_Mean_Tanh",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_010_convtranspose2d_maxpool_hardtanh_mean_tanh",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose2d_min_sum_gelu_add",
+   "category": "fuse",
+   "kernelbench": "kb2/36_ConvTranspose2d_Min_Sum_GELU_Add",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_036_convtranspose2d_min_sum_gelu_add",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose2d_mish_add_hardtanh_scaling",
+   "category": "fuse",
+   "kernelbench": "kb2/16_ConvTranspose2d_Mish_Add_Hardtanh_Scaling",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_016_convtranspose2d_mish_add_hardtanh_scaling",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose2d_multiply_global_avg_pool_global_avg_pool_mean",
+   "category": "fuse",
+   "kernelbench": "kb2/44_ConvTranspose2d_Multiply_GlobalAvgPool_GlobalAvgPool_Mean",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_044_convtranspose2d_multiply_globalavgpool_globalavg",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose2d_subtract_tanh",
+   "category": "fuse",
+   "kernelbench": "kb2/5_ConvTranspose2d_Subtract_Tanh",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_005_convtranspose2d_subtract_tanh",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_add_hard_swish",
+   "category": "fuse",
+   "kernelbench": "kb2/26_ConvTranspose3d_Add_HardSwish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_026_convtranspose3d_add_hardswish",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_avg_pool_clamp_softmax_multiply",
+   "category": "fuse",
+   "kernelbench": "kb2/38_ConvTranspose3d_AvgPool_Clamp_Softmax_Multiply",
+   "mkb_own": false,
+   "status": "failed",
+   "reason": "check `torch_equiv` failed: at DIMS={'B': 2, 'C': 16, 'O': 32, 'D': 8, 'H': 16, 'W': 16, 'K': 3} in float32: max relative error 0.223 > 0.0001 (per output [0.22253726576288418])"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_batch_norm_avg_pool_avg_pool",
+   "category": "fuse",
+   "kernelbench": "kb2/72_ConvTranspose3d_BatchNorm_AvgPool_AvgPool",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_072_convtranspose3d_batchnorm_avgpool_avgpool",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_batch_norm_subtract",
+   "category": "fuse",
+   "kernelbench": "kb2/15_ConvTranspose3d_BatchNorm_Subtract",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_015_convtranspose3d_batchnorm_subtract",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_clamp_min_divide",
+   "category": "fuse",
+   "kernelbench": "kb2/100_ConvTranspose3d_Clamp_Min_Divide",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv_transpose3d_clamp_min_divide"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_layer_norm_gelu_scaling",
+   "category": "fuse",
+   "kernelbench": "kb2/34_ConvTranspose3d_LayerNorm_GELU_Scaling",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv_transpose3d_layer_norm_gelu_scaling"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_leaky_relu_multiply_leaky_relu_max",
+   "category": "fuse",
+   "kernelbench": "kb2/74_ConvTranspose3d_LeakyReLU_Multiply_LeakyReLU_Max",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_074_convtranspose3d_leakyrelu_multiply_leakyrelu_max",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_log_sum_exp_hard_swish_subtract_clamp_max",
+   "category": "fuse",
+   "kernelbench": "kb2/58_ConvTranspose3d_LogSumExp_HardSwish_Subtract_Clamp",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_058_convtranspose3d_logsumexp_hardswish_subtract_cla",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_max_max_sum",
+   "category": "fuse",
+   "kernelbench": "kb2/78_ConvTranspose3d_Max_Max_Sum",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_078_convtranspose3d_max_max_sum",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_max_pool_softmax_subtract_swish_max",
+   "category": "fuse",
+   "kernelbench": "kb2/89_ConvTranspose3d_MaxPool_Softmax_Subtract_Swish_Max",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv_transpose3d_max_pool_softmax_subtract_swish_max"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_multiply_max_global_avg_pool_clamp",
+   "category": "fuse",
+   "kernelbench": "kb2/96_ConvTranspose3d_Multiply_Max_GlobalAvgPool_Clamp",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv_transpose3d_multiply_max_global_avg_pool_clamp"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_scale_batch_norm_global_avg_pool",
+   "category": "fuse",
+   "kernelbench": "kb2/77_ConvTranspose3d_Scale_BatchNorm_GlobalAvgPool",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv_transpose3d_scale_batch_norm_global_avg_pool"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_scaling_avg_pool_bias_add_scaling",
+   "category": "fuse",
+   "kernelbench": "kb2/50_ConvTranspose3d_Scaling_AvgPool_BiasAdd_Scaling",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_050_convtranspose3d_scaling_avgpool_biasadd_scaling",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_softmax_sigmoid",
+   "category": "fuse",
+   "kernelbench": "kb2/49_ConvTranspose3d_Softmax_Sigmoid",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_049_convtranspose3d_softmax_sigmoid",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_sum_layer_norm_avg_pool_gelu",
+   "category": "fuse",
+   "kernelbench": "kb2/3_ConvTranspose3d_Sum_LayerNorm_AvgPool_GELU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_003_convtranspose3d_sum_layernorm_avgpool_gelu",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_sum_residual_add_multiply_residual_add",
+   "category": "fuse",
+   "kernelbench": "kb2/20_ConvTranspose3d_Sum_ResidualAdd_Multiply_ResidualAdd",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_020_convtranspose3d_sum_residualadd_multiply_residua",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/conv_transpose3d_swish_group_norm_hard_swish",
+   "category": "fuse",
+   "kernelbench": "kb2/60_ConvTranspose3d_Swish_GroupNorm_HardSwish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_conv_transpose3d_swish_group_norm_hard_swish"
+  },
+  {
+   "mkb_id": "fuse/convtranspose2d_batchnorm_tanh_maxpool_groupnorm",
+   "category": "fuse",
+   "kernelbench": "kb2/11_ConvTranspose2d_BatchNorm_Tanh_MaxPool_GroupNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_convtranspose2d_batchnorm_tanh_maxpool_groupnorm"
+  },
+  {
+   "mkb_id": "fuse/convtranspose2d_globalavgpool_biasadd_logsumexp_sum_multiply",
+   "category": "fuse",
+   "kernelbench": "kb2/42_ConvTranspose2d_GlobalAvgPool_BiasAdd_LogSumExp_Sum_Multiply",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_042_convtranspose2d_globalavgpool_biasadd_logsumexp_",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/convtranspose2d_softmax_biasadd_scaling_sigmoid",
+   "category": "fuse",
+   "kernelbench": "kb2/91_ConvTranspose2d_Softmax_BiasAdd_Scaling_Sigmoid",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb2_091_convtranspose2d_softmax_biasadd_scaling_sigmoid",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "fuse/convtranspose3d_mean_add_softmax_tanh_scaling",
+   "category": "fuse",
+   "kernelbench": "kb2/13_ConvTranspose3d_Mean_Add_Softmax_Tanh_Scaling",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_convtranspose3d_mean_add_softmax_tanh_scaling"
+  },
+  {
+   "mkb_id": "fuse/convtranspose3d_relu_groupnorm",
+   "category": "fuse",
+   "kernelbench": "kb2/61_ConvTranspose3d_ReLU_GroupNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_convtranspose3d_relu_groupnorm"
+  },
+  {
+   "mkb_id": "fuse/gemm_add_relu",
+   "category": "fuse",
+   "kernelbench": "kb2/76_Gemm_Add_ReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_add_relu"
+  },
+  {
+   "mkb_id": "fuse/gemm_batch_norm_gelu_group_norm_mean_relu",
+   "category": "fuse",
+   "kernelbench": "kb2/41_Gemm_BatchNorm_GELU_ReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_batch_norm_gelu_group_norm_mean_relu"
+  },
+  {
+   "mkb_id": "fuse/gemm_batch_norm_scaling_softmax",
+   "category": "fuse",
+   "kernelbench": "kb2/84_Gemm_BatchNorm_Scaling_Softmax",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_batch_norm_scaling_softmax"
+  },
+  {
+   "mkb_id": "fuse/gemm_bias_add_hardtanh_mish_group_norm",
+   "category": "fuse",
+   "kernelbench": "kb2/94_Gemm_BiasAdd_Hardtanh_Mish_GroupNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_bias_add_hardtanh_mish_group_norm"
+  },
+  {
+   "mkb_id": "fuse/gemm_divide_sum_scaling",
+   "category": "fuse",
+   "kernelbench": "kb2/14_Gemm_Divide_Sum_Scaling",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_divide_sum_scaling"
+  },
+  {
+   "mkb_id": "fuse/gemm_group_norm_hardtanh",
+   "category": "fuse",
+   "kernelbench": "kb2/30_Gemm_GroupNorm_Hardtanh",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_group_norm_hardtanh"
+  },
+  {
+   "mkb_id": "fuse/gemm_group_norm_min_bias_add",
+   "category": "fuse",
+   "kernelbench": "kb2/75_Gemm_GroupNorm_Min_BiasAdd",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_group_norm_min_bias_add"
+  },
+  {
+   "mkb_id": "fuse/gemm_group_norm_swish_multiply_swish",
+   "category": "fuse",
+   "kernelbench": "kb2/88_Gemm_GroupNorm_Swish_Multiply_Swish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_group_norm_swish_multiply_swish"
+  },
+  {
+   "mkb_id": "fuse/gemm_log_sum_exp_leaky_relu_leaky_relu_gelu_gelu",
+   "category": "fuse",
+   "kernelbench": "kb2/64_Gemm_LogSumExp_LeakyReLU_LeakyReLU_GELU_GELU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_log_sum_exp_leaky_relu_leaky_relu_gelu_gelu"
+  },
+  {
+   "mkb_id": "fuse/gemm_max_subtract_gelu",
+   "category": "fuse",
+   "kernelbench": "kb2/80_Gemm_Max_Subtract_GELU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_max_subtract_gelu"
+  },
+  {
+   "mkb_id": "fuse/gemm_multiply_leakyrelu",
+   "category": "fuse",
+   "kernelbench": "kb2/12_Gemm_Multiply_LeakyReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_multiply_leakyrelu"
+  },
+  {
+   "mkb_id": "fuse/gemm_relu_divide",
+   "category": "fuse",
+   "kernelbench": "kb2/63_Gemm_ReLU_Divide",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_relu_divide"
+  },
+  {
+   "mkb_id": "fuse/gemm_scale_batch_norm",
+   "category": "fuse",
+   "kernelbench": "kb2/33_Gemm_Scale_BatchNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_scale_batch_norm"
+  },
+  {
+   "mkb_id": "fuse/gemm_scale_batchnorm",
+   "category": "fuse",
+   "kernelbench": "kb2/33_Gemm_Scale_BatchNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_scale_batchnorm"
+  },
+  {
+   "mkb_id": "fuse/gemm_scaling_hard_tanh_gelu",
+   "category": "fuse",
+   "kernelbench": "kb2/53_Gemm_Scaling_Hardtanh_GELU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_scaling_hard_tanh_gelu"
+  },
+  {
+   "mkb_id": "fuse/gemm_sigmoid_scaling_residual_add",
+   "category": "fuse",
+   "kernelbench": "kb2/70_Gemm_Sigmoid_Scaling_ResidualAdd",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_sigmoid_scaling_residual_add"
+  },
+  {
+   "mkb_id": "fuse/gemm_sigmoid_sum_log_sum_exp",
+   "category": "fuse",
+   "kernelbench": "kb2/45_Gemm_Sigmoid_LogSumExp",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_sigmoid_sum_log_sum_exp"
+  },
+  {
+   "mkb_id": "fuse/gemm_subtract_global_avg_pool_log_sum_exp_gelu_residual_add",
+   "category": "fuse",
+   "kernelbench": "kb2/51_Gemm_Subtract_GlobalAvgPool_LogSumExp_GELU_ResidualAdd",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_subtract_global_avg_pool_log_sum_exp_gelu_residual"
+  },
+  {
+   "mkb_id": "fuse/gemm_swish_divide_clamp_tanh_clamp",
+   "category": "fuse",
+   "kernelbench": "kb2/81_Gemm_Swish_Divide_Clamp_Tanh_Clamp",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_gemm_swish_divide_clamp_tanh_clamp"
+  },
+  {
+   "mkb_id": "fuse/matmul_add_swish_tanh_gelu_hardtanh",
+   "category": "fuse",
+   "kernelbench": "kb2/95_Matmul_Add_Swish_Tanh_GELU_Hardtanh",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_add_swish_tanh_gelu_hardtanh"
+  },
+  {
+   "mkb_id": "fuse/matmul_avg_pool_gelu_scale_max",
+   "category": "fuse",
+   "kernelbench": "kb2/98_Matmul_AvgPool_GELU_Scale_Max",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_avg_pool_gelu_scale_max"
+  },
+  {
+   "mkb_id": "fuse/matmul_batch_norm_bias_add_divide_swish",
+   "category": "fuse",
+   "kernelbench": "kb2/97_Matmul_BatchNorm_BiasAdd_Divide_Swish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_batch_norm_bias_add_divide_swish"
+  },
+  {
+   "mkb_id": "fuse/matmul_divide_gelu",
+   "category": "fuse",
+   "kernelbench": "kb2/86_Matmul_Divide_GELU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_divide_gelu"
+  },
+  {
+   "mkb_id": "fuse/matmul_dropout_mean_softmax",
+   "category": "fuse",
+   "kernelbench": "kb2/66_Matmul_Dropout_Softmax",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_dropout_mean_softmax"
+  },
+  {
+   "mkb_id": "fuse/matmul_gelu_softmax",
+   "category": "fuse",
+   "kernelbench": "kb2/99_Matmul_GELU_Softmax",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_gelu_softmax"
+  },
+  {
+   "mkb_id": "fuse/matmul_group_norm_leaky_relu_sum",
+   "category": "fuse",
+   "kernelbench": "kb2/62_Matmul_GroupNorm_LeakyReLU_Sum",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_group_norm_leaky_relu_sum"
+  },
+  {
+   "mkb_id": "fuse/matmul_max_pool_sum_scale",
+   "category": "fuse",
+   "kernelbench": "kb2/55_Matmul_MaxPool_Sum_Scale",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_max_pool_sum_scale"
+  },
+  {
+   "mkb_id": "fuse/matmul_min_subtract",
+   "category": "fuse",
+   "kernelbench": "kb2/68_Matmul_Min_Subtract",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_min_subtract"
+  },
+  {
+   "mkb_id": "fuse/matmul_mish_mish",
+   "category": "fuse",
+   "kernelbench": "kb2/29_Matmul_Mish_Mish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_mish_mish"
+  },
+  {
+   "mkb_id": "fuse/matmul_scale_residual_add_clamp_log_sum_exp_mish",
+   "category": "fuse",
+   "kernelbench": "kb2/22_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_scale_residual_add_clamp_log_sum_exp_mish"
+  },
+  {
+   "mkb_id": "fuse/matmul_scaling_residual_add",
+   "category": "fuse",
+   "kernelbench": "kb2/40_Matmul_Scaling_ResidualAdd",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_scaling_residual_add"
+  },
+  {
+   "mkb_id": "fuse/matmul_sigmoid_sum",
+   "category": "fuse",
+   "kernelbench": "kb2/56_Matmul_Sigmoid_Sum",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_sigmoid_sum"
+  },
+  {
+   "mkb_id": "fuse/matmul_subtract_multiply_relu",
+   "category": "fuse",
+   "kernelbench": "kb2/9_Matmul_Subtract_Multiply_ReLU",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_subtract_multiply_relu"
+  },
+  {
+   "mkb_id": "fuse/matmul_sum_max_avg_pool_log_sum_exp_log_sum_exp",
+   "category": "fuse",
+   "kernelbench": "kb2/18_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_sum_max_avg_pool_log_sum_exp_log_sum_exp"
+  },
+  {
+   "mkb_id": "fuse/matmul_swish_scaling",
+   "category": "fuse",
+   "kernelbench": "kb2/59_Matmul_Swish_Scaling",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_swish_scaling"
+  },
+  {
+   "mkb_id": "fuse/matmul_swish_sum_group_norm",
+   "category": "fuse",
+   "kernelbench": "kb2/37_Matmul_Swish_Sum_GroupNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_fuse_matmul_swish_sum_group_norm"
+  },
+  {
+   "mkb_id": "index/argmax_over_a_dimension",
+   "category": "index",
+   "kernelbench": "kb1/51_Argmax_over_a_dimension",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_051_argmax_over_a_dimension",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "index/argmin_over_a_dimension",
+   "category": "index",
+   "kernelbench": "kb1/52_Argmin_over_a_dimension",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_052_argmin_over_a_dimension",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "index/embedding",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_embedding"
+  },
+  {
+   "mkb_id": "index/gather",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_gather"
+  },
+  {
+   "mkb_id": "index/index_add",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_index_add"
+  },
+  {
+   "mkb_id": "index/index_copy",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_index_copy"
+  },
+  {
+   "mkb_id": "index/index_select",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_index_select"
+  },
+  {
+   "mkb_id": "index/inplace_update",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_inplace_update"
+  },
+  {
+   "mkb_id": "index/masked_fill",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_masked_fill"
+  },
+  {
+   "mkb_id": "index/scatter",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_scatter"
+  },
+  {
+   "mkb_id": "index/scatter_add",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_scatter_add"
+  },
+  {
+   "mkb_id": "index/take_along_dim",
+   "category": "index",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_index_take_along_dim"
+  },
+  {
+   "mkb_id": "loss/cosine_similarity_loss",
+   "category": "loss",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_loss_cosine_similarity_loss"
+  },
+  {
+   "mkb_id": "loss/cross_entropy_loss",
+   "category": "loss",
+   "kernelbench": "kb1/95_CrossEntropyLoss",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_loss_cross_entropy_loss"
+  },
+  {
+   "mkb_id": "loss/hinge_loss",
+   "category": "loss",
+   "kernelbench": "kb1/100_HingeLoss",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_100_hingeloss",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "loss/huber_loss",
+   "category": "loss",
+   "kernelbench": "kb1/96_HuberLoss",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_096_huberloss",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "loss/kl_div_loss",
+   "category": "loss",
+   "kernelbench": "kb1/98_KLDivLoss",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_098_kldivloss",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "loss/mse_loss",
+   "category": "loss",
+   "kernelbench": "kb1/94_MSELoss",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_094_mseloss",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "loss/triplet_margin_loss",
+   "category": "loss",
+   "kernelbench": "kb1/99_TripletMarginLoss",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_099_tripletmarginloss",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "math/cumprod",
+   "category": "math",
+   "kernelbench": "kb1/90_cumprod",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_090_cumprod",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "math/cumsum",
+   "category": "math",
+   "kernelbench": "kb1/89_cumsum",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_089_cumsum",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "math/cumsum_exclusive",
+   "category": "math",
+   "kernelbench": "kb1/92_cumsum_exclusive",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_math_cumsum_exclusive"
+  },
+  {
+   "mkb_id": "math/cumsum_reverse",
+   "category": "math",
+   "kernelbench": "kb1/91_cumsum_reverse",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_math_cumsum_reverse"
+  },
+  {
+   "mkb_id": "math/masked_cumsum",
+   "category": "math",
+   "kernelbench": "kb1/93_masked_cumsum",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_093_masked_cumsum",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "math/matrix_scalar_multiplication",
+   "category": "math",
+   "kernelbench": "kb1/5_Matrix_scalar_multiplication",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_math_matrix_scalar_multiplication"
+  },
+  {
+   "mkb_id": "matmul/batched_matrix_multiplication",
+   "category": "matmul",
+   "kernelbench": "kb1/3_Batched_matrix_multiplication",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_batched_matrix_multiplication"
+  },
+  {
+   "mkb_id": "matmul/four_dim_tensor_matrix_multiplication",
+   "category": "matmul",
+   "kernelbench": "kb1/11_4D_tensor_matrix_multiplication",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_four_dim_tensor_matrix_multiplication"
+  },
+  {
+   "mkb_id": "matmul/matmul_for_lower_triangular_matrices",
+   "category": "matmul",
+   "kernelbench": "kb1/15_Matmul_for_lower_triangular_matrices",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_015_matmul_for_lower_triangular_matrices",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "matmul/matmul_for_symmetric_matrices",
+   "category": "matmul",
+   "kernelbench": "kb1/13_Matmul_for_symmetric_matrices",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matmul_for_symmetric_matrices"
+  },
+  {
+   "mkb_id": "matmul/matmul_for_upper_triangular_matrices",
+   "category": "matmul",
+   "kernelbench": "kb1/14_Matmul_for_upper_triangular_matrices",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_014_matmul_for_upper_triangular_matrices",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "matmul/matmul_with_diagonal_matrices",
+   "category": "matmul",
+   "kernelbench": "kb1/12_Matmul_with_diagonal_matrices_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matmul_with_diagonal_matrices"
+  },
+  {
+   "mkb_id": "matmul/matmul_with_irregular_shapes",
+   "category": "matmul",
+   "kernelbench": "kb1/8_Matmul_with_irregular_shapes_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matmul_with_irregular_shapes"
+  },
+  {
+   "mkb_id": "matmul/matmul_with_large_k_dimension",
+   "category": "matmul",
+   "kernelbench": "kb1/6_Matmul_with_large_K_dimension_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matmul_with_large_k_dimension"
+  },
+  {
+   "mkb_id": "matmul/matmul_with_small_k_dimension",
+   "category": "matmul",
+   "kernelbench": "kb1/7_Matmul_with_small_K_dimension_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matmul_with_small_k_dimension"
+  },
+  {
+   "mkb_id": "matmul/matmul_with_transposed_a",
+   "category": "matmul",
+   "kernelbench": "kb1/16_Matmul_with_transposed_A",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matmul_with_transposed_a"
+  },
+  {
+   "mkb_id": "matmul/matmul_with_transposed_b",
+   "category": "matmul",
+   "kernelbench": "kb1/17_Matmul_with_transposed_B",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matmul_with_transposed_b"
+  },
+  {
+   "mkb_id": "matmul/matmul_with_transposed_both",
+   "category": "matmul",
+   "kernelbench": "kb1/18_Matmul_with_transposed_both",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matmul_with_transposed_both"
+  },
+  {
+   "mkb_id": "matmul/matrix_vector_multiplication",
+   "category": "matmul",
+   "kernelbench": "kb1/4_Matrix_vector_multiplication_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_matrix_vector_multiplication"
+  },
+  {
+   "mkb_id": "matmul/square_matrix_multiplication",
+   "category": "matmul",
+   "kernelbench": "kb1/1_Square_matrix_multiplication_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_square_matrix_multiplication"
+  },
+  {
+   "mkb_id": "matmul/standard_matrix_multiplication",
+   "category": "matmul",
+   "kernelbench": "kb1/2_Standard_matrix_multiplication_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_standard_matrix_multiplication"
+  },
+  {
+   "mkb_id": "matmul/tall_skinny_matrix_multiplication",
+   "category": "matmul",
+   "kernelbench": "kb1/9_Tall_skinny_matrix_multiplication_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_tall_skinny_matrix_multiplication"
+  },
+  {
+   "mkb_id": "matmul/three_dim_tensor_matrix_multiplication",
+   "category": "matmul",
+   "kernelbench": "kb1/10_3D_tensor_matrix_multiplication",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_matmul_three_dim_tensor_matrix_multiplication"
+  },
+  {
+   "mkb_id": "normalization/batch_norm",
+   "category": "normalization",
+   "kernelbench": "kb1/33_BatchNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_033_batchnorm",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "normalization/frobenius_norm",
+   "category": "normalization",
+   "kernelbench": "kb1/37_FrobeniusNorm_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_037_frobeniusnorm",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "normalization/group_norm",
+   "category": "normalization",
+   "kernelbench": "kb1/35_GroupNorm_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_035_groupnorm",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "normalization/instance_norm",
+   "category": "normalization",
+   "kernelbench": "kb1/34_InstanceNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_034_instancenorm",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "normalization/l1_norm",
+   "category": "normalization",
+   "kernelbench": "kb1/38_L1Norm_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_038_l1norm",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "normalization/l2_norm",
+   "category": "normalization",
+   "kernelbench": "kb1/39_L2Norm_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_normalization_l2_norm"
+  },
+  {
+   "mkb_id": "normalization/layer_norm",
+   "category": "normalization",
+   "kernelbench": "kb1/40_LayerNorm",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_040_layernorm",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "normalization/rms_norm",
+   "category": "normalization",
+   "kernelbench": "kb1/36_RMSNorm_",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_normalization_rms_norm"
+  },
+  {
+   "mkb_id": "optimizer/adagrad",
+   "category": "optimizer",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_optimizer_adagrad"
+  },
+  {
+   "mkb_id": "optimizer/adam",
+   "category": "optimizer",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_optimizer_adam"
+  },
+  {
+   "mkb_id": "optimizer/lamb",
+   "category": "optimizer",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_optimizer_lamb"
+  },
+  {
+   "mkb_id": "optimizer/rmsprop",
+   "category": "optimizer",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_optimizer_rmsprop"
+  },
+  {
+   "mkb_id": "optimizer/sgd",
+   "category": "optimizer",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_optimizer_sgd"
+  },
+  {
+   "mkb_id": "pooling/average_pooling_1d",
+   "category": "pooling",
+   "kernelbench": "kb1/44_Average_Pooling_1D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_044_average_pooling_1d",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "pooling/average_pooling_2d",
+   "category": "pooling",
+   "kernelbench": "kb1/45_Average_Pooling_2D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_pooling_average_pooling_2d"
+  },
+  {
+   "mkb_id": "pooling/average_pooling_3d",
+   "category": "pooling",
+   "kernelbench": "kb1/46_Average_Pooling_3D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_046_average_pooling_3d",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "pooling/max_pooling_1d",
+   "category": "pooling",
+   "kernelbench": "kb1/41_Max_Pooling_1D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_041_max_pooling_1d",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "pooling/max_pooling_2d",
+   "category": "pooling",
+   "kernelbench": "kb1/42_Max_Pooling_2D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_pooling_max_pooling_2d"
+  },
+  {
+   "mkb_id": "pooling/max_pooling_3d",
+   "category": "pooling",
+   "kernelbench": "kb1/43_Max_Pooling_3D",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_043_max_pooling_3d",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "reduce/max_reduction_over_a_dimension",
+   "category": "reduce",
+   "kernelbench": "kb1/49_Max_reduction_over_a_dimension",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_049_max_reduction_over_a_dimension",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "reduce/mean_reduction_over_a_dimension",
+   "category": "reduce",
+   "kernelbench": "kb1/48_Mean_reduction_over_a_dimension",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_048_mean_reduction_over_a_dimension",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "reduce/min_reduction_over_a_dimension",
+   "category": "reduce",
+   "kernelbench": "kb1/53_Min_reduction_over_a_dimension",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_053_min_reduction_over_a_dimension",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "reduce/product_reduction_over_a_dimension",
+   "category": "reduce",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_reduce_product_reduction_over_a_dimension"
+  },
+  {
+   "mkb_id": "reduce/sum_reduction_over_a_dimension",
+   "category": "reduce",
+   "kernelbench": "kb1/47_Sum_reduction_over_a_dimension",
+   "mkb_own": false,
+   "status": "converted",
+   "task_dir": "gen2/tasks/kb1_047_sum_reduction_over_a_dimension",
+   "note": "converted earlier from KernelBench; eval_only"
+  },
+  {
+   "mkb_id": "resize/bicubic_upsample",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_bicubic_upsample"
+  },
+  {
+   "mkb_id": "resize/bilinear_upsample",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_bilinear_upsample"
+  },
+  {
+   "mkb_id": "resize/downsample_bilinear",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_downsample_bilinear"
+  },
+  {
+   "mkb_id": "resize/grid_sample_affine",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_grid_sample_affine"
+  },
+  {
+   "mkb_id": "resize/grid_sample_random_warp",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_grid_sample_random_warp"
+  },
+  {
+   "mkb_id": "resize/interpolate_dynamic",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_interpolate_dynamic"
+  },
+  {
+   "mkb_id": "resize/nearest_neighbor_upsample",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_nearest_neighbor_upsample"
+  },
+  {
+   "mkb_id": "resize/resize_with_antialias",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_resize_with_antialias"
+  },
+  {
+   "mkb_id": "resize/trilinear_upsample",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_trilinear_upsample"
+  },
+  {
+   "mkb_id": "resize/upsample_grid_sample",
+   "category": "resize",
+   "kernelbench": null,
+   "mkb_own": true,
+   "status": "converted",
+   "task_dir": "gen2/eval_tasks/mkb/mkb_resize_upsample_grid_sample"
+  }
+ ],
+ "counts": {
+  "converted": 248,
+  "not_converted": 50,
+  "failed": 2
+ },
+ "converted_by_origin": {
+  "kb1": 99,
+  "mkb_own": 51,
+  "kb2": 98
+ }
+}

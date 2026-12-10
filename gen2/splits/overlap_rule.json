@@ -1,0 +1,1329 @@
+{
+ "coarse_types": [
+  "ew",
+  "matmul",
+  "reduce"
+ ],
+ "distinctive_rule": "an op-type set is distinctive when it has at least 3 op types, or any op type outside {matmul, ew, reduce}",
+ "file_op_set": {
+  "FILE_EW": [
+   "abs",
+   "add",
+   "bitwise_xor",
+   "ceil",
+   "clip",
+   "cos",
+   "divide",
+   "elu",
+   "equal",
+   "erf",
+   "exp",
+   "exp2",
+   "expm1",
+   "floor",
+   "floor_divide",
+   "fmod",
+   "gelu",
+   "greater",
+   "hard_tanh",
+   "integer_pow",
+   "isfinite",
+   "leaky_relu",
+   "less",
+   "log",
+   "log1p",
+   "log2",
+   "logaddexp",
+   "logical_and",
+   "logical_or",
+   "logistic",
+   "maximum",
+   "minimum",
+   "mish",
+   "mod",
+   "multiply",
+   "negative",
+   "pow",
+   "power",
+   "reciprocal",
+   "reduce_precision",
+   "relu",
+   "relu6",
+   "round",
+   "rsqrt",
+   "select",
+   "sigmoid",
+   "sign",
+   "silu",
+   "sin",
+   "softplus",
+   "sqrt",
+   "square",
+   "subtract",
+   "swish",
+   "tanh",
+   "tril",
+   "triu",
+   "true_divide",
+   "where"
+  ],
+  "FILE_OPS": {
+   "all": "reduce",
+   "amax": "reduce",
+   "amin": "reduce",
+   "any": "reduce",
+   "approx_max_k": "gather",
+   "argmax": "reduce",
+   "argmin": "reduce",
+   "argsort": "gather",
+   "associative_scan": "scan",
+   "bmm": "matmul",
+   "conv": "conv_general",
+   "conv_general_dilated": "conv_general",
+   "conv_transpose": "conv_general",
+   "conv_with_general_padding": "conv_general",
+   "cummax": "scan",
+   "cumprod": "scan",
+   "cumsum": "scan",
+   "cumulative_sum": "scan",
+   "dot": "matmul",
+   "dot_general": "matmul",
+   "einsum": "matmul",
+   "gather": "gather",
+   "inner": "matmul",
+   "layer_norm": "norm",
+   "log_softmax": "softmax",
+   "logsumexp": "softmax",
+   "matmul": "matmul",
+   "max": "reduce",
+   "mean": "reduce",
+   "min": "reduce",
+   "nanmax": "reduce",
+   "nanmin": "reduce",
+   "norm": "reduce",
+   "one_hot": "gather",
+   "outer": "matmul",
+   "prod": "reduce",
+   "ragged_dot": "matmul",
+   "reduce_max": "reduce",
+   "reduce_min": "reduce",
+   "reduce_sum": "reduce",
+   "rms_norm": "norm",
+   "scan": "scan",
+   "scatter": "gather",
+   "searchsorted": "gather",
+   "segment_sum": "gather",
+   "softmax": "softmax",
+   "sort": "gather",
+   "standardize": "norm",
+   "std": "reduce",
+   "sum": "reduce",
+   "take": "gather",
+   "take_along_axis": "gather",
+   "tensordot": "matmul",
+   "top_k": "gather",
+   "var": "reduce",
+   "vdot": "matmul"
+  },
+  "SKIP_FUNCS": [
+   "_make_inputs",
+   "benchmark",
+   "create_inputs",
+   "get_config",
+   "get_flops",
+   "get_inputs",
+   "main"
+  ]
+ },
+ "fine_op_normalization": {
+  "ALIAS": {
+   "_adaptive_avg_pool2d": "adaptive_avg_pool2d",
+   "_adaptive_avg_pool3d": "adaptive_avg_pool3d",
+   "_batch_norm_impl_index": "batch_norm",
+   "_cdist_forward": "cdist",
+   "_embedding_bag": "embedding_bag",
+   "_embedding_bag_forward_only": "embedding_bag",
+   "_euclidean_dist": "cdist",
+   "_fused_rms_norm": "rms_norm",
+   "_log_softmax": "log_softmax",
+   "_native_batch_norm_legit": "batch_norm",
+   "_native_batch_norm_legit_functional": "batch_norm",
+   "_native_batch_norm_legit_no_training": "batch_norm",
+   "_safe_softmax": "softmax",
+   "_softmax": "softmax",
+   "_unsafe_masked_index": "index",
+   "absolute": "abs",
+   "adaptive_max_pool2d": "adaptive_max_pool2d",
+   "batch_norm": "batch_norm",
+   "clamp_max": "clamp",
+   "clamp_min": "clamp",
+   "clip": "clamp",
+   "cudnn_batch_norm": "batch_norm",
+   "divide": "div",
+   "embedding_renorm": "embedding",
+   "frobenius_norm": "linalg_vector_norm",
+   "greater": "gt",
+   "greater_equal": "ge",
+   "index": "index",
+   "instance_norm": "batch_norm",
+   "less": "lt",
+   "less_equal": "le",
+   "logsumexp": "logsumexp",
+   "masked_fill": "where",
+   "max_pool1d_with_indices": "max_pool1d",
+   "max_pool2d_with_indices": "max_pool2d",
+   "max_pool3d_with_indices": "max_pool3d",
+   "multiply": "mul",
+   "native_batch_norm": "batch_norm",
+   "native_group_norm": "group_norm",
+   "native_layer_norm": "layer_norm",
+   "negative": "neg",
+   "norm": "linalg_vector_norm",
+   "not_equal": "ne",
+   "pow_": "pow",
+   "rms_norm": "rms_norm",
+   "rsub": "sub",
+   "silu": "silu",
+   "special_entr": "entr",
+   "special_logit": "logit",
+   "square": "pow",
+   "subtract": "sub",
+   "true_divide": "div"
+  },
+  "GATHER": [
+   "_index_put_impl",
+   "_unique2",
+   "argsort",
+   "bincount",
+   "bucketize",
+   "embedding",
+   "embedding_bag",
+   "gather",
+   "histc",
+   "index",
+   "index_add",
+   "index_copy",
+   "index_fill",
+   "index_put",
+   "index_reduce",
+   "index_select",
+   "kthvalue",
+   "masked_scatter",
+   "masked_select",
+   "mode",
+   "msort",
+   "nonzero",
+   "one_hot",
+   "put",
+   "scatter",
+   "scatter_add",
+   "scatter_reduce",
+   "searchsorted",
+   "sort",
+   "take",
+   "take_along_dim",
+   "topk",
+   "unique",
+   "unique_consecutive"
+  ],
+  "LAYOUT": [
+   "_conj",
+   "_has_compatible_shallow_copy_type",
+   "_local_scalar_dense",
+   "_neg_view",
+   "_reshape_alias",
+   "_reshape_copy",
+   "_to_copy",
+   "_unsafe_index",
+   "_unsafe_view",
+   "_unsafe_view_copy",
+   "alias",
+   "align_to",
+   "arange",
+   "as_strided",
+   "cat",
+   "chunk",
+   "clone",
+   "conj",
+   "constant_pad_nd",
+   "contiguous",
+   "copy",
+   "copy_",
+   "detach",
+   "diag_embed",
+   "diagonal",
+   "dim",
+   "empty",
+   "empty_like",
+   "empty_strided",
+   "expand",
+   "expand_as",
+   "expand_copy",
+   "eye",
+   "fill",
+   "fill_",
+   "flatten",
+   "flip",
+   "full",
+   "full_like",
+   "is_same_size",
+   "item",
+   "lift",
+   "lift_fresh",
+   "lift_fresh_copy",
+   "linspace",
+   "movedim",
+   "narrow",
+   "new_empty",
+   "new_empty_strided",
+   "new_full",
+   "new_ones",
+   "new_zeros",
+   "ones",
+   "ones_like",
+   "pad",
+   "permute",
+   "permute_copy",
+   "rand_like",
+   "randn_like",
+   "real",
+   "rename",
+   "repeat",
+   "repeat_interleave",
+   "reshape",
+   "resize",
+   "resize_",
+   "resolve_conj",
+   "resolve_neg",
+   "roll",
+   "scalar_tensor",
+   "select",
+   "select_scatter",
+   "set",
+   "set_",
+   "size",
+   "slice",
+   "slice_scatter",
+   "split",
+   "split_copy",
+   "split_with_sizes",
+   "squeeze",
+   "squeeze_",
+   "squeeze_copy",
+   "stack",
+   "stride",
+   "sym_size",
+   "t",
+   "t_",
+   "tile",
+   "to",
+   "transpose",
+   "transpose_",
+   "transpose_copy",
+   "tril_indices",
+   "triu_indices",
+   "type_as",
+   "unbind",
+   "unflatten",
+   "unfold",
+   "unsqueeze",
+   "unsqueeze_",
+   "unsqueeze_copy",
+   "view",
+   "view_as",
+   "view_as_complex",
+   "view_as_real",
+   "view_copy",
+   "zero",
+   "zero_",
+   "zeros",
+   "zeros_like"
+  ],
+  "LINALG": [
+   "_fft_c2c",
+   "_fft_c2r",
+   "_fft_r2c",
+   "_linalg_det",
+   "_linalg_eigh",
+   "_linalg_slogdet",
+   "_linalg_svd",
+   "cholesky",
+   "det",
+   "fft_fft",
+   "fft_irfft",
+   "fft_rfft",
+   "inverse",
+   "istft",
+   "linalg_cholesky_ex",
+   "linalg_det",
+   "linalg_eigh",
+   "linalg_inv",
+   "linalg_inv_ex",
+   "linalg_lu_factor_ex",
+   "linalg_matrix_exp",
+   "linalg_qr",
+   "linalg_solve",
+   "linalg_solve_triangular",
+   "linalg_svd",
+   "logdet",
+   "matrix_exp",
+   "pinverse",
+   "slogdet",
+   "stft",
+   "triangular_solve"
+  ],
+  "MATMUL": [
+   "_addmm_activation",
+   "chain_matmul",
+   "dot",
+   "einsum",
+   "ger",
+   "inner",
+   "linear",
+   "matmul",
+   "mm",
+   "mv",
+   "outer",
+   "tensordot",
+   "vdot"
+  ],
+  "NORM": [
+   "batch_norm",
+   "group_norm",
+   "layer_norm",
+   "local_response_norm",
+   "rms_norm"
+  ],
+  "POOL": [
+   "adaptive_avg_pool1d",
+   "adaptive_avg_pool2d",
+   "adaptive_avg_pool3d",
+   "adaptive_max_pool1d",
+   "adaptive_max_pool2d",
+   "adaptive_max_pool3d",
+   "avg_pool1d",
+   "avg_pool2d",
+   "avg_pool2d_backward",
+   "avg_pool3d",
+   "fractional_max_pool2d",
+   "lp_pool2d",
+   "max_pool1d",
+   "max_pool2d",
+   "max_pool3d",
+   "max_unpool2d"
+  ],
+  "QUANT": [
+   "_fake_quantize_learnable_per_tensor_affine",
+   "_fake_quantize_per_tensor_affine_cachemask_tensor_qparams",
+   "_int_mm",
+   "_weight_int8pack_mm",
+   "dequantize",
+   "fake_quantize_per_channel_affine",
+   "fake_quantize_per_channel_affine_cachemask",
+   "fake_quantize_per_tensor_affine",
+   "fake_quantize_per_tensor_affine_cachemask",
+   "int_repr",
+   "quantize_per_channel",
+   "quantize_per_tensor"
+  ],
+  "RANDOM": [
+   "bernoulli",
+   "cauchy",
+   "dropout",
+   "exponential",
+   "geometric",
+   "log_normal",
+   "multinomial",
+   "native_dropout",
+   "normal",
+   "poisson",
+   "rand",
+   "rand_like",
+   "randint",
+   "randint_like",
+   "randn",
+   "randn_like",
+   "random",
+   "randperm",
+   "rrelu_with_noise",
+   "uniform"
+  ],
+  "REDUCE": [
+   "all",
+   "amax",
+   "amin",
+   "aminmax",
+   "any",
+   "argmax",
+   "argmin",
+   "binary_cross_entropy",
+   "binary_cross_entropy_with_logits",
+   "cdist",
+   "cosine_embedding_loss",
+   "cosine_similarity",
+   "count_nonzero",
+   "cross_entropy_loss",
+   "dist",
+   "hinge_embedding_loss",
+   "huber_loss",
+   "kl_div",
+   "l1_loss",
+   "linalg_vector_norm",
+   "logdet",
+   "margin_ranking_loss",
+   "max_reduce",
+   "mean",
+   "median",
+   "min_reduce",
+   "mse_loss",
+   "multi_margin_loss",
+   "multilabel_margin_loss",
+   "nanmean",
+   "nanmedian",
+   "nansum",
+   "nll_loss",
+   "nll_loss2d_forward",
+   "nll_loss_forward",
+   "nll_loss_nd",
+   "pairwise_distance",
+   "pdist",
+   "poisson_nll_loss",
+   "prod",
+   "smooth_l1_loss",
+   "soft_margin_loss",
+   "std",
+   "std_mean",
+   "sum",
+   "sum_to_size",
+   "trace",
+   "var",
+   "var_mean"
+  ],
+  "RESAMPLE": [
+   "_upsample_bilinear2d_aa",
+   "_upsample_nearest_exact2d",
+   "affine_grid_generator",
+   "channel_shuffle",
+   "col2im",
+   "grid_sampler",
+   "grid_sampler_2d",
+   "grid_sampler_3d",
+   "im2col",
+   "pixel_shuffle",
+   "pixel_unshuffle",
+   "reflection_pad1d",
+   "reflection_pad2d",
+   "reflection_pad3d",
+   "replication_pad1d",
+   "replication_pad2d",
+   "replication_pad3d",
+   "upsample_bicubic2d",
+   "upsample_bilinear2d",
+   "upsample_linear1d",
+   "upsample_nearest1d",
+   "upsample_nearest2d",
+   "upsample_nearest2d_backward",
+   "upsample_nearest3d",
+   "upsample_trilinear3d"
+  ],
+  "RNN": [
+   "_thnn_fused_gru_cell",
+   "_thnn_fused_lstm_cell",
+   "gru",
+   "gru_cell",
+   "lstm",
+   "lstm_cell",
+   "quantized_lstm_cell",
+   "rnn_relu",
+   "rnn_relu_cell",
+   "rnn_tanh",
+   "rnn_tanh_cell"
+  ],
+  "SCAN": [
+   "_cummax_helper",
+   "_cummin_helper",
+   "cummax",
+   "cummin",
+   "cumprod",
+   "cumsum",
+   "logcumsumexp"
+  ],
+  "SDPA": [
+   "_scaled_dot_product_attention_math",
+   "_scaled_dot_product_efficient_attention",
+   "_scaled_dot_product_flash_attention",
+   "_scaled_dot_product_flash_attention_for_cpu",
+   "_scaled_dot_product_fused_attention_overrideable",
+   "scaled_dot_product_attention"
+  ],
+  "SOFTMAX": [
+   "log_softmax",
+   "logsumexp",
+   "softmax"
+  ]
+ },
+ "frozen_at": "2026-12-09T22:46:55+00:00",
+ "inputs_sha256": {
+  "gen2/ports/data/jaxbench_signatures.json": "0926860feed2061fc9f7bb48f6ed203e95463bfeb9204d7631e0f125fd795ee1",
+  "gen2/ports/ops.py": "abf1dc6fcfc1baf0ffff1584f56ce846a32bd0a23a0d62762424098e794e5e44",
+  "gen2/ports/prefilter.py": "52e871e842df39aea6abaa9f72b518b530bed29d57e0229fa4baf4a492540e1c"
+ },
+ "mkb": {
+  "added_at": "2026-12-10T19:00:02+00:00",
+  "authored_tasks_fusion_class": "Kimi-authored tasks have no PyTorch original: their fusion class is prefilter.file_fusion_class of task.py (the same AST op-set reading used for JAXBench baselines), in source order",
+  "inputs_sha256": {
+   "gen2/ports/data/mkb_signatures.json": "5986df2743c6a498b4a27437c5f377346e13b4702d4c2c647dca1c62e43b723e",
+   "gen2/ports/data/mkb_vs_kb.json": "b949dc8236a82cd73f1523036c834aeba30a81fcc1948c71fff18bea62cbaa00",
+   "gen2/ports/overlap.py": "934d9183080d7259d35dc56a1c11996cac792255b130d64b887b1ad6b5755fcf"
+  },
+  "jaxbench_part": "unchanged",
+  "reference": "all 300 MKB tasks in its 15 operator categories (data/mkb_vs_kb.json), traced like every other PyTorch source",
+  "spec_change": 18,
+  "tags": {
+   "mkb_overlap_broad": "op-type set equals a distinctive MKB op-type set (same distinctive rule as JAXBench)",
+   "mkb_overlap_coarse": "op-type set equals a non-distinctive MKB op-type set (reported only)",
+   "mkb_overlap_strict": "ordered fusion class (or op chain) equals one traced from an MKB task's PyTorch reference",
+   "practice_and_heldout_exclude": [
+    "mkb_overlap_strict",
+    "mkb_overlap_broad"
+   ]
+  }
+ },
+ "op_types": [
+  "matmul",
+  "conv1d",
+  "conv2d",
+  "conv3d",
+  "convT1d",
+  "convT2d",
+  "convT3d",
+  "dwconv1d",
+  "dwconv2d",
+  "dwconv3d",
+  "conv_general",
+  "norm",
+  "softmax",
+  "pool",
+  "reduce",
+  "scan",
+  "gather",
+  "rnn",
+  "resample",
+  "linalg",
+  "quant",
+  "ew"
+ ],
+ "p_task_chains": {
+  "10p_Sparse_MoE": [
+   [
+    "matmul",
+    "topk",
+    "softmax",
+    "bmm",
+    "silu",
+    "bmm",
+    "mul",
+    "bmm"
+   ]
+  ],
+  "11p_Megablox_GMM": [
+   [
+    "cumsum",
+    "matmul"
+   ],
+   [
+    "bmm"
+   ]
+  ],
+  "12p_RMSNorm": [
+   [
+    "pow",
+    "mean",
+    "add",
+    "rsqrt",
+    "mul"
+   ],
+   [
+    "pow",
+    "mean",
+    "add",
+    "rsqrt",
+    "mul",
+    "mul"
+   ],
+   [
+    "pow",
+    "mean",
+    "add",
+    "sqrt",
+    "div"
+   ],
+   [
+    "pow",
+    "mean",
+    "add",
+    "sqrt",
+    "div",
+    "mul"
+   ],
+   [
+    "mul",
+    "mean",
+    "add",
+    "rsqrt",
+    "mul"
+   ],
+   [
+    "rms_norm"
+   ],
+   [
+    "pow",
+    "mean",
+    "add",
+    "rsqrt",
+    "mul",
+    "mul",
+    "add"
+   ],
+   [
+    "linalg_vector_norm",
+    "mul",
+    "add",
+    "div",
+    "mul"
+   ]
+  ],
+  "13p_Cross_Entropy": [
+   [
+    "matmul",
+    "log_softmax",
+    "nll_loss_forward"
+   ],
+   [
+    "log_softmax",
+    "nll_loss_forward"
+   ],
+   [
+    "matmul",
+    "log_softmax",
+    "mul",
+    "sum",
+    "neg",
+    "mean"
+   ],
+   [
+    "log_softmax",
+    "mul",
+    "sum",
+    "neg",
+    "mean"
+   ]
+  ],
+  "14p_Ragged_Dot": [
+   [
+    "bmm"
+   ]
+  ],
+  "15p_RetNet_Retention": [
+   [
+    "bmm",
+    "mul",
+    "abs",
+    "sum",
+    "clamp",
+    "div",
+    "bmm"
+   ],
+   [
+    "bmm",
+    "mul",
+    "abs",
+    "sum",
+    "maximum",
+    "div",
+    "bmm"
+   ]
+  ],
+  "16p_Mamba2_SSD": [
+   [
+    "sigmoid",
+    "add",
+    "log",
+    "cumsum",
+    "sub",
+    "where",
+    "exp",
+    "bmm",
+    "mul",
+    "sum",
+    "where",
+    "div",
+    "bmm"
+   ]
+  ],
+  "17p_Triangle_Multiplication": [
+   [
+    "mul",
+    "matmul",
+    "sigmoid",
+    "mul",
+    "bmm",
+    "mul",
+    "mean",
+    "add",
+    "sqrt",
+    "div",
+    "mul",
+    "matmul",
+    "sigmoid",
+    "mul"
+   ]
+  ],
+  "1p_Flash_Attention": [
+   [
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "bmm",
+    "mul",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "bmm",
+    "div",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "bmm",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "bmm",
+    "mul",
+    "add",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "bmm",
+    "div",
+    "where",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "mul",
+    "bmm",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "2p_GQA_Attention": [
+   [
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "3p_MLA_Attention": [
+   [
+    "index",
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "4p_Sparse_Attention": [
+   [
+    "bmm",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "51p_DeepSeek_V4_CSA": [
+   [
+    "matmul",
+    "bmm",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "52p_DeepSeek_V4_HCA": [
+   [
+    "matmul",
+    "bmm",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "53p_DeepSeek_V4_MLA_SWA": [
+   [
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "54p_DeepSeek_V4_Masked_Dense_MLA": [
+   [
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "55p_DeepSeek_V4_StreamIndex_TopK": [
+   [
+    "bmm",
+    "relu",
+    "mul",
+    "sum",
+    "topk"
+   ],
+   [
+    "matmul",
+    "relu",
+    "mul",
+    "sum",
+    "topk"
+   ]
+  ],
+  "56p_DeepSeek_V4_MHC": [
+   [
+    "matmul",
+    "sigmoid",
+    "exp",
+    "sum",
+    "div"
+   ],
+   [
+    "matmul",
+    "mul",
+    "rsqrt",
+    "mul",
+    "sigmoid",
+    "add",
+    "mul",
+    "softmax",
+    "add",
+    "sum",
+    "add",
+    "div"
+   ],
+   [
+    "pow",
+    "mean",
+    "add",
+    "rsqrt",
+    "mul",
+    "matmul",
+    "sigmoid"
+   ],
+   [
+    "rms_norm",
+    "matmul",
+    "sigmoid"
+   ],
+   [
+    "pow",
+    "sum",
+    "rsqrt",
+    "mul",
+    "matmul",
+    "sigmoid"
+   ],
+   [
+    "exp",
+    "sum",
+    "div",
+    "sum",
+    "div"
+   ],
+   [
+    "softmax",
+    "add",
+    "sum",
+    "add",
+    "div",
+    "sum",
+    "add",
+    "div"
+   ]
+  ],
+  "57p_SparseCore_Ragged_Gather": [
+   [
+    "index"
+   ],
+   [
+    "gather"
+   ],
+   [
+    "index_select"
+   ],
+   [
+    "embedding"
+   ]
+  ],
+  "58p_DeepSeek_V4_KV_Compressor": [
+   [
+    "matmul",
+    "softmax",
+    "mul",
+    "sum"
+   ],
+   [
+    "pow",
+    "mean",
+    "add",
+    "rsqrt",
+    "mul",
+    "softmax",
+    "mul",
+    "sum"
+   ],
+   [
+    "pow",
+    "mean",
+    "add",
+    "rsqrt",
+    "mul",
+    "matmul",
+    "softmax",
+    "mul",
+    "sum"
+   ],
+   [
+    "softmax",
+    "mul",
+    "sum",
+    "abs",
+    "max_reduce",
+    "log2",
+    "ceil",
+    "exp2",
+    "div",
+    "clamp"
+   ],
+   [
+    "pow",
+    "mean",
+    "add",
+    "rsqrt",
+    "mul",
+    "softmax",
+    "mul",
+    "sum",
+    "abs",
+    "max_reduce",
+    "log2",
+    "ceil",
+    "exp2",
+    "div",
+    "clamp"
+   ]
+  ],
+  "59p_Megablox_GMM_v2": [
+   [
+    "cumsum",
+    "matmul"
+   ],
+   [
+    "bmm"
+   ],
+   [
+    "cumsum",
+    "matmul",
+    "silu"
+   ],
+   [
+    "cumsum",
+    "matmul",
+    "gelu"
+   ],
+   [
+    "cumsum",
+    "matmul",
+    "sigmoid"
+   ],
+   [
+    "bmm",
+    "silu"
+   ],
+   [
+    "bmm",
+    "gelu"
+   ],
+   [
+    "bmm",
+    "sigmoid"
+   ],
+   [
+    "cumsum",
+    "matmul",
+    "silu",
+    "mul"
+   ],
+   [
+    "bmm",
+    "silu",
+    "mul"
+   ]
+  ],
+  "5p_Flex_Attention": [
+   [
+    "bmm",
+    "mul",
+    "add",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "60p_RPAv3": [
+   [
+    "index",
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "61p_Batched_RPA": [
+   [
+    "index",
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "62p_Causal_Conv1d_GDN": [
+   [
+    "dwconv1d",
+    "silu"
+   ],
+   [
+    "conv1d",
+    "silu"
+   ],
+   [
+    "dwconv1d"
+   ],
+   [
+    "dwconv1d",
+    "silu",
+    "softplus",
+    "exp",
+    "sigmoid"
+   ],
+   [
+    "conv1d",
+    "silu",
+    "softplus",
+    "exp",
+    "sigmoid"
+   ],
+   [
+    "dwconv1d",
+    "silu",
+    "mul",
+    "sum",
+    "sqrt",
+    "div",
+    "softplus",
+    "exp",
+    "sigmoid",
+    "cumsum",
+    "bmm"
+   ],
+   [
+    "mul",
+    "sum",
+    "silu",
+    "softplus",
+    "exp",
+    "sigmoid",
+    "pow",
+    "sum",
+    "sqrt",
+    "div",
+    "cumsum",
+    "bmm"
+   ]
+  ],
+  "63p_GDN": [
+   [
+    "mul",
+    "bmm",
+    "sub",
+    "mul",
+    "add",
+    "bmm"
+   ],
+   [
+    "softplus",
+    "exp",
+    "sigmoid",
+    "mul",
+    "sum",
+    "sqrt",
+    "div",
+    "bmm"
+   ],
+   [
+    "pow",
+    "sum",
+    "sqrt",
+    "div",
+    "softplus",
+    "neg",
+    "exp",
+    "sigmoid",
+    "bmm",
+    "mul",
+    "sub",
+    "add",
+    "bmm"
+   ],
+   [
+    "silu",
+    "mul",
+    "sum",
+    "sqrt",
+    "div",
+    "softplus",
+    "exp",
+    "sigmoid",
+    "cumsum",
+    "bmm"
+   ]
+  ],
+  "64p_Linear_Softmax_Cross_Entropy": [
+   [
+    "matmul",
+    "log_softmax",
+    "nll_loss_forward"
+   ],
+   [
+    "matmul",
+    "logsumexp",
+    "sub",
+    "index"
+   ]
+  ],
+  "65p_Quantized_Splash_Attention": [
+   [
+    "mul",
+    "round",
+    "clamp",
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "abs",
+    "max_reduce",
+    "div",
+    "bmm",
+    "mul",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "mul",
+    "bmm",
+    "mul",
+    "softmax",
+    "bmm"
+   ],
+   [
+    "mul",
+    "bmm",
+    "max_reduce",
+    "sub",
+    "exp",
+    "sum",
+    "div",
+    "bmm"
+   ]
+  ],
+  "6p_Paged_Attention": [
+   [
+    "index",
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "7p_Ragged_Paged_Attention": [
+   [
+    "index",
+    "bmm",
+    "mul",
+    "where",
+    "softmax",
+    "bmm"
+   ]
+  ],
+  "8p_GEMM": [
+   [
+    "matmul"
+   ]
+  ],
+  "9p_SwiGLU_MLP": [
+   [
+    "matmul",
+    "silu",
+    "matmul",
+    "mul",
+    "matmul"
+   ],
+   [
+    "matmul",
+    "silu",
+    "mul",
+    "matmul"
+   ],
+   [
+    "matmul",
+    "sigmoid",
+    "mul",
+    "matmul",
+    "mul",
+    "matmul"
+   ]
+  ]
+ },
+ "spec_change": 13,
+ "tags": {
+  "jaxbench_overlap_broad": "the row's op-type set equals a JAXBench file-derived op set (prefilter.file_fusion_class) that is distinctive",
+  "jaxbench_overlap_coarse": "the row's op-type set equals a JAXBench file-derived op set that is not distinctive (reported only, filters nothing)",
+  "jaxbench_overlap_strict": "the row's ordered fusion class equals a fusion class derived from a chain (hand p-task chains ops.P_TASK_CHAINS, traced k-task chains), or its op chain equals a JAXBench chain",
+  "practice_and_heldout_exclude": [
+   "jaxbench_overlap_strict",
+   "jaxbench_overlap_broad"
+  ]
+ }
+}

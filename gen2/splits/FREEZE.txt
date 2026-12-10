@@ -1,0 +1,4 @@
+2026-12-09T22:46:55+00:00 overlap_rule.json sha256=8b028be3b97136f4ac4a53c83fa7c70fab68806d655a66be97317e54e082f4b2 (SPEC change 13: op-type vocabulary + distinctive rule, frozen before the practice/held-out split)
+2026-12-10T08:26:14+00:00 overlap_rule.json sha256=ed110f999017e5ac5ee8c6b5ba048e106705a20f43a6ad6051911bc24f94a748 (SPEC change 18: MKB section added; JAXBench part unchanged)
+2026-12-10T08:30:45+00:00 gen2/eval_tasks/mkb/LIST.json sha256=f517ca2415312b7b79c78f0c1136dbcf5fba70b420c07a4ee629e1b56f3828bd (SPEC change 18: external MultiKernelBench task list, frozen)
+2026-12-10T19:00:02+00:00 overlap_rule.json sha256=ed0d64f76d939f7515707bc00fd314db83d265ba38dca29b0842d565c8886649 (SPEC change 18: MKB section added; JAXBench part unchanged)
