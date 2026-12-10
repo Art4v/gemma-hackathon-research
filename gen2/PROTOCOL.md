@@ -1,0 +1,159 @@
+# Gen-2 evaluation protocol (Protocol v2)
+
+DRAFT, 2026-12-10, by Karthik's agent, for Hruday and Karthik to amend. Karthik's side owns this file; `gen2/SPEC.md` is
+the generation part of it and is not restated here.
+
+Freeze rule: once merged, this file is fixed before the first gen-2 student training run. The sha256 of the merged file is
+posted on issue #5, and every eval row records the commit of this file. A change after that goes in the amendments section,
+dated, with its reason, and only if no result of the affected arm on the affected set has been seen.
+
+## 1. Question
+
+Does fine-tuning on gen-2 data (SFT, plus the later stages in section 7 if they are adopted) make Gemma 4 12B write correct,
+fast Pallas kernels for tasks it never saw, at realistic and awkward sizes? The comparison is the same model without an
+adapter, on the same stack and prompt. No decision about data, training or decoding uses JAXBench or the external set.
+
+## 2. Task sets
+
+| Set | Use | Contents |
+|---|---|---|
+| Practice, in-distribution (100) | every development decision | SPEC section 6 |
+| Practice, out-of-distribution (20) | reported only, never used to choose | SPEC section 6 |
+| JAXBench | test, scored once per final model | primary 58, S-p 25, rest descriptive (below) |
+| External | test, scored once per final model | open, see section 11 item 1 |
+
+- JAXBench primary set: the same 58 tasks as gen-1 (`control/PROTOCOL.md`): the 50 level-1 tasks, plus level-2 51p, 53p,
+  56p, 57p, 58p, 61p, 62p and 63p. Pre-declared secondary: S-p, the 25 verified p-tasks (gen-1 amendment A4). Other level-2
+  tasks are descriptive only. Keeping gen-1's sets lets gen-1 and gen-2 be compared task for task.
+- JAXBench is reported split three ways, by the overlap tag its fusion class has in the training pool: tagged
+  `jaxbench_overlap_strict`, tagged `jaxbench_overlap_broad` only, or untagged (SPEC_CHANGES 9-12).
+- Ledger: `gen2/eval/LEDGER.md`, append-only. Every run that touches JAXBench, the external set or the practice set gets a
+  line before its results are read: UTC time, arm, adapter sha256, this file's commit, judge sha, set, n, and the results
+  path. A test-set run missing from the ledger is invalid. The paper reports how many practice-set evaluations were run.
+
+## 3. Arms
+
+| Arm | Model | Adapter | Role |
+|---|---|---|---|
+| `base_12b` | `google/gemma-4-12B-it` @ `43c9d014b231` | none | primary comparator |
+| `ft_12b` | the same | the final gen-2 adapter (section 7), merged | headline |
+| `base_e4b` | `google/gemma-4-E4B-it` @ `4ecc2ba63bca` | none | pre-declared control |
+| `ft_e4b` | the same | the same data and pipeline | pre-declared control |
+| `kimi` | Kimi K3.1, through the teacher route in SPEC section 1 | none | ceiling |
+
+- `ft_26b` (Gemma 4 26B MoE) is a third arm only if added by amendment before any test-set score of any arm.
+- Exploratory baselines, each named by amendment before its samples are generated: one open coder model of similar size,
+  and nearest-training-kernel retrieval (the closest training target by task embedding, submitted as is).
+- The gen-1 adapter is scored on the practice set and the external set only, labelled exploratory. Its JAXBench numbers are
+  the gen-1 ones, already reported, and were tuned against JAXBench.
+
+## 4. Inference settings (identical for every Gemma arm)
+
+- Stack: vLLM 0.35.0, bf16, the LoRA merged into the weights before serving; base models on the same stack. Merge check
+  before scoring: merged and unmerged give the same 64 greedy tokens on 10 fixed practice prompts.
+- Template: each model's own `chat_template` at the pinned revision, thinking off. The empty thought block stays in the
+  training prompt exactly as inference renders it. The `encode()` parity check (training prompt == inference prompt, token
+  for token) is a hard gate before every training run, per model.
+- Prompt: the task's plain-JAX reference with fixed instructions, nothing else. No docs, examples or retrieved kernels in
+  any fine-tuned or base arm. The prompt file is hashed into each row. Its text is training text, so a person or Kimi
+  writes it (D6; section 11 item 2).
+- Sampling: temperature 1.0, top_p 0.95, top_k 64, from both models' `generation_config.json` at the pinned revisions.
+  Request seed `crc32("<task>/<chain>/<turn>")`. At most 8,192 output tokens per turn; `max_model_len` 65,536. The 12B
+  config lists `suppress_tokens` [258882, 258883]: confirm vLLM applies them, and log how often those ids appear in replies.
+- Chains: n = 8 independent chains per task. A chain is turn 0 plus up to 2 repair turns. A repair turn shows every earlier
+  attempt with judge v2's feedback (the fixed label from `feedback_labels.json` plus the raw message), then a fixed request
+  for corrected code. A chain stops at its first `correct` attempt or after turn 2. A reply with no code block gets the
+  judge's own verdict for that.
+- Greedy: one extra chain per task at temperature 0, reported for comparison with gen-1, outside every test.
+- `kimi`: the same prompt, chains and turn limit, at the host's default sampling for the model. That asymmetry is stated
+  next to its numbers.
+
+## 5. Judging
+
+- Judge v2 (`gen2/judge/`), frozen at a `judge_sha` filled in at merge (section 11 item 3); JAX 0.10.2; TPU v6e on-demand.
+  Every row records the judge sha, this file's commit and its seeds.
+- Practice and external sets: `correct` means correct at all four sizes (SPEC section 3), under fresh own, shifted and edge
+  seeds. Speed is measured at `realistic` in bf16.
+- JAXBench: the primary column is upstream's own protocol at upstream shapes: upstream `check_correctness` against
+  `jax.jit(baseline)` and upstream `benchmark_fn` timing (judge v2's `jaxbench` column). The strict column is judge v2's
+  fresh, shifted and edge seeds at the same shapes. Both are reported for every arm.
+- Speed columns count only when `pallas_share` and `fresh_process_timing` pass; otherwise the kernel is still `correct`
+  and its speed is null (judge v2 behaviour).
+- CPU gates: a CPU-stage rejection (screen, static check, lowering, VMEM estimate) is final, as in gen-1. A deviceless
+  compile (`--tpu-compile`) rejection is final once G2 confirms its false-reject rate (section 11 item 4). In test and
+  practice scoring every CPU-accepted kernel is still judged on the chip.
+- Crash rule (gen-1): an item whose process dies is rerun alone once; a second crash records `crash`, not correct, in every
+  arm.
+
+## 6. Data
+
+- The gen-2 training set is frozen, tagged and hashed before the first training run. Every row carries the provenance in
+  SPEC section 1 and passes the D6 check (no closed-model text anywhere in the row).
+- No gen-1 Kimi kernel is a training target (decided 2026-12-09). Gen-1 verdicts may be used for analysis.
+- KernelBook rows carry the Researcher Reciprocity License notice and Attachment A (SPEC_CHANGES 9-12), and so does any
+  released model trained on them.
+
+## 7. Training and model selection
+
+- SFT start config: LoRA r64, alpha 128, dropout 0, attention and MLP (the 12B's global layers have no `v_proj`),
+  learning rate 1e-4, 2 epochs, loss on the final assistant turn only, max sequence length set to the longest row.
+- Search on the practice set (100 in-distribution tasks): at most 6 SFT configs, from learning rate {5e-5, 1e-4, 2e-4} x
+  epochs {1, 2, 3}, picked by practice solve rate. Every config trained is reported.
+- Later stages, each adopted only if its practice solve rate beats the previous stage's with a 95% paired-bootstrap lower
+  bound above 0:
+  1. one rejection-sampling round (the student writes K = 8 per training task, the judge keeps the fastest correct one,
+     retrain);
+  2. GRPO, only with Hruday's go and within the RL budget cap.
+- The headline adapter is the last adopted stage. Before any test-set score, an amendment names it with its sha256.
+- Seeds: 3 training seeds of the adopted `ft_12b` stage, each scored. If 3 seeds of a GRPO stage exceed the budget, an
+  amendment says so before any test-set score. `ft_e4b`: at least 1 seed.
+
+## 8. Metrics
+
+- Primary: solve rate. For task t, s_t = chains with a `correct` attempt / 8 (averaged over seeds where there are several).
+  An arm's score is the mean of s_t over tasks, which is unbiased pass@1 at the chain level within 3 turns.
+- Pre-declared secondary:
+  - unbiased pass@k for k = 1, 4, 8 (Chen et al. 2021), and turn-0 pass@1;
+  - fast_1.0 and fast_0.7: the share of chains whose kernel is correct with speedup >= 1.0 (or 0.7, gen-1's `pass`);
+  - the speed of the best correct kernel per task: the paired geometric-mean speedup on tasks both arms solve, and the full
+    distribution;
+  - the funnel by stage (screen, static, lowering, VMEM, compile, interpret, chip compile, correct at each size, fast);
+  - JAXBench S-p, and JAXBench under the strict column;
+  - every result split by overlap tag, and the out-of-distribution practice slice on its own;
+  - the spread across training seeds.
+
+## 9. Statistics
+
+- Confirmatory tests: `ft_12b` vs `base_12b` on the JAXBench primary set, and on the external primary set. Each is a
+  two-sided paired sign-flip permutation test on d_t = s_t(ft) - s_t(base) (exact when there are at most 2^20 sign patterns,
+  otherwise 100,000 random flips), Holm-corrected across the two, alpha 0.05.
+- Intervals: 95% paired bootstrap over tasks (10,000 resamples), clustered by family (resample families, then keep their
+  tasks); Wilson intervals for single proportions.
+- Everything else, the E4B pair included, is reported with intervals and labelled exploratory.
+
+## 10. Invalidating events
+
+Each of these makes a result invalid, or reportable only with the caveat stated next to it:
+- a test-set task, or a fusion-class neighbour of one that the screen should have caught, in the training data or the
+  practice set;
+- a D6 violation in any training row;
+- a judge change after the freeze without an amendment;
+- a prompt, template or sampling difference between paired arms beyond the adapter;
+- any data, training, checkpoint or decoding choice made with test-set results;
+- a test-set run that is not in the ledger, or a second test-set score of the same model.
+
+## 11. Open before the freeze
+
+1. External benchmark. MultiKernelBench contains all of KernelBench levels 1-3 (issue #5, 2026-12-10). Options: hold all
+   of KernelBench out of training and use MultiKernelBench as the external set (recommended); or keep KernelBench in
+   training and use only MultiKernelBench's 51 own tasks; or choose another benchmark. Hruday decides the pool.
+2. Who writes or approves the student prompt and `feedback_labels.json` (D6): Karthik or Hruday.
+3. The `judge_sha` to freeze, after the audit-1c chip run.
+4. Gate G2, on new gen-2 kernels with bf16 chip labels. Deviceless-compile false rejects must stay near zero (G1, on f32
+   gen-1 labels: 0 of 114). CPU-accept precision of at least 0.90 additionally lets generation rounds skip the chip (G1:
+   89/89, Wilson lower bound 0.959). Test and practice scoring never skip it.
+5. Whether `ft_26b` is added.
+
+## Amendments
+
+None yet.
