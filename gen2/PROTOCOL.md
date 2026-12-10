@@ -152,10 +152,14 @@ Each of these makes a result invalid, or reportable only with the caveat stated 
 
 1. Who writes or approves the student prompt text (D6). `feedback_labels.json` was approved unchanged by Hruday
    (`gen2/judge` @ `0a2bbcc9`).
-2. The `judge_sha` to freeze, after the audit-1d chip run.
+2. The `judge_sha` to freeze. Candidate: `ba03c6109840` (`gen2/judge` @ `e4725c4`), which scored 65/65 as expected on the
+   chip in audit-1d (`oracle-results/gen2-audit-1d`), with CPU-built references agreeing on all 36 checks.
 3. Known judge limits to state in the paper: the atol + rtol rule (as upstream JAXBench) accepts bf16 accumulation when
    the error stays within tolerance, e.g. `row_softmax/wrong_acc_dtype`; `m_eps_denominator` and `m_eps_big` are
-   equivalent mutants at these sizes.
+   equivalent mutants at these sizes. Upstream JAXBench `check_correctness` compares against XLA's own bf16 output, which
+   is inaccurate for long reductions (`cumsum/correct_padded` is correct under the strict column but fails upstream at
+   every size), so the primary JAXBench column can reject correct long-reduction kernels; the strict column is reported
+   next to it.
 4. Gate G2, on new gen-2 kernels with bf16 chip labels. Deviceless-compile false rejects must stay near zero (G1, on f32
    gen-1 labels: 0 of 114). CPU-accept precision of at least 0.90 additionally lets generation rounds skip the chip (G1:
    89/89, Wilson lower bound 0.959). Test and practice scoring never skip it.
