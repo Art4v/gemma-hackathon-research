@@ -99,3 +99,10 @@ Also from that comment:
       freeze (`d0a2b634…`, sampler `e9ac89d6…`) is kept in FREEZE.txt marked superseded.
     - **Every task's sizes.json must be regenerated with the new sampler.** Sizes made with the old freeze are void, even
       where they happen to be valid.
+
+## 2026-12-10: Ports spend cap raised (Hruday)
+
+16. **The ports-stream Bedrock cap is raised from $65 to $150 in total** (the run stops at $145, keeping $5 headroom). *Reason:*
+    the $60 run produced 646 tasks at about $0.08 each, and 3,573 screened candidates remain. The raise targets roughly 1,700
+    tasks in total, comparable to gen-1's 1,672 problems. The family caps (section 4, item 11) still apply at split time. The
+    practice and held-out split is drawn once, from the final pool.
