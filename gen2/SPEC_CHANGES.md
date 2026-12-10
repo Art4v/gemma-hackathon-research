@@ -148,3 +148,21 @@ Also from that comment:
     (more than 90 minutes), which looks like throttling on the service side. Practice-set authoring uses the
     `us.moonshotai.kimi-k3.1` inference profile, approved for this step. It is the same model and the same region, about
     10% dearer, and the profile is logged for every call.
+
+## 2026-12-10: Staged spend gates and student system prompt (Hruday)
+
+25. **Staged plan before bulk generation.** Each stage runs only if the one before it passes.
+    - **Stage 0, baseline headroom:** untrained `gemma-4-12B-it` and `gemma-4-E4B-it` on the practice set (115 tasks), turn 0
+      only, 8 samples per task at Protocol v2 sampling, judged by judge v2 (`8da096ef3065`). Compute: Modal free credit, or
+      AWS g6e.2xlarge as fallback.
+    - **Stage 1, Kimi pilot:** 40 training-pool tasks stratified by family, N=2 samples, up to R=3 repair rounds, stopping
+      at a pass, at a Bedrock cap of $45. It also measures G2.
+      - **Go/no-go:** tasks solved ≥ 35%, Bedrock cost per solved task < $5, G2 CPU-accept precision ≥ 0.90, and fewer than 5%
+        of selected targets flagged by the teacher-output screen.
+    - **Stage 2, mini study:** Kimi targets for about 300 training tasks (about $350), a 12B LoRA trained on them, and practice
+      solve rate compared with stage 0.
+      - **Go:** practice solve rate rises, with the bootstrap lower bound above 0.
+    - **Stage 3:** bulk generation, in batches.
+26. **Student system prompt = `gen2/kimi/prompts/teacher_system.md`** (Kimi-written, approved by Hruday), identical in
+    training rows and at evaluation. This settles the Protocol v2 section 11 D6 question about who writes the student prompt
+    text without new text.
