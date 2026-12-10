@@ -1,0 +1,575 @@
+{
+ "round": "kimi-pilot1-r0",
+ "pack_id": "kimi-pilot1-r0-p000",
+ "owner": "gen2-kimi-pilot1 (Hruday)",
+ "judge_sha": "8da096ef3065",
+ "judge_commit": "41248295",
+ "n_items": 41,
+ "shards": 1,
+ "timeout_s": 900,
+ "results_branch": "oracle-results/gen2-kimi-pilot1-r0",
+ "results": "verdicts/kimi-pilot1-r0-p000.jsonl",
+ "labels_status": "APPROVED by Hruday Nara (a person, rule D6) on 2026-12-10T08:19Z, unchanged",
+ "refs_manifest_sha256": null,
+ "validate_refs": false,
+ "build_refs_on_host": false,
+ "group_size": 16,
+ "files": {
+  "README.md": "d33c3d42356daf5baad96360b876a0800fd5f86b2f26fc2b4bc9c64dd3f41312",
+  "cpu_rows.jsonl": "d22fb093d6b105fe3b4828872c84af859ef7d1d1f6cf1993b2a2e6b81cbf659d",
+  "judge/build_refs.py": "af19745bc04e5df4b5109b3c50be8dcdb7e89d9b58b7feab5c663f35d291a21e",
+  "judge/child_v2.py": "ae121b16c332aa9547e691690a79cfd7f8e2580da376841a7a23d3403934b186",
+  "judge/collect_v2.py": "9943f707c219b12c0121bc44c1fb61cd95715bec2610b48e7ba2efbf3e5d334e",
+  "judge/core_v2.py": "438e1a2a721247fa0f4f015c17ca8c502af07d23324a8fa5fc5115f0e85261a6",
+  "judge/crashloop_v2.py": "18905ecf22d970a718fec8a51d300cbddb047a183ba52cf1782b1135b7c699cd",
+  "judge/feedback_labels.json": "d89ed0b3a4e9f502d78648b8fb271e92439c8090d0b47d1f169e2a2982b97ae7",
+  "judge/inputs_v2.py": "53eebf60ed309cc35635ba71149a9e25cffb3a1810f7671b9520636faee3c4f0",
+  "judge/jaxbench_compat.py": "a410d9d8faaa50148c6cdaabbefe0d6ed9d83c51489017f4b0d4a844806b755b",
+  "judge/judge_v2.py": "18b8bb1bf6fda6f3f9fcf02ca3fc38ffdcc662c0f4ea9165ac3070d0ea3455e5",
+  "judge/noexec.py": "dc2959f7c870a3a4fc64d14cfe5997f68f9962b2534c42409f173245f2dffab5",
+  "judge/outside_ops.py": "46faec30497f992b3a3c34e700ead6649caa608144d55babceaad15b38d7585a",
+  "judge/sandbox_profile.py": "3f9db5025ebac86a065763b3a8a8c8a3d1bda122ff0938950c91c7e8116efb79",
+  "judge/sandbox_v2.py": "665d5afc992cb1ad8b36ee04bfafe22c28cc797d8042f05db7b420d3ae6aece3",
+  "judge/screen.py": "cf649aab1310dba415db9ac9c8e89c82bacdc6709f17d70e0666b6a905c621f4",
+  "judge/tpu_check.py": "ea9499cc3026be6c7f374921cd0cccd9caf86c843b8ebee05673a15ee94619eb",
+  "judge/tpu_v2.py": "435613f0d4b0a1bafe7e12714cc12419851d9e977d93105f843e9ea132f7a466",
+  "judge/vmem.py": "0e5d9592a9f2ba804b1647628eee92f52c1f7382604d2d402ad837e57d2df176",
+  "pack.json": "c5f1e17e6ba3a9827af19a86655677f9fee66408b0a5c29b3ff748e5d31cc80c",
+  "run.sh": "ce6ae8e41d377025960ce69b21232f0d2651359801d6361edecb9e53c3232781"
+ },
+ "items": [
+  {
+   "id": "auth_quant_000/s0/r0/t0",
+   "task": "auth_quant_000",
+   "code_sha256": "e23ef5c670962cc9269e8c35f661a196911c81f335e1909645a23bea92452515",
+   "task_sha256": "ef39b487293dc7ad3e775f046f87453741b884cd9d24637b0a980e8019602a3d",
+   "sizes_sha256": "db916648a3fe010d585469ae9cfebeac993bcb6d57ae6c210df91b0be20203f0",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "auth_quant_000/s1/r0/t0",
+   "task": "auth_quant_000",
+   "code_sha256": "fcba133c55e22f33deacf8107b5cf09148ff17219daf3a40aefd6e034f98d969",
+   "task_sha256": "ef39b487293dc7ad3e775f046f87453741b884cd9d24637b0a980e8019602a3d",
+   "sizes_sha256": "db916648a3fe010d585469ae9cfebeac993bcb6d57ae6c210df91b0be20203f0",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_12694_gcn/s0/r0/t0",
+   "task": "kbook_12694_gcn",
+   "code_sha256": "16f715c16b7298571902114c54915f8cb56574b36e11b30b92b2709972041d56",
+   "task_sha256": "f6acb31c54c79459614fd5b110a422974ac4cb7fce4f0477f9d10089d74eca34",
+   "sizes_sha256": "9cdb6099444dbc7cae094d24f22c40925d610327bfe7b09786dd65cc7bf842c0",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_12694_gcn/s1/r0/t0",
+   "task": "kbook_12694_gcn",
+   "code_sha256": "7e9151bbf04776ca30dc1752b87034f72489ae02482ab8efc6d54c0bcf7d9fe0",
+   "task_sha256": "f6acb31c54c79459614fd5b110a422974ac4cb7fce4f0477f9d10089d74eca34",
+   "sizes_sha256": "9cdb6099444dbc7cae094d24f22c40925d610327bfe7b09786dd65cc7bf842c0",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_13024_discriminator/s0/r0/t0",
+   "task": "kbook_13024_discriminator",
+   "code_sha256": "a8e16d370c70ab57336ed31538d6ca262f1716863233c8a5ee241568e6891497",
+   "task_sha256": "902ec30ca84518d22cb328b3229bec3032fdcdfe0aec2b7351dd7ec24e241dcd",
+   "sizes_sha256": "bbbf52e1949a17b8955232ed6f9c70ae19e06d8034a41934f5c1e5e3ed6866d0",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_13160_conv_relu_block/s0/r0/t0",
+   "task": "kbook_13160_conv_relu_block",
+   "code_sha256": "53fe72128b50a7c15c376f061dc04064a12fd96bc41353cbc9469d40b23e26ab",
+   "task_sha256": "fd1e3ef80bf58f62e1133f06cb6c40074d99fcfbb5edb09e7a11c2e1df63f0ab",
+   "sizes_sha256": "0328d28ef3b2a5706f999f9ef95aeee3bdd4fc53b42199e8c83f57ea3613475e",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_13160_conv_relu_block/s1/r0/t0",
+   "task": "kbook_13160_conv_relu_block",
+   "code_sha256": "e76496c7b0f6f9e7ef7f169cf68056b35a1cc87c35bba11aee145639dc11c881",
+   "task_sha256": "fd1e3ef80bf58f62e1133f06cb6c40074d99fcfbb5edb09e7a11c2e1df63f0ab",
+   "sizes_sha256": "0328d28ef3b2a5706f999f9ef95aeee3bdd4fc53b42199e8c83f57ea3613475e",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_13239_eluplus/s0/r0/t0",
+   "task": "kbook_13239_eluplus",
+   "code_sha256": "07c211da24ae805f5b19c01f0eb00b4a3f6fb69625f43f864ee1a380ce6e0a0d",
+   "task_sha256": "8bd0fb29a8889f8383a774680560ea7786b3e40c76ac7c2a95689bc0795912e0",
+   "sizes_sha256": "450197b85d40cae908cf43c67cdf6ad9e8dd897751b46ed248bfdb83debbce13",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_13239_eluplus/s1/r0/t0",
+   "task": "kbook_13239_eluplus",
+   "code_sha256": "00cae1a69c5d8a506e61f0c503226ffd543c555332ca2924da0dbcb056e27ae9",
+   "task_sha256": "8bd0fb29a8889f8383a774680560ea7786b3e40c76ac7c2a95689bc0795912e0",
+   "sizes_sha256": "450197b85d40cae908cf43c67cdf6ad9e8dd897751b46ed248bfdb83debbce13",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_13607_lovaszhingeloss/s0/r0/t0",
+   "task": "kbook_13607_lovaszhingeloss",
+   "code_sha256": "340e7a00a0af407524bf42a4517374e37a0313960a833de04398b26e5adde646",
+   "task_sha256": "1920bf90ff9131cf120001e8310dc20a799c71303199009a74a5ddb88b319dca",
+   "sizes_sha256": "80e1692ea7dca82722b8b8c896db616881f2c6a39b9a91d4d1276337ec4ea981",
+   "do_not_train": false,
+   "cpu_decision": "undecided",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_14144_slp/s0/r0/t0",
+   "task": "kbook_14144_slp",
+   "code_sha256": "43ebc3b6380e865de1b20999891ea068f19c722e76b5678d808bb88db1b19f71",
+   "task_sha256": "a821289f7170d768927b8c3d91dc466e64148fac80957b0010dcbe8086724ff1",
+   "sizes_sha256": "53a53ae234e234ac243ed582be82a54b60761b0b28ae6ef1e22a86ae72848a99",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_14144_slp/s1/r0/t0",
+   "task": "kbook_14144_slp",
+   "code_sha256": "152c5b01ec159384ed33c6e61f053abbb86fbc2865b0e42e711d4babf4e92927",
+   "task_sha256": "a821289f7170d768927b8c3d91dc466e64148fac80957b0010dcbe8086724ff1",
+   "sizes_sha256": "53a53ae234e234ac243ed582be82a54b60761b0b28ae6ef1e22a86ae72848a99",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15451_residualconvunit/s0/r0/t0",
+   "task": "kbook_15451_residualconvunit",
+   "code_sha256": "8ccd7780c2c63b8a5b7307b54445bee31738c37440c65757f1af88f49b152ad1",
+   "task_sha256": "654bba1dcfa1887aca40026304e0a02dfe8a65956ddfd8f09662e869295ae2d7",
+   "sizes_sha256": "398a67a820e5bf3f028b851ad8837d2b64e9eae40400c6e716709d69ef67727d",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15670_medianpool2d/s0/r0/t0",
+   "task": "kbook_15670_medianpool2d",
+   "code_sha256": "8a651781bb019198658b08ba425c9e9d7a9443cfffe323ffa2ae02b63902368c",
+   "task_sha256": "835b3295067927c8de4c4a300b6f988377bbfeca71424915d5c951fa9a2d8319",
+   "sizes_sha256": "de90e7022dd1b03a5c74ed09f0fc49ad1c1dd5d75307d29821af6ef8e467b52f",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15670_medianpool2d/s1/r0/t0",
+   "task": "kbook_15670_medianpool2d",
+   "code_sha256": "085b896e36616d31e98828bfaf7faf10b2af7a095b6de3d180d3e29401e6e49f",
+   "task_sha256": "835b3295067927c8de4c4a300b6f988377bbfeca71424915d5c951fa9a2d8319",
+   "sizes_sha256": "de90e7022dd1b03a5c74ed09f0fc49ad1c1dd5d75307d29821af6ef8e467b52f",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15801_statsnet/s0/r0/t0",
+   "task": "kbook_15801_statsnet",
+   "code_sha256": "39ff3d997322e4a53e61a683e1dbd9bacf6118d7ff33b8aee01206ea3a28e0b2",
+   "task_sha256": "85fd67de02fa613904c0126e642466d07c141682653f841188eb6f4fbf8612fa",
+   "sizes_sha256": "b518cba42b855139bcb0379e15cd1f03f6ce152fcf47b81144b59c2a8a1b54ef",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15894_spatialattention/s0/r0/t0",
+   "task": "kbook_15894_spatialattention",
+   "code_sha256": "50f4cc6f2cd3d0d51fadaad5f276e672c6258990e3f3ea4b09c45c68b61e32d1",
+   "task_sha256": "0934576063fb1ea01ff9e0244d867843f4254032e2dec5dd078ff3ca8e3bcebf",
+   "sizes_sha256": "9f1ff06f9dbb84cb44732f31c05fc63a2b0cb94ddf6f0acc7289a18283b24004",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15894_spatialattention/s1/r0/t0",
+   "task": "kbook_15894_spatialattention",
+   "code_sha256": "bb359611b67a4f6689cd361aec60e7470e7548296e28dbb742bce674aed16d71",
+   "task_sha256": "0934576063fb1ea01ff9e0244d867843f4254032e2dec5dd078ff3ca8e3bcebf",
+   "sizes_sha256": "9f1ff06f9dbb84cb44732f31c05fc63a2b0cb94ddf6f0acc7289a18283b24004",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15991_drs/s0/r0/t0",
+   "task": "kbook_15991_drs",
+   "code_sha256": "a3752c11ac0a9f6040a5983e256db96289d6de07082539df3f21441b65206dcb",
+   "task_sha256": "baadf9b94387d1e97229d2dfff5d424c3e076f44d5aeda5987d98d1bd1792c3b",
+   "sizes_sha256": "eda1e845fc1d71f3f98d32570e1672e922741e32e2d7f1aa52c709664050365f",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15991_drs/s1/r0/t0",
+   "task": "kbook_15991_drs",
+   "code_sha256": "9ef6b9426469f594ff0e1af62308961ebe142a006a2c5a6d1edebfbbfe9034c1",
+   "task_sha256": "baadf9b94387d1e97229d2dfff5d424c3e076f44d5aeda5987d98d1bd1792c3b",
+   "sizes_sha256": "eda1e845fc1d71f3f98d32570e1672e922741e32e2d7f1aa52c709664050365f",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_16018_project3d/s0/r0/t0",
+   "task": "kbook_16018_project3d",
+   "code_sha256": "6038a0cc4c45592d2971172ad4a01fa8b4904d884ceab8a8b3858ec57b89742a",
+   "task_sha256": "89b804f5c974a9f7904d3d63e3c37f232ac8bc5fcc3c52948de0858bfe7e43f6",
+   "sizes_sha256": "614ff2b9c1c3935e773d65fc12023ebc23495a9f3e0d25be4b1328bd5bbcd456",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_16018_project3d/s1/r0/t0",
+   "task": "kbook_16018_project3d",
+   "code_sha256": "c7f79fa08157d83ac66a76c42f724c7e44a5c7b80919a51977c54a20f00b08e5",
+   "task_sha256": "89b804f5c974a9f7904d3d63e3c37f232ac8bc5fcc3c52948de0858bfe7e43f6",
+   "sizes_sha256": "614ff2b9c1c3935e773d65fc12023ebc23495a9f3e0d25be4b1328bd5bbcd456",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_16314_l2norm/s0/r0/t0",
+   "task": "kbook_16314_l2norm",
+   "code_sha256": "7b4b16c9368614781cf0ca9be0115646e6e13c285f75cde6a6490d5de88b1d64",
+   "task_sha256": "a4772056be891ccd817f5811fac008ae09ec05c75f818ebee8490e23b27fd46b",
+   "sizes_sha256": "fba9f307e8ebcbd7617b85c43e1c8c6e3a7ee0ad2c1c044d7aab0af00b1edb92",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_16314_l2norm/s1/r0/t0",
+   "task": "kbook_16314_l2norm",
+   "code_sha256": "67dd9846d47633103fa4fadd2e76d9a537b7f5e53b3c258ac76b6032c7b03a3b",
+   "task_sha256": "a4772056be891ccd817f5811fac008ae09ec05c75f818ebee8490e23b27fd46b",
+   "sizes_sha256": "fba9f307e8ebcbd7617b85c43e1c8c6e3a7ee0ad2c1c044d7aab0af00b1edb92",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_16364_gatedresunit/s1/r0/t0",
+   "task": "kbook_16364_gatedresunit",
+   "code_sha256": "f270ccce0a47069c8a4b32ea62d31de0a687b0568a1f1408203c2615429c6357",
+   "task_sha256": "9ed695ff642198ba7e880272e7ab9d10ec391cc445f9578a461b40526254c083",
+   "sizes_sha256": "5749e96704b5dceb7589f746a67d382348eaab74d38bb96057f322e661b52d2a",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_17166_layernormalization/s1/r0/t0",
+   "task": "kbook_17166_layernormalization",
+   "code_sha256": "199a00e067f496f24b01d87bbc4654d1d80040a94236ba28e0e07a73ef08e640",
+   "task_sha256": "4ca0ec8888641c333fbac4a3b4aa3cde1110e01c9f42147c699b00e66b6932b0",
+   "sizes_sha256": "acefbd2d9af2d93c525d5e35c4e7a1a8edf64fa3c959f262d1affd848d2252f1",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_17239_in_self/s0/r0/t0",
+   "task": "kbook_17239_in_self",
+   "code_sha256": "ddead64e17010089068385b64fcd1a2a3bf8ecc5fe7b5a225774cf0d802336d3",
+   "task_sha256": "7d818ee6cbfa825894767c4d27de5f1f6e2f0af14feb601f8a2ad06f934c1cee",
+   "sizes_sha256": "3696aabc7b230048a6333dd803b4aa47d3239fd5e8717503795c2062ec96ca45",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_17239_in_self/s1/r0/t0",
+   "task": "kbook_17239_in_self",
+   "code_sha256": "c1b7faec1cef84b147becafff2bd05385cb9af679f4d4c591ad4ed33c283db0d",
+   "task_sha256": "7d818ee6cbfa825894767c4d27de5f1f6e2f0af14feb601f8a2ad06f934c1cee",
+   "sizes_sha256": "3696aabc7b230048a6333dd803b4aa47d3239fd5e8717503795c2062ec96ca45",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_17514_linearsq/s0/r0/t0",
+   "task": "kbook_17514_linearsq",
+   "code_sha256": "4eb9fbff6cbef8126097736c35d704af4440b69c81caf1b6b30986eafa1fe6f1",
+   "task_sha256": "fec4457f6e13ac8908b4597c5e823b243a80fee9f219c94456d73bc3cf21102c",
+   "sizes_sha256": "fea75876f18f2e0f99be40b69e70cd77f000eb38a1a89936c1e73dd6e1181a24",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_17514_linearsq/s1/r0/t0",
+   "task": "kbook_17514_linearsq",
+   "code_sha256": "f3ee395a43d488b3ce94b75c4d20d8589524ce00438be33d8e33fe8d74ac1071",
+   "task_sha256": "fec4457f6e13ac8908b4597c5e823b243a80fee9f219c94456d73bc3cf21102c",
+   "sizes_sha256": "fea75876f18f2e0f99be40b69e70cd77f000eb38a1a89936c1e73dd6e1181a24",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_17966_vonmiseslossbiternion/s0/r0/t0",
+   "task": "kbook_17966_vonmiseslossbiternion",
+   "code_sha256": "e37f70081dc4799d747c1e7088d6c9922b6eacb2402c663462b338b05b02ef35",
+   "task_sha256": "8f08ebfbf17a56b4f4697887d2f8851e385b0bf1ece2ba0bfe8e0010b8b1c020",
+   "sizes_sha256": "ad897aa0f4d200a6a57b36088bf09c23e72617a78f3a988fbc3f95d2fb676ca6",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_17966_vonmiseslossbiternion/s1/r0/t0",
+   "task": "kbook_17966_vonmiseslossbiternion",
+   "code_sha256": "152e660d1919ab5575befb69f90a17412f5cfced1cd088976f882778d15add96",
+   "task_sha256": "8f08ebfbf17a56b4f4697887d2f8851e385b0bf1ece2ba0bfe8e0010b8b1c020",
+   "sizes_sha256": "ad897aa0f4d200a6a57b36088bf09c23e72617a78f3a988fbc3f95d2fb676ca6",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_18086_mask_bn/s0/r0/t0",
+   "task": "kbook_18086_mask_bn",
+   "code_sha256": "3b954055aa7d80dcaccf9800a32dbae3f4d1bd7da9ce79c1ad07ad03cb523d83",
+   "task_sha256": "7b6c147cdee00f2434d30be7743399065a7a5770b5b34532cf4ceba2d5a46b24",
+   "sizes_sha256": "2a46d30dba19463b7a8a26d03d3eea6ee91d36cc7806da30253f534767c27481",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_18086_mask_bn/s1/r0/t0",
+   "task": "kbook_18086_mask_bn",
+   "code_sha256": "92b581c9520f138925fba68da11e808e99212e513a6d79ed3e7296aa92f9923f",
+   "task_sha256": "7b6c147cdee00f2434d30be7743399065a7a5770b5b34532cf4ceba2d5a46b24",
+   "sizes_sha256": "2a46d30dba19463b7a8a26d03d3eea6ee91d36cc7806da30253f534767c27481",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_5118_co2regularizer/s1/r0/t0",
+   "task": "kbook_5118_co2regularizer",
+   "code_sha256": "d04abf223017449dc462f25b191c3f9ad499566ff1bfb019fda6ba6933326fb1",
+   "task_sha256": "2895cbc2ab2520d473811ded60f508182aefdfaa83c26c88c8b0944836fef42d",
+   "sizes_sha256": "5b608d8bbef1dd5cf8f276218d21e1f1b7dd576291abc081efb8ec1aafb30302",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_7096_classificationcircleloss/s0/r0/t0",
+   "task": "kbook_7096_classificationcircleloss",
+   "code_sha256": "a7ea24c65ca864f92f2df3b915fbd2fca4acf7c682bd5958c830bf40d15d1981",
+   "task_sha256": "20eafc9322a3a9ab71685693d6297c3c34f7731ce8bf08dd7f72f8104e2f0d1d",
+   "sizes_sha256": "2297e6e0d35d3452abdfae63e72575ab57520489ca39595910ffc88538a0fdf8",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_7546_tlnv2/s1/r0/t0",
+   "task": "kbook_7546_tlnv2",
+   "code_sha256": "e231b1f474087722f6ee87d6b3570e608873dd20fce1ed3b2ba8536f58f2deb7",
+   "task_sha256": "e35ea5561fa7353136e2898b3eef0d3fcf0bf6455b47d9299f5799093074978c",
+   "sizes_sha256": "78b158cc22c7147c440c4f41e137e1123c3440ebd189046fcc0ebe8ebe2d16db",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_7704_hingeloss/s0/r0/t0",
+   "task": "kbook_7704_hingeloss",
+   "code_sha256": "8e132835bf0617fed587491d68e8446bc44e3fd742ad510978c0adda3447d641",
+   "task_sha256": "a6b815ce4231cac146bdeb822fd6724c1d8ed0ba19bb3a83bcfabb7e8711995d",
+   "sizes_sha256": "e55d1d78445d07dda1a9568a7397e525cd8c46c88bc934a878079d97547ae728",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_7704_hingeloss/s1/r0/t0",
+   "task": "kbook_7704_hingeloss",
+   "code_sha256": "c24a666a91089f0a1705f1b8e90d1e3a0dba9b549ba0169ee7710fb7017c5446",
+   "task_sha256": "a6b815ce4231cac146bdeb822fd6724c1d8ed0ba19bb3a83bcfabb7e8711995d",
+   "sizes_sha256": "e55d1d78445d07dda1a9568a7397e525cd8c46c88bc934a878079d97547ae728",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_8898_attentionpool/s0/r0/t0",
+   "task": "kbook_8898_attentionpool",
+   "code_sha256": "bc10a097b1e189daf888f853c4b5306f3e4f44fa0685396d89516520d039878c",
+   "task_sha256": "60a0f28e9c6cd4fde7f92bbcbd584e7a152a5367519dbea99a3e2a216e8968d6",
+   "sizes_sha256": "24f6287bf0b911a5f04f40483bd883a93a61e70a4e993d8548f13daec10fad1a",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_8898_attentionpool/s1/r0/t0",
+   "task": "kbook_8898_attentionpool",
+   "code_sha256": "73e752d0ef2573f5bee5e4499f3be44ca7c952331c535faa564e2f7adc100ad6",
+   "task_sha256": "60a0f28e9c6cd4fde7f92bbcbd584e7a152a5367519dbea99a3e2a216e8968d6",
+   "sizes_sha256": "24f6287bf0b911a5f04f40483bd883a93a61e70a4e993d8548f13daec10fad1a",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  }
+ ]
+}
