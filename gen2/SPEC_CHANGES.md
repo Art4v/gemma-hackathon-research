@@ -117,3 +117,26 @@ Also from that comment:
       gen-2 kernels show CPU-accept precision ≥ 0.90. Until then, every training target is confirmed on the chip.
     - Linux sandbox for the CPU half: bwrap with minimal binds, plus a seccomp no-exec filter. No fallback to weaker isolation.
       The venv must be outside /home and /root.
+
+## 2026-12-10: Hruday's decisions (after the critical review)
+
+18. **External benchmark = MultiKernelBench, with KernelBench held out of training (Karthik's option 1).** The 68 KernelBench
+    tasks in the pool become `eval_only` (never training or practice). The rest of MultiKernelBench (its remaining KernelBench
+    L1/L2 tasks plus its 51 own tasks) is converted to JAX the same way, also eval-only. L3 (`arch`) is reported
+    descriptively. Training tasks get `mkb_overlap_strict`/`mkb_overlap_broad` tags under the same frozen rule as JAXBench.
+    Numbers on these tasks are *our JAX ports under judge v2*, not comparable to MultiKernelBench's published Pallas results.
+19. **The practice set is family-matched.** 120 tasks: 100 in-distribution whose family mix matches the training pool, plus 20
+    out-of-distribution (conv3d, ragged attention). No JAXBench strict/broad or MKB-tagged task and no high_similarity task
+    enters it; neighbours are removed from training. Thin matmul and batched_matmul practice slots are filled with
+    Kimi-authored tasks whose fusion classes are outside JAXBench's and MKB's (checked by the same screen). *Reason:* only 17
+    of 354 matmul_epilogue and 8 of 190 batched_matmul trainable tasks are untagged, so an untagged-only draw would be
+    mostly conv and elementwise.
+20. **Kimi-authored tasks for thin families** (`source: kimi_authored`, D6): about 50 each for attention variants (excluding
+    ragged/variable-length, which is out-of-distribution, and JAXBench chains), MoE dispatch/grouped matmul, scan_ssm and quant.
+    Same section 5 checks, JAXBench and MKB screens, and frozen sizes. These families are in section 4's frozen family list,
+    so filling them is consistent with the spec.
+21. **`gen2/judge/feedback_labels.json` approved unchanged by Hruday (D6).**
+22. **No preregistration of results.** No pre-read evaluation ledger and no pre-declared headline-adapter hash. JAXBench and
+    the external set are still not used for tuning; decisions use the practice set, and the tests are scored at the end.
+23. **Ports Bedrock cap raised to $210 in total** (stop at $205): about $20 for the MKB conversion, about $35 for thin-family
+    authoring, about $10 for practice-set authoring.
