@@ -45,12 +45,26 @@ def memory_check(sizes: dict, size: str, input_bytes: int) -> dict:
 
 
 class TaskState:
-    """One task in this process: module, sizes, fresh seeds (drawn once per task per process), references cached per size."""
+    """One task in this process: module, sizes, seeds, references per size.
+    Seeds, in order of precedence: the prebuilt references' (refs_manifest.json, drawn when build_refs.py ran), the round cache's
+    (--ref-cache: drawn by the first process of the round to meet this task), else fresh for this process. Each round draws anew.
+    A reference comes from, in order: this process's memory; the round cache (--ref-cache: precise answer, XLA default output and
+    XLA timings, written by an earlier process of the round, e.g. before a core halt); else computed here, using the prebuilt
+    precise answer (--refs) when its files check out and its inputs match. ref_info records where each part came from."""
 
-    def __init__(self, name: str, spec: dict, a, C):
-        self.name, self.spec, self.C = name, spec, C
-        self.seeds = iv.fresh_seeds(J.SIZES)
-        self.refs, self.task, self.error = {}, None, None
+    def __init__(self, name: str, spec: dict, a, C, refs=None):
+        self.name, self.spec, self.C, self.a = name, spec, C, a
+        self.refs, self.task, self.error, self.info = {}, None, None, {}
+        self.tkey = C.RefCache.task_key(spec["code"], spec["sizes"])
+        self.prebuilt = refs  # (root, manifest) or None
+        self.cache = C.RefCache(a.ref_cache, a.ref_cache_max_gb * 1e9) if a.ref_cache and not a.validate_refs else None
+        pre = (refs[1]["tasks"].get(self.tkey) if refs else None)
+        if pre:
+            self.seeds, self.seed_source = pre["seeds"], "refs_manifest"
+        elif self.cache:
+            self.seeds, self.seed_source = self.cache.seeds(self.tkey, J.SIZES), "round_cache"
+        else:
+            self.seeds, self.seed_source = iv.fresh_seeds(J.SIZES), "process"
         try:
             self.task = C.Task(name, spec["code"], spec["sizes"])
             if a.cpu_smoke:  # plumbing only: chip sizes replaced by the CPU sizes
@@ -62,12 +76,44 @@ class TaskState:
     def ref(self, size: str) -> dict:
         if size not in self.refs:
             try:
-                self.refs[size] = self.C.reference(self.task, size, self.seeds[size], check_determinism=not self.refs)
+                self.refs[size] = self._ref(size)
             except Exception as e:  # noqa: BLE001
                 self.refs[size] = e
         if isinstance(self.refs[size], Exception):
             raise self.refs[size]
         return self.refs[size]
+
+    def _ref(self, size: str) -> dict:
+        seeds = self.seeds[size]
+        if self.cache:
+            got, info = self.cache.load_ref(self.tkey, size, seeds)
+            if got is not None:
+                self.info[size] = {"round_cache": info}
+                return got
+        precise = None
+        if self.prebuilt:
+            import build_refs
+            precise = build_refs.load_precise(self.prebuilt[0], self.prebuilt[1], self.tkey, size, seeds)
+        ref = self.C.reference(self.task, size, seeds, check_determinism=not self.refs, precise=precise,
+                               validate=self.a.validate_refs)
+        info = None
+        if self.cache:
+            try:
+                info = self.cache.save_ref(self.tkey, size, seeds, ref)
+            except Exception as e:  # noqa: BLE001  a cache that cannot be written costs time, never a verdict
+                info = {"hit": False, "why": f"not written: {type(e).__name__}: {str(e)[:200]}"}
+        self.info[size] = {"round_cache": info}
+        return ref
+
+    def xla_times(self, size: str, dtype: str, seed: int):
+        return self.cache.load_times(self.tkey, size, dtype, seed) if self.cache else None
+
+    def save_xla_times(self, size: str, dtype: str, seed: int, times: dict) -> None:
+        if self.cache and times:
+            try:
+                self.cache.save_times(self.tkey, size, dtype, seed, times)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def evaluate(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
@@ -77,6 +123,8 @@ def evaluate(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
     r = {"schema": J.SCHEMA, "part": "tpu", "id": item["id"], "task": item["task"], **prov, "jax": jax.__version__,
          "platform": dev.platform, "device_kind": getattr(dev, "device_kind", "?"), "code_sha256": J.sha256(item["code"]),
          "do_not_train": J.DO_NOT_TRAIN in item["code"], "sizes_checked": sizes, "seeds": {s: ts.seeds[s] for s in sizes},
+         "seed_source": ts.seed_source,
+         "seed_source": ts.seed_source,
          **({"cpu_smoke": True} if a.cpu_smoke else {})}
     stage, size, checks, cbs, inputs, jb, fps, names = "ref", None, [], {}, {}, {}, {}, []
     st = {"name": "ref"}
@@ -107,7 +155,12 @@ def evaluate(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
             for size in sizes:
                 stage = "ref"
                 ref = ts.ref(size)
-                inputs[size] = {v: {**x["record"], "legal": x["legal"]} for v, x in ref["variants"].items()}
+                inputs[size] = {v: {**x["record"], "legal": x["legal"], "ref_source": x.get("ref_source", "chip"),
+                                    **({"ref_source_why": x["ref_source_why"]} if x.get("ref_source_why") else {})}
+                                for v, x in ref["variants"].items()}
+                r.setdefault("ref_source", {})[size] = {v: x.get("ref_source", "chip") for v, x in ref["variants"].items()}
+                if ts.info.get(size):
+                    r.setdefault("ref_cache", {})[size] = ts.info[size]
                 stage, st["name"] = "compile", "compile"
                 compiled = C.compile_candidate(cand, task, size)
                 st["name"] = "run"
@@ -121,9 +174,13 @@ def evaluate(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
                             "correct_by_size": cbs, "inputs": inputs, "jaxbench": {"by_size": jb}, "jaxpr_fp": fps,
                             "feedback": J.wrong_feedback(size, task.dims(size), [c for c in checks if c["size"] == size])}
             stage = "timing"
-            tm = C.timings(task, cand, "realistic", task.dtype if a.speed_dtype == "task" else a.speed_dtype,
-                           seed=ts.seeds["realistic"]["own"], jaxbench_timing=not a.no_jaxbench_timing,
-                           names=None if a.cpu_smoke else names)
+            sdt = task.dtype if a.speed_dtype == "task" else a.speed_dtype
+            sseed = ts.seeds["realistic"]["own"]
+            own = ts.ref("realistic")["variants"]["own"] if "realistic" in sizes else None
+            key = (own["want"], own["xla"]) if own and own.get("legal") and sdt == task.dtype else None  # reuse, don't recompute
+            tm = C.timings(task, cand, "realistic", sdt, seed=sseed, jaxbench_timing=not a.no_jaxbench_timing,
+                           names=None if a.cpu_smoke else names, key=key, xla_times=ts.xla_times("realistic", sdt, sseed))
+            ts.save_xla_times("realistic", sdt, sseed, tm.pop("xla_times", None))
 
             sp = tm.get("speedup_vs_xla")
             row = {**r, "verdict": "correct", "decided_at": "tpu", "decided_by_kernel": True, "checks": checks, "correct_by_size": cbs,
@@ -160,8 +217,12 @@ def fresh_timing(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
         try:
             cand = C.tc.load(item["code"], "cand", d)
             task = ts.task
-            tm = C.timings(task, cand, "realistic", task.dtype if a.speed_dtype == "task" else a.speed_dtype,
-                           seed=ts.seeds["realistic"]["own"], jaxbench_timing=False)
+            sdt, sseed = task.dtype if a.speed_dtype == "task" else a.speed_dtype, ts.seeds["realistic"]["own"]
+            own = ts.ref("realistic")["variants"]["own"]
+            key = (own["want"], own["xla"]) if own.get("legal") and sdt == task.dtype else None
+            tm = C.timings(task, cand, "realistic", sdt, seed=sseed, jaxbench_timing=False, key=key,
+                           xla_times=ts.xla_times("realistic", sdt, sseed))
+            tm.pop("xla_times", None)
             return {**r, "fresh_t_kernel_s": tm["t_kernel_s"], "fresh_t_xla_s": tm["t_xla_s"], "speed_inputs_ok": tm["speed_inputs_ok"]}
         except Exception as e:  # noqa: BLE001
             return {**r, "error": type(e).__name__, "msg": str(e)[-500:]}
@@ -176,6 +237,12 @@ def parse_args(argv=None):
     ap.add_argument("--cpu-smoke", action="store_true"); ap.add_argument("--no-jaxbench-timing", action="store_true")
     ap.add_argument("--fresh-timing", action="store_true", help="with --only: v1's timing only, in this fresh process")
     ap.add_argument("--speed-dtype", default="task", help="'task' (SPEC_CHANGES item 7: each task in its own dtype) or a dtype")
+    ap.add_argument("--ids-file", help="judge only the ids listed (one per line): a task group from crashloop_v2.py")
+    ap.add_argument("--ref-cache", help="the round's reference cache directory (core_v2.RefCache); off when not given")
+    ap.add_argument("--ref-cache-max-gb", type=float, default=50.0)
+    ap.add_argument("--refs", help="prebuilt precise references (build_refs.py output); hashes checked before use")
+    ap.add_argument("--refs-manifest-sha256", help="refuse --refs unless refs_manifest.json has this sha256 (from MANIFEST.json)")
+    ap.add_argument("--validate-refs", action="store_true", help="compute the precise answer here too and report both (audit-1b)")
     return ap.parse_args(argv)
 
 
@@ -194,9 +261,19 @@ def main(argv=None) -> None:
     jax, tc = C.jax, C.tc
     signal.signal(signal.SIGALRM, tc._alarm)
     pack = json.loads(pathlib.Path(a.pack).read_text())
+    refs = None
+    if a.refs:
+        import build_refs
+        mp = pathlib.Path(a.refs) / "refs_manifest.json"
+        if a.refs_manifest_sha256 and (not mp.exists() or J.sha256(mp.read_bytes()) != a.refs_manifest_sha256):
+            sys.exit(f"refusing --refs: {mp} is missing or its sha256 is not the pack MANIFEST's")
+        refs = (pathlib.Path(a.refs), build_refs.read_manifest(a.refs))
     items = select(pack["items"], a.shard)
     if a.only is not None:
         items = [x for x in pack["items"] if x["id"] in set(a.only)]
+    if a.ids_file:
+        want = set(pathlib.Path(a.ids_file).read_text().split())
+        items = [x for x in pack["items"] if x["id"] in want]
     skip = set(pathlib.Path(a.skip_file).read_text().split()) if a.skip_file and pathlib.Path(a.skip_file).exists() else set()
     out = pathlib.Path(a.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -216,7 +293,7 @@ def main(argv=None) -> None:
             continue
         pf.write(json.dumps({"started": item["id"], "pid": os.getpid(), "t": time.time()}) + "\n"); pf.flush(); os.fsync(pf.fileno())
         if ts is None or ts.name != item["task"]:
-            ts = TaskState(item["task"], pack["tasks"][item["task"]], a, C)
+            ts = TaskState(item["task"], pack["tasks"][item["task"]], a, C, refs)
         signal.alarm(a.timeout)
         run = fresh_timing if a.fresh_timing else evaluate
         if a.cpu_smoke:

@@ -104,13 +104,33 @@ def _python_paths(py: str) -> list:
     return sorted({q for p in [*dirs, os.path.dirname(exe)] for q in (p, os.path.realpath(p))})
 
 
+def symlink_hops(py: str) -> list:
+    """Every symlink on the way from `py` to the real interpreter, and the real one. Copied from gen2/calib/cpu_lower.py (calib
+    stream, gen2/calib @ 66d6c29): a uv venv's python is .venv/bin/python -> ~/.local/share/uv/python/cpython-3.12-<plat> (a
+    directory link) -> the real binary, and v1's profile allows exec and read of the first and last only, so sandbox-exec exits 71
+    and nothing runs (gen-1's lowering gate abstained on all 2,988 kernels that way)."""
+    hops, q = set(), py
+    for _ in range(10):
+        parts = pathlib.PurePath(q).parts
+        for i in range(2, len(parts) + 1):
+            pre = str(pathlib.PurePath(*parts[:i]))
+            if os.path.islink(pre):
+                hops.add(pre)
+        if not os.path.islink(q):
+            break
+        q = os.path.normpath(os.path.join(os.path.dirname(q), os.readlink(q)))
+    return sorted(hops | {os.path.realpath(py)})
+
+
 def command(kind: str, py: str, scratch: str, argv: list) -> list:
     """The full command line that runs `py -I argv...` isolated, in `scratch`."""
     if kind == "sandbox-exec":
         sys.path.insert(0, str(HERE))
         import sandbox_profile as sp
         sp._require_sandbox()
-        prof = sp._profile(os.path.realpath(os.path.expanduser("~")), scratch, py) + "\n(deny process-fork)"
+        lits = " ".join(f"(literal {sp._sb(h)})" for h in symlink_hops(py))
+        prof = (sp._profile(os.path.realpath(os.path.expanduser("~")), scratch, py) + f"\n(allow process-exec {lits})"
+                f"\n(allow file-read* {lits})\n(deny process-fork)")
         return [sp.SANDBOX_EXEC, "-p", prof, py, "-I", *argv]
     if kind == "bwrap":
         binds = []

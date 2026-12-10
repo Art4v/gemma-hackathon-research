@@ -3,7 +3,9 @@
   python3 judge/crashloop_v2.py PACK_DIR [--shards N] [--cpu-smoke] [--timeout 900] [--max-restarts 50]
 
 The logic of crashloop.py (hruday/kimi-k31: kimi/tpu/crashloop.py), moved onto the VM so a pack is self-contained:
-  - each shard is one `judge_v2.py tpu` process at a time; it writes every item's start to shards/<i>ofN.jsonl.progress first;
+  - each shard runs its items in task groups (--group-size items, tasks kept together), one `judge_v2.py tpu` process per group
+    at a time, so a core halt costs only its group (calibration: 93 s per halt in one-process shards); with --ref-cache, a
+    restarted group and the next group reuse the round's references. Every item's start goes to shards/<i>ofN.jsonl.progress;
   - exit 75 (a core halt: tpu_v2.py leaves right after that row): restart the shard in a fresh process; it resumes, and the
     halt_victim row (if any) is re-run there. The halt_suspect and the item started just before it in that process are queued
     to run alone;
@@ -75,7 +77,36 @@ def _cmd(a, pack: pathlib.Path, out: pathlib.Path, extra: list) -> list:
     c = [sys.executable, str(pack / "judge" / "judge_v2.py"), "tpu", str(pack / "pack.json"), str(out), "--timeout", str(a.timeout)]
     if a.cpu_smoke:
         c += ["--cpu-smoke", "--no-jaxbench-timing"]
+    if a.ref_cache:
+        c += ["--ref-cache", a.ref_cache]
+    if a.refs:
+        c += ["--refs", a.refs] + (["--refs-manifest-sha256", a.refs_manifest_sha256] if a.refs_manifest_sha256 else [])
+    if a.validate_refs:
+        c += ["--validate-refs"]
     return c + extra
+
+
+def task_groups(items: list, size: int) -> list:
+    """Items in the judge's order (by task), cut into groups of about `size` items without splitting a task unless the task alone
+    is larger (then it is cut into chunks of `size`). Each group is one process, so a core halt costs only its group; with the
+    round's reference cache a task cut across groups still computes its reference once. size 0: one group."""
+    import tpu_v2
+    order = tpu_v2.judge_order(items)
+    if size <= 0:
+        return [order] if order else []
+    by, groups, cur = {}, [], []
+    for it in order:
+        by.setdefault(it["task"], []).append(it)
+    for task_items in by.values():
+        for c in range(0, len(task_items), size):
+            chunk = task_items[c:c + size]
+            if cur and len(cur) + len(chunk) > size:
+                groups.append(cur)
+                cur = []
+            cur += chunk
+    if cur:
+        groups.append(cur)
+    return groups
 
 
 def _env(i: int, n: int, smoke: bool) -> dict:
@@ -103,37 +134,45 @@ def run_watched(cmd: list, env: dict, log: pathlib.Path, watch: list, idle_s: fl
 
 
 def supervise_shard(a, pack: pathlib.Path, i: int, n: int, report: dict) -> None:
+    """Shard i's items, one task group per process (task_groups), each group restarted in a fresh process until it is done."""
+    import tpu_v2
     out = pack / "shards" / f"{i}of{n}.jsonl"
     prog, skip, log = pathlib.Path(str(out) + ".progress"), pack / "shards" / f"{i}of{n}.skip", pack / "logs" / f"shard{i}.log"
-    suspects, halts = [], []
-    for restart in range(a.max_restarts + 1):
-        before_rows, before_prog = len(row_ids(out)), len(started(prog))
-        rc = run_watched(_cmd(a, pack, out, ["--shard", f"{i}/{n}", "--skip-file", str(skip)]), _env(i, n, a.cpu_smoke), log,
-                         [out, prog], a.timeout + HANG_GRACE_S)
-        pid = last_pid(prog)
-        if rc == 0:
-            break
-        if rc == J.HALT_EXIT:
-            halts += halt_followups(out, prog, pid)
-            for sid in repeated_victims(out):
-                if sid not in suspects:
+    items = tpu_v2.select(json.loads((pack / "pack.json").read_text())["items"], f"{i}/{n}")
+    suspects, halts, gdir = [], [], pack / "shards" / "groups"
+    gdir.mkdir(exist_ok=True)
+    groups = task_groups(items, a.group_size)
+    for g, group in enumerate(groups):
+        ids = gdir / f"{i}of{n}-g{g}.ids"
+        ids.write_text("".join(it["id"] + "\n" for it in group))
+        for restart in range(a.max_restarts + 1):
+            before_rows, before_prog = len(row_ids(out)), len(started(prog))
+            rc = run_watched(_cmd(a, pack, out, ["--ids-file", str(ids), "--skip-file", str(skip)]), _env(i, n, a.cpu_smoke), log,
+                             [out, prog], a.timeout + HANG_GRACE_S)
+            pid = last_pid(prog)
+            if rc == 0:
+                break
+            if rc == J.HALT_EXIT:
+                halts += halt_followups(out, prog, pid)
+                for sid in repeated_victims(out):
+                    if sid not in suspects:
+                        suspects.append(sid)
+                        with skip.open("a") as f:
+                            f.write(sid + "\n")
+                print(f"shard {i} group {g}: core halt; restarting the group in a fresh process", flush=True)
+            else:
+                sid = crash_suspect(out, prog, pid)
+                if sid:
                     suspects.append(sid)
                     with skip.open("a") as f:
                         f.write(sid + "\n")
-            print(f"shard {i}: core halt; restarting in a fresh process", flush=True)
+                    print(f"shard {i} group {g}: process ended ({rc}) on {sid}; set aside as a suspect", flush=True)
+                elif len(row_ids(out)) == before_rows and len(started(prog)) == before_prog:
+                    print(f"shard {i} group {g}: process ended ({rc}) before starting any item; giving up on this group", flush=True)
+                    break
         else:
-            sid = crash_suspect(out, prog, pid)
-            if sid:
-                suspects.append(sid)
-                with skip.open("a") as f:
-                    f.write(sid + "\n")
-                print(f"shard {i}: process ended ({rc}) on {sid}; set aside as a suspect", flush=True)
-            elif len(row_ids(out)) == before_rows and len(started(prog)) == before_prog:
-                print(f"shard {i}: process ended ({rc}) before starting any item; giving up on this shard", flush=True)
-                break
-    else:
-        print(f"shard {i}: {a.max_restarts} restarts; stopping", flush=True)
-    report[i] = {"suspects": suspects, "halt_followups": halts}
+            print(f"shard {i} group {g}: {a.max_restarts} restarts; stopping", flush=True)
+    report[i] = {"suspects": suspects, "halt_followups": halts, "groups": len(groups)}
 
 
 def run_alone(a, pack: pathlib.Path, ids: list, crash_ids: set) -> dict:
@@ -184,9 +223,24 @@ def main(argv=None) -> None:
     ap.add_argument("pack"); ap.add_argument("--shards", type=int, default=1); ap.add_argument("--cpu-smoke", action="store_true")
     ap.add_argument("--timeout", type=int, default=J.TIMEOUT_S); ap.add_argument("--max-restarts", type=int, default=50)
     ap.add_argument("--no-fresh-timing", action="store_true", help="skip oracle_v3's fresh_process_timing re-runs")
+    ap.add_argument("--group-size", type=int, default=16, help="items per process, tasks kept together (0: one process per shard)")
+    ap.add_argument("--ref-cache", help="the round's reference cache (default: none)")
+    ap.add_argument("--refs", help="prebuilt precise references (build_refs.py)"); ap.add_argument("--refs-manifest-sha256")
+    ap.add_argument("--validate-refs", action="store_true")
+    ap.add_argument("--build-refs", action="store_true", help="first build the precise references on this host's CPU into "
+                    "PACK/refs (audit-1b), then use them")
     a = ap.parse_args(argv)
     pack = pathlib.Path(a.pack).resolve()
     (pack / "shards").mkdir(exist_ok=True); (pack / "logs").mkdir(exist_ok=True)
+    if a.build_refs:  # on this host's CPU, in its own process (JAX on CPU only), before any chip work
+        env = {**os.environ, "JAX_PLATFORMS": "cpu"}
+        with (pack / "logs" / "build_refs.log").open("a") as lf:
+            rc = subprocess.run([sys.executable, str(pack / "judge" / "build_refs.py"), str(pack), "--out", str(pack / "refs")]
+                                + (["--cpu-smoke"] if a.cpu_smoke else []),
+                                env=env, stdout=lf, stderr=subprocess.STDOUT).returncode
+        if rc:
+            sys.exit(f"build_refs.py failed ({rc}); see logs/build_refs.log")
+        a.refs = str(pack / "refs")
     report = {}
     th = [threading.Thread(target=supervise_shard, args=(a, pack, i, a.shards, report)) for i in range(a.shards)]
     for t in th:

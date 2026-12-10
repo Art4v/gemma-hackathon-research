@@ -75,7 +75,11 @@ if [ -z "$SMOKE" ]; then  # pin JAX once here, not in N shards at once
   "$PY" -c "import jax, sys; sys.exit(jax.__version__ != '$PIN')" 2>/dev/null || "$PY" -m pip install -q "jax[tpu]==$PIN"
 fi
 mkdir -p shards logs verdicts
-exec "$PY" judge/crashloop_v2.py . --shards __SHARDS__ --timeout __TIMEOUT__ $SMOKE
+# the round's reference cache (seeds, precise and XLA answers, XLA timings), shared by every process and pack of round __ROUND__
+CACHE="${JV2_REF_CACHE:-$HOME/jv2_refcache}/__ROUND__"
+REFS=()
+[ -n "${JV2_REFS:-}" ] && REFS=(--refs "$JV2_REFS" __REFS_SHA__)
+exec "$PY" judge/crashloop_v2.py . --shards __SHARDS__ --timeout __TIMEOUT__ --ref-cache "$CACHE" ${REFS[@]+"${REFS[@]}"} __CRASHLOOP__ $SMOKE
 '''
 
 
@@ -104,7 +108,11 @@ Row fields: judge/judge_v2.py's docstring.
 
 
 def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner: str, shards: int = 1, timeout: int = J.TIMEOUT_S,
-          cpu_rows: list | None = None, include_all: bool = False, sizes_to_check: list | None = None, readme_extra: str = "") -> dict:
+          cpu_rows: list | None = None, include_all: bool = False, sizes_to_check: list | None = None, readme_extra: str = "",
+          refs_manifest: str | None = None, validate_refs: bool = False, build_refs_on_host: bool = False, group_size: int = 16) -> dict:
+    """refs_manifest: a build_refs.py refs_manifest.json; its sha256 goes in MANIFEST.json and run.sh passes it with $JV2_REFS
+    (the folder the references were shipped to). build_refs_on_host: run.sh builds them on the VM's own CPU first (audit-1b).
+    validate_refs: compute the precise answer on the chip too and report both."""
     """sizes_to_check: every item checks these sizes on the chip (audits); default: realistic and awkward plus CPU-undecided ones."""
     for name, v in (("round", round_id), ("pack_id", pack_id)):
         if not ID.fullmatch(v or ""):
@@ -134,7 +142,10 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
         (out / "cpu_rows.jsonl").write_text("".join(json.dumps(c) + "\n" for _, c in chosen if c))
     sha, commit = J.judge_sha(out / "judge"), J.judge_commit()
     results = f"oracle-results/gen2-{round_id}"
-    subs = {"__PACK__": pack_id, "__ROUND__": round_id, "__OWNER__": owner, "__N_ITEMS__": str(len(pack_items)),
+    refs_sha = J.sha256(pathlib.Path(refs_manifest).read_bytes()) if refs_manifest else None
+    cl = ([f"--group-size {group_size}"] + (["--validate-refs"] if validate_refs else []) + (["--build-refs"] if build_refs_on_host else []))
+    subs = {"__REFS_SHA__": f"--refs-manifest-sha256 {refs_sha}" if refs_sha else "", "__CRASHLOOP__": " ".join(cl),
+            "__PACK__": pack_id, "__ROUND__": round_id, "__OWNER__": owner, "__N_ITEMS__": str(len(pack_items)),
             "__SHARDS__": str(shards), "__JUDGE_SHA__": sha, "__COMMIT__": commit, "__TIMEOUT__": str(timeout), "__RESULTS__": results}
     sh = RUN_SH
     for k, v in subs.items():
@@ -145,7 +156,8 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
                                                  shards=shards, extra=readme_extra))
     m = {"round": round_id, "pack_id": pack_id, "owner": owner, "judge_sha": sha, "judge_commit": commit, "n_items": len(pack_items),
          "shards": shards, "timeout_s": timeout, "results_branch": results, "results": f"verdicts/{pack_id}.jsonl",
-         "labels_status": J.LABELS_STATUS,
+         "labels_status": J.LABELS_STATUS, "refs_manifest_sha256": refs_sha, "validate_refs": validate_refs,
+         "build_refs_on_host": build_refs_on_host, "group_size": group_size,
          "files": {str(p.relative_to(out)): J.sha256(p.read_bytes()) for p in sorted(out.rglob("*")) if p.is_file()},
          "items": [{"id": it["id"], "task": it["task"], "code_sha256": J.sha256(it["code"]), "task_sha256": J.sha256(it["task_code"]),
                     "sizes_sha256": J.sha256(json.dumps(it["sizes"], sort_keys=True)), "do_not_train": J.DO_NOT_TRAIN in it["code"],
@@ -161,10 +173,13 @@ def main(argv=None) -> None:
     ap.add_argument("--round", required=True); ap.add_argument("--pack-id"); ap.add_argument("--owner", required=True)
     ap.add_argument("--cpu-rows"); ap.add_argument("--all", action="store_true")
     ap.add_argument("--shards", type=int, default=1); ap.add_argument("--timeout", type=int, default=J.TIMEOUT_S)
+    ap.add_argument("--refs-manifest", help="build_refs.py's refs_manifest.json; ship its folder and set JV2_REFS on the VM")
+    ap.add_argument("--group-size", type=int, default=16)
     a = ap.parse_args(argv)
     cpu_rows = J.read_rows(a.cpu_rows) if a.cpu_rows else None
     m = build(J.load_items(a.items), pathlib.Path(a.out), round_id=a.round, pack_id=a.pack_id or f"{a.round}-p000", owner=a.owner,
-              shards=a.shards, timeout=a.timeout, cpu_rows=cpu_rows, include_all=a.all)
+              shards=a.shards, timeout=a.timeout, cpu_rows=cpu_rows, include_all=a.all, refs_manifest=a.refs_manifest,
+              group_size=a.group_size)
     print(f"{a.out}: {m['n_items']} items, {m['shards']} shard(s), judge_sha {m['judge_sha']}; results on {m['results_branch']}")
 
 

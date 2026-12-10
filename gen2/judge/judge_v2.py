@@ -53,6 +53,17 @@ the timings at realistic in the task's own dtype (SPEC_CHANGES item 7) on the ow
                    device time in Pallas ops (profiler trace, heuristic op matching until the audit pack calibrates it), and
                    in-process v1 time at least 0.5 x a fresh process's (crashloop_v2 re-times each correct kernel alone). They gate
                    the speed columns only: a fail nulls speedup / speedup_median20, sets pass false, keeps speed_ungated.
+Reference cost (calibration, gen2/calib @ 66d6c29: the reference is ~80% of chip time, its precise answer 65-78% of that):
+  - round cache (tpu_v2 --ref-cache, set by run.sh to $JV2_REF_CACHE/<round>): per task the round's seeds, and per (task sha,
+    sizes sha, size, variant seeds) the precise and XLA-default answers, plus the XLA timings; a fresh process after a halt, the
+    next task group and the next pack of the round on that VM reuse them. A new round is a new directory.
+  - prebuilt precise answers (build_refs.py on a CPU VM; tpu_v2 --refs, run.sh's $JV2_REFS): per (task, sizes, size, variant,
+    seed), sha256 in refs_manifest.json (whose own sha256 goes in the pack MANIFEST). The seeds are drawn when they are built and
+    the chip uses exactly those. Used only when every hash checks and the inputs rebuilt on the chip hash the same; otherwise the
+    chip computes it. Rows: ref_source {size: {variant: cpu_prebuilt | chip}}, seed_source, ref_cache.
+  - the timing step reuses the reference's own-variant answer instead of recomputing it.
+Task groups: crashloop_v2 runs each shard as groups of about 16 items (tasks kept together), one process each, so a core halt
+costs only its group (calibration: 93 s per halt in whole-shard processes).
 Crash isolation: a core halt ("program continuator has halted unexpectedly" / RuntimeUnexpectedCoreHalt) ends the process right
 after its row (exit 75), so no later item becomes a fake harness_oom; each item's start goes to a .progress file first, so a
 process that dies names its suspect; the process leaves with os._exit, so it cannot hang at exit. crashloop_v2.py restarts the
@@ -103,7 +114,7 @@ CPU_TIMEOUT_S = 600  # CPU: per candidate child
 FEEDBACK_CHARS = 400
 SIZES = ("small", "small_awkward", "realistic", "awkward")
 JUDGE_FILES = ("judge_v2.py", "core_v2.py", "child_v2.py", "tpu_v2.py", "inputs_v2.py", "vmem.py", "jaxbench_compat.py", "screen.py",
-               "outside_ops.py", "tpu_check.py", "feedback_labels.json")  # judge_sha hashes these, in order
+               "outside_ops.py", "tpu_check.py", "feedback_labels.json", "build_refs.py")  # judge_sha hashes these, in order
 HALT = ("halted unexpectedly", "RuntimeUnexpectedCoreHalt")  # crashloop.py (hruday/kimi-k31)
 HALT_EXIT = 75
 MEM_CAP_BYTES = 24e9  # SPEC_CHANGES item 6: 3 x input + output + max(XLA:CPU temporaries, largest intermediate), from sizes.json
@@ -568,6 +579,11 @@ def cpu_one(item: dict, a) -> dict:
             res = sandbox_v2.run(payload, a.timeout, py=a.py, isolation=a.isolation)
             if not (res["end"] == "exit" and res["rc"] not in (0, None) and not any(r.get("stage") == "done" for r in res["rows"])):
                 break
+        if not res["rows"] and res["end"] == "exit" and res["rc"] not in (0, None):
+            # nothing ran at all: the sandbox refused the interpreter (gen-1's lowering gate abstained on every kernel this way,
+            # sandbox-exec exit 71 on a uv venv python). A harness fault for the whole run, never a per-kernel verdict.
+            raise SystemExit(f"the sandboxed child never started (exit {res['rc']}, sandbox {res.get('sandbox')}): "
+                             f"{res.get('stderr_tail', '')[-500:]}; run `judge_v2.py sandbox-selfcheck --py {a.py}`")
         for r in res["rows"]:
             st[r["stage"]] = r
         if payload["stop_after"] and any(r["stage"] == "done" for r in res["rows"]):  # later stages were not asked for
@@ -658,7 +674,7 @@ def main(argv=None) -> None:
     _cpu_flags(p)
     p = sub.add_parser("tpu", add_help=False)
     p = sub.add_parser("combine"); p.add_argument("cpu"); p.add_argument("tpu"); p.add_argument("out")
-    sub.add_parser("sandbox-selfcheck").add_argument("--isolation", default="auto")
+    p = sub.add_parser("sandbox-selfcheck"); p.add_argument("--isolation", default="auto"); p.add_argument("--py", default=sys.executable)
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["tpu"]:
         import tpu_v2
@@ -666,7 +682,7 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     if a.cmd == "sandbox-selfcheck":
         import sandbox_v2
-        r = sandbox_v2.selfcheck(isolation=a.isolation)
+        r = sandbox_v2.selfcheck(py=a.py, isolation=a.isolation)
         print(json.dumps(r, indent=1))
         sys.exit(0 if r["ok"] else 1)
     {"one": cmd_one, "cpu": cmd_cpu, "combine": cmd_combine}[a.cmd](a)

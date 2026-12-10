@@ -31,6 +31,20 @@ def resolve(shard_rows: list, alone_rows: list) -> dict:
     return out
 
 
+def validation(rows: list) -> dict | None:
+    """--validate-refs: every check carries the verdict against the chip's precise answer (ok) and against the CPU-built one
+    (ok_alt). Reports the largest difference between the two answers, the checks that disagree, and the items whose verdict
+    would change."""
+    alt = [c for r in rows for c in r.get("checks") or [] if "ok_alt" in c]
+    if not alt:
+        return None
+    diffs = [c["alt_vs_key_rel_diff"] for c in alt if c.get("alt_vs_key_rel_diff") is not None]
+    flip = sorted({r["id"] for r in rows for c in r.get("checks") or [] if "ok_alt" in c and c["ok_alt"] != c["ok"]})
+    return {"checks": len(alt), "checks_disagree": sum(c["ok_alt"] != c["ok"] for c in alt),
+            "max_rel_diff_cpu_vs_chip_answer": max(diffs) if diffs else None, "items_verdict_would_change": flip,
+            "all_verdicts_match": not flip}
+
+
 def check(pack: pathlib.Path) -> tuple:
     pack = pathlib.Path(pack)
     m = json.loads((pack / "MANIFEST.json").read_text())
@@ -65,6 +79,9 @@ def check(pack: pathlib.Path) -> tuple:
              speed_checks={k: dict(collections.Counter((r.get(k) or {}).get("status") for r in corr)) for k in
                            ("pallas_share", "fresh_process_timing")},
              n_speed_gated=sum(bool(r.get("speed_gated_by")) for r in corr),
+             ref_source=dict(collections.Counter(src for r in rows for per in (r.get("ref_source") or {}).values()
+                                                 for src in per.values())),
+             validate_refs=validation(rows),
              strict_vs_jaxbench={f"strict={a} jaxbench={b}": n for (a, b), n in sorted(jb.items(), key=str)})
     return s, rows
 

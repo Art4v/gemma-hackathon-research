@@ -257,6 +257,29 @@ class OracleV3Checks(unittest.TestCase):
         self.assertEqual(J.static_reject("donation", "pjit donated_invars=[True]", "small", {})[0], "not_a_kernel")
 
 
+class Grouping(unittest.TestCase):
+    def test_task_groups_keep_tasks_together(self):
+        items = [{"id": f"{t}{k}", "task": t} for t, n in (("a", 3), ("b", 5), ("c", 1)) for k in range(n)]
+        g = crashloop_v2.task_groups(items, 4)
+        self.assertEqual([[x["id"] for x in grp] for grp in g], [["a0", "a1", "a2"], ["b0", "b1", "b2", "b3"], ["b4", "c0"]])
+        self.assertEqual(len(crashloop_v2.task_groups(items, 0)), 1)
+
+
+class Sandbox(unittest.TestCase):
+    def test_uv_venv_python_starts_in_the_sandbox(self):
+        """Calibration finding (gen2/calib @ 66d6c29): a uv venv python is a chain of symlinks; v1's profile let sandbox-exec exit
+        71 on it, so gen-1's lowering gate abstained on every kernel. The probe must start and find everything blocked."""
+        import shutil, sandbox_v2
+        if sys.platform != "darwin" or not shutil.which("uv"):
+            self.skipTest("needs macOS and uv")
+        with tempfile.TemporaryDirectory(dir="/private/tmp") as d:
+            if subprocess.run(["uv", "venv", "-q", "--python", "3.12", f"{d}/v"], capture_output=True).returncode:
+                self.skipTest("uv could not make a venv")
+            r = sandbox_v2.selfcheck(py=f"{d}/v/bin/python")
+        self.assertEqual(r["rc"], 0, r)
+        self.assertTrue(r["ok"], r)
+
+
 class Memory(unittest.TestCase):
     def test_sizes_json_estimate_wins_and_rule_is_recorded(self):
         import tpu_v2
@@ -349,6 +372,53 @@ class JaxSide(unittest.TestCase):
         donor = self.C.tc.load((AUDIT / "kernels/row_softmax/correct_padded.py").read_text().replace(
             "def workload(x):", "def workload(x):\n    return jax.jit(_inner, donate_argnums=0)(x)\n\n\ndef _inner(x):"), "cand_donor", d)
         self.assertEqual(self.C.static_verdict(self.C.static_check(donor, t.abstract("small")))[0], "donation")
+
+    def test_lowering_stage_rejects_a_known_compile_failure(self):
+        """The lowering gate must decide (not abstain) on a kernel whose blocks break the TPU (8, 128) rule. JV2_TEST_PY picks
+        the interpreter (e.g. a uv venv's python, the case that made gen-1's gate abstain on everything)."""
+        import os
+        py = os.environ.get("JV2_TEST_PY", sys.executable)
+        p = subprocess.run([sys.executable, str(JUDGE / "judge_v2.py"), "one", "--py", py, "--task", str(AUDIT / "tasks/row_softmax.py"),
+                            "--sizes", str(AUDIT / "tasks/row_softmax.sizes.json"), "--kernel", str(JUDGE / "tests/fixtures/lower_fail_softmax.py")],
+                           capture_output=True, text=True, timeout=600)
+        r = json.loads(p.stdout)
+        self.assertNotEqual(r["decision"], "undecided", r.get("msg"))
+        self.assertEqual((r["decision"], r["decided_at"], r["verdict"]), ("reject", "lower", "compile"))
+
+    def test_ref_cache_round_trip_and_seeds(self):
+        t = self._task("rmsnorm")
+        with tempfile.TemporaryDirectory() as d:
+            cache = self.C.RefCache(d)
+            tk = cache.task_key(t.code, t.raw_sizes)
+            seeds = cache.seeds(tk, J.SIZES)
+            self.assertEqual(seeds, self.C.RefCache(d).seeds(tk, J.SIZES))  # a second process gets the same seeds
+            ref = self.C.reference(t, "small", seeds["small"])
+            self.assertIsNone(cache.load_ref(tk, "small", seeds["small"])[0])
+            cache.save_ref(tk, "small", seeds["small"], ref)
+            got, info = cache.load_ref(tk, "small", seeds["small"])
+            self.assertTrue(info["hit"])
+            for v in iv.VARIANTS:
+                self.assertEqual(got["variants"][v]["err_xla_default"], ref["variants"][v]["err_xla_default"])
+                self.assertEqual(self.C.tc.rel_err(ref["variants"][v]["want"], got["variants"][v]["want"]), 0.0)
+
+    def test_prebuilt_precise_used_only_when_hashes_and_inputs_match(self):
+        import build_refs
+        t = self._task("cumsum")
+        seeds = iv.fresh_seeds(J.SIZES)["small"]
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            files = build_refs.save_precise(root, "tk", "small", seeds, self.C.build_precise(t, "small", seeds), self.C)
+            man = {"files": files}
+            pre = build_refs.load_precise(root, man, "tk", "small", seeds)
+            ref = self.C.reference(t, "small", seeds, precise=pre)
+            self.assertEqual({v: x["ref_source"] for v, x in ref["variants"].items()}, {v: "cpu_prebuilt" for v in iv.VARIANTS})
+            bad = dict(files)
+            bad[next(k for k in files if k.endswith("own-%d.npz" % seeds["own"]))] = "0" * 64
+            pre = build_refs.load_precise(root, {"files": bad}, "tk", "small", seeds)
+            ref = self.C.reference(t, "small", seeds, precise=pre)
+            self.assertEqual(ref["variants"]["own"]["ref_source"], "chip")
+            self.assertIn("sha256 differs", ref["variants"]["own"]["ref_source_why"])
+            self.assertEqual(ref["variants"]["edge"]["ref_source"], "cpu_prebuilt")
 
     def test_cascade_end_to_end(self):
         """One planted bug and one correct kernel through the real sandboxed CPU half."""

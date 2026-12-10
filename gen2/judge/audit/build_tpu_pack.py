@@ -26,11 +26,24 @@ is expected to be caught here (not_a_kernel or backend_dependent) and m_precisio
 """
 
 
+VALIDATE_NOTE = """
+**How this pack differs from audit-1 (validation of CPU-built references).** Same 65 fixtures and checks, built from the updated
+judge. Before any chip work, run.sh builds the precise (float32, precision "highest") references for realistic and awkward on the
+VM's own CPU (judge/build_refs.py, JAX on CPU only, into refs/; the round's seeds are drawn there and the chip uses exactly those).
+The TPU half then verifies every reference file's sha256 against refs/refs_manifest.json, computes the precise answer on the chip
+as well, judges with the chip's answer, and records the CPU-built answer's verdict next to it (checks[].ok_alt). summary.json's
+`validate_refs` gives the largest CPU-vs-chip difference between the two answers, the checks that disagree, and whether every
+verdict matches; `ref_source` counts where each answer came from. Return refs/refs_manifest.json too (not the refs themselves).
+"""
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("out"); ap.add_argument("--round", default="audit-v2-1"); ap.add_argument("--owner", default="judge-audit")
     ap.add_argument("--sizes", choices=("all", "chip"), default="all"); ap.add_argument("--repeats", type=int, default=1)
     ap.add_argument("--shards", type=int, default=1)
+    ap.add_argument("--validate-refs", action="store_true", help="audit-1b: build the precise references on the VM's CPU first, "
+                    "then compute them on the chip too and report both")
     a = ap.parse_args(argv)
     cases = json.loads((HERE / "cases.json").read_text())["cases"]
     rows = [{"id": f"{c['task']}/{c['case']}/t{k}", "task": c["task"], "task_path": f"tasks/{c['task']}.py",
@@ -47,7 +60,8 @@ def main(argv=None) -> None:
         cpu = [{**r, "id": r["id"].rsplit("/", 1)[0] + "/t0"} for r in J.read_rows(cpu_path) if r["id"].endswith("/r0")]
     m = make_pack_v2.build(items, pathlib.Path(a.out), round_id=a.round, pack_id=f"{a.round}-p000", owner=a.owner, shards=a.shards,
                            cpu_rows=cpu, include_all=True, sizes_to_check=list(J.SIZES) if a.sizes == "all" else None,
-                           readme_extra=README_EXTRA)
+                           readme_extra=README_EXTRA + (VALIDATE_NOTE if a.validate_refs else ""),
+                           validate_refs=a.validate_refs, build_refs_on_host=a.validate_refs)
     print(f"{a.out}: {m['n_items']} audit items, judge_sha {m['judge_sha']}; run `bash run.sh` on a v6e, return on {m['results_branch']}")
 
 
