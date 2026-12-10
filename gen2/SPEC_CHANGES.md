@@ -140,3 +140,11 @@ Also from that comment:
     the external set are still not used for tuning; decisions use the practice set, and the tests are scored at the end.
 23. **Ports Bedrock cap raised to $210 in total** (stop at $205): about $20 for the MKB conversion, about $35 for thin-family
     authoring, about $10 for practice-set authoring.
+
+## 2026-12-10: Bedrock stall
+
+24. **Thin-family authoring stopped early at 125 tasks** (quant 36, attention 35, MoE/gather_scatter 28, scan_ssm 26;
+    target ~200). *Reason:* Kimi K3.1 on Bedrock's `global.` inference profile returned no completions from 10:47 UTC on
+    (more than 90 minutes), which looks like throttling on the service side. Practice-set authoring uses the
+    `us.moonshotai.kimi-k3.1` inference profile, approved for this step. It is the same model and the same region, about
+    10% dearer, and the profile is logged for every call.
