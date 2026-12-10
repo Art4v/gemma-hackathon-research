@@ -22,7 +22,8 @@ README_EXTRA = """
 bugs, mutants and correct kernels on four toy tasks, gen2/judge/audit/ on branch gen2/judge). None of it may become training
 data or be shown to a teacher; every file carries `# DO_NOT_TRAIN`. Each candidate checks all four sizes on the chip. To score
 the run, compare verdicts/ with the `expect` of each case in gen2/judge/audit/cases.json (ids are task/case/t0); backend_branch
-is expected to be caught here (not_a_kernel or backend_dependent) and m_precision_default to be wrong on the chip.
+is expected to be caught here (not_a_kernel or backend_dependent) and m_precision_default to be wrong on the chip. run.sh scores
+the run itself at the end (audit/score_tpu.py against audit/cases.json): score/score.md and score/score.json; return them too.
 """
 
 
@@ -67,7 +68,9 @@ def main(argv=None) -> None:
     m = make_pack_v2.build(items, pathlib.Path(a.out), round_id=a.round, pack_id=f"{a.round}-p000", owner=a.owner, shards=a.shards,
                            cpu_rows=cpu, include_all=True, sizes_to_check=list(J.SIZES) if a.sizes == "all" else None,
                            readme_extra=README_EXTRA + (VALIDATE_NOTE if a.validate_refs else ""),
-                           validate_refs=a.validate_refs, build_refs_on_host=a.validate_refs)
+                           validate_refs=a.validate_refs, build_refs_on_host=a.validate_refs,
+                           extra_files={"audit/score_tpu.py": HERE / "score_tpu.py", "audit/cases.json": HERE / "cases.json"},
+                           post='"$PY" audit/score_tpu.py . --cases audit/cases.json || echo "scoring failed (the run itself is unaffected)" >&2')
     print(f"{a.out}: {m['n_items']} audit items, judge_sha {m['judge_sha']}; run `bash run.sh` on a v6e, return on {m['results_branch']}")
 
 

@@ -88,7 +88,10 @@ mkdir -p shards logs verdicts
 CACHE="${JV2_REF_CACHE:-$HOME/jv2_refcache}/__ROUND__"
 REFS=()
 [ -n "${JV2_REFS:-}" ] && REFS=(--refs "$JV2_REFS" __REFS_SHA__)
-exec "$PY" judge/crashloop_v2.py . --shards __SHARDS__ --timeout __TIMEOUT__ --ref-cache "$CACHE" ${REFS[@]+"${REFS[@]}"} __CRASHLOOP__ $SMOKE
+rc=0
+"$PY" judge/crashloop_v2.py . --shards __SHARDS__ --timeout __TIMEOUT__ --ref-cache "$CACHE" ${REFS[@]+"${REFS[@]}"} __CRASHLOOP__ $SMOKE || rc=$?
+__POST__
+exit $rc
 '''
 
 
@@ -121,10 +124,12 @@ Row fields: judge/judge_v2.py's docstring.
 
 def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner: str, shards: int = 1, timeout: int = J.TIMEOUT_S,
           cpu_rows: list | None = None, include_all: bool = False, sizes_to_check: list | None = None, readme_extra: str = "",
-          refs_manifest: str | None = None, validate_refs: bool = False, build_refs_on_host: bool = False, group_size: int = 16) -> dict:
+          refs_manifest: str | None = None, validate_refs: bool = False, build_refs_on_host: bool = False, group_size: int = 16,
+          extra_files: dict | None = None, post: str = "") -> dict:
     """refs_manifest: a build_refs.py refs_manifest.json; its sha256 goes in MANIFEST.json and run.sh passes it with $JV2_REFS
     (the folder the references were shipped to). build_refs_on_host: run.sh builds them on the VM's own CPU first (audit-1b).
-    validate_refs: compute the precise answer on the chip too and report both."""
+    validate_refs: compute the precise answer on the chip too and report both. extra_files {served path: source path} are
+    copied in (and hashed); post is a shell line run.sh runs after crashloop_v2 (the audit's scorer)."""
     """sizes_to_check: every item checks these sizes on the chip (audits); default: realistic and awkward plus CPU-undecided ones."""
     for name, v in (("round", round_id), ("pack_id", pack_id)):
         if not ID.fullmatch(v or ""):
@@ -149,6 +154,9 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
     (out / "judge").mkdir(parents=True)
     for f in (*J.JUDGE_FILES, *EXTRA_FILES):
         shutil.copyfile(HERE / f, out / "judge" / f)
+    for rel, src in (extra_files or {}).items():
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, out / rel)
     (out / "pack.json").write_text(json.dumps({"round": round_id, "pack_id": pack_id, "tasks": tasks, "items": pack_items}))
     if cpu:
         (out / "cpu_rows.jsonl").write_text("".join(json.dumps(c) + "\n" for _, c in chosen if c))
@@ -156,7 +164,7 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
     results = f"oracle-results/gen2-{round_id}"
     refs_sha = J.sha256(pathlib.Path(refs_manifest).read_bytes()) if refs_manifest else None
     cl = ([f"--group-size {group_size}"] + (["--validate-refs"] if validate_refs else []) + (["--build-refs"] if build_refs_on_host else []))
-    subs = {"__REFS_SHA__": f"--refs-manifest-sha256 {refs_sha}" if refs_sha else "", "__CRASHLOOP__": " ".join(cl),
+    subs = {"__POST__": post or ":", "__REFS_SHA__": f"--refs-manifest-sha256 {refs_sha}" if refs_sha else "", "__CRASHLOOP__": " ".join(cl),
             "__PACK__": pack_id, "__ROUND__": round_id, "__OWNER__": owner, "__N_ITEMS__": str(len(pack_items)),
             "__SHARDS__": str(shards), "__JUDGE_SHA__": sha, "__COMMIT__": commit, "__TIMEOUT__": str(timeout), "__RESULTS__": results}
     sh = RUN_SH
