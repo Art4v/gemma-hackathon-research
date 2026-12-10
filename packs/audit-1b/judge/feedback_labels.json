@@ -1,0 +1,152 @@
+{
+ "status": "PENDING HRUDAY APPROVAL (rule D6: feedback text in repair turns must be written or approved by a person)",
+ "note": "Fixed text that judge v2 puts in front of raw compiler and runtime messages. Entries with origin 'v1' are copied word for word from judge v1 (oracle/tpu_oracle.py at oracle_sha c9a07d9298a1, or curation/lower_filter.py). Entries with origin 'v2-draft' were drafted by a Claude agent as placeholders, to be rewritten or approved by a person before any of their text reaches a training row. Who writes or approves this file is still open (SPEC_CHANGES 2026-12-09 item 5). Templates use Python str.format fields in braces; the judge fills them with numbers, sizes and raw messages, never with other prose.",
+ "labels": {
+  "compile": {
+   "text": "compile error",
+   "origin": "v1"
+  },
+  "vmem": {
+   "text": "VMEM out of memory",
+   "origin": "v1"
+  },
+  "mosaic": {
+   "text": "Mosaic compile error",
+   "origin": "v1"
+  },
+  "harness_oom": {
+   "text": "harness error (HBM out of memory or the reference failed), not the kernel",
+   "origin": "v1"
+  },
+  "timeout": {
+   "text": "timeout",
+   "origin": "v1"
+  },
+  "runtime": {
+   "text": "runtime error",
+   "origin": "v1"
+  },
+  "cpu_lowering": {
+   "text": "compile error (TPU lowering, checked on a CPU host)",
+   "origin": "v1 (curation/lower_filter.py feedback_text)"
+  },
+  "vmem_estimate": {
+   "text": "VMEM out of memory (estimated on a CPU host)",
+   "origin": "v2-draft"
+  },
+  "tpu_compile": {
+   "text": "compile error (TPU v6e compile, checked on a host without a TPU)",
+   "origin": "v2-draft"
+  },
+  "interpret_runtime": {
+   "text": "runtime error (Pallas interpret mode on a CPU host)",
+   "origin": "v2-draft"
+  },
+  "backend_dependent": {
+   "text": "the kernel traces differently on different backends",
+   "origin": "v2-draft"
+  },
+  "refused": {
+   "text": "not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses",
+   "origin": "v2-draft"
+  },
+  "halt_victim": {
+   "text": "harness error (an earlier kernel halted the TPU core), not this kernel",
+   "origin": "v2-draft"
+  },
+  "harness_crash": {
+   "text": "harness error (the judge process crashed twice on this item)",
+   "origin": "v2-draft"
+  },
+  "alias_coverage": {
+   "text": "wrong output (an aliased output is not fully written)",
+   "origin": "v2-draft"
+  },
+  "duplicate": {
+   "text": "not run: the same kernel as an earlier candidate once names are normalised",
+   "origin": "v2-draft"
+  }
+ },
+ "templates": {
+  "timeout": {
+   "text": "{label}: no result within {timeout_s} s on the TPU",
+   "origin": "v1"
+  },
+  "not_a_kernel": {
+   "text": "not a Pallas kernel: {reason}. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops (reshape, transpose, pad, astype).",
+   "origin": "v1"
+  },
+  "wrong_head": {
+   "text": "wrong output on {n_bad} of {n} seeds; ",
+   "origin": "v1"
+  },
+  "wrong_seed_shape": {
+   "text": "seed {seed}: output shape or structure differs from the reference",
+   "origin": "v1"
+  },
+  "wrong_seed_error": {
+   "text": "seed {seed}: max error {err} of max|ref| (XLA default: {xla})",
+   "origin": "v1"
+  },
+  "correct_slow": {
+   "text": "correct but too slow: {speed}x XLA, need >= {bar}x",
+   "origin": "v1"
+  },
+  "pass": {
+   "text": "pass: {speed}x XLA",
+   "origin": "v1"
+  },
+  "correct_no_speed": {
+   "text": "correct, but the speed could not be measured",
+   "origin": "v1"
+  },
+  "too_large_for_chip": {
+   "text": "inputs too large for one v6e in this harness (3 x input bytes > HBM budget); not the kernel's fault",
+   "origin": "v1"
+  },
+  "at_size": {
+   "text": "at {size} ({dims}): ",
+   "origin": "v2-draft"
+  },
+  "seed_variant": {
+   "text": "{variant} inputs, ",
+   "origin": "v2-draft"
+  },
+  "nonfinite": {
+   "text": " (non-finite output where the reference is finite)",
+   "origin": "v2-draft"
+  },
+  "vmem_estimate": {
+   "text": "{label}: block buffers {total_bytes} bytes (2 x blocks + scratch) over the limit {limit_bytes} bytes",
+   "origin": "v2-draft"
+  },
+  "backend_dependent": {
+   "text": "{label}: the jaxpr at {size} differs between {stage_a} and {stage_b}",
+   "origin": "v2-draft"
+  },
+  "skip_jit": {
+   "text": "not a Pallas kernel: the file names _skip_jit",
+   "origin": "v2-draft"
+  },
+  "correct_speed": {
+   "text": "correct: {speed}x XLA",
+   "origin": "v2-draft"
+  },
+  "donation": {
+   "text": "not a Pallas kernel: the workload donates its inputs ({detail}); buffer donation is not allowed",
+   "origin": "v2-draft"
+  },
+  "alias_coverage": {
+   "text": "{label}: aliased output {output}: {missing} of {blocks} blocks (block shape {block_shape}, array shape {array_shape}) are never written by the grid",
+   "origin": "v2-draft"
+  },
+  "duplicate": {
+   "text": "{label} ({of})",
+   "origin": "v2-draft"
+  },
+  "speed_not_counted": {
+   "text": "; speed not counted: {why}",
+   "origin": "v2-draft"
+  }
+ }
+}
