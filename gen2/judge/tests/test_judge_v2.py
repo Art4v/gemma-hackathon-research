@@ -36,7 +36,8 @@ class Copies(unittest.TestCase):
 class Labels(unittest.TestCase):
     def test_pending_status_and_origins(self):
         d = json.loads((JUDGE / "feedback_labels.json").read_text())
-        self.assertTrue(d["status"].startswith("PENDING HRUDAY APPROVAL (rule D6"))
+        # pending until a person approves it (D6); approved by Hruday on 2026-12-10 (commit 0a2bbcc9)
+        self.assertTrue(d["status"].startswith(("PENDING HRUDAY APPROVAL (rule D6", "APPROVED by Hruday Nara (a person, rule D6)")))
         for sec in ("labels", "templates"):
             for k, v in d[sec].items():
                 self.assertIn(v["origin"].split()[0], ("v1", "v2-draft"), k)
@@ -320,6 +321,53 @@ class NoExecFilter(unittest.TestCase):
                     self.assertEqual(self._run(machine, arch, other), noexec.SECCOMP_RET_ALLOW, (machine, other))
             self.assertEqual(self._run(machine, 0x40000003, 1), noexec.SECCOMP_RET_KILL_PROCESS, machine)  # foreign arch
         self.assertEqual(self._run("x86_64", noexec.ARCH["x86_64"][0], 0x40000000 | 59), deny)  # x32 execve
+
+
+class DuplicatesInherit(unittest.TestCase):
+    """Dec 10 (Karthik's 323-item replay): a duplicate takes its original's final verdict and speed, with duplicate_of."""
+    cpu_orig = {"part": "cpu", "id": "a1", "task": "t", "decision": "accept", "verdict": "cpu_ok",
+                "correct_by_size": {"small": True, "small_awkward": True}, "checks": [], "jaxpr_fp": {}}
+    cpu_dup = {"part": "cpu", "id": "a2", "task": "t", "decision": "reject", "verdict": "duplicate", "duplicate_of": "a1", "msg": "a1"}
+    tpu = {"part": "tpu", "id": "a1", "task": "t", "verdict": "correct", "correct_by_size": {"realistic": True, "awkward": True},
+           "checks": [], "jaxpr_fp": {}, "speedup_vs_xla": 1.37, "speed_vs_xla_v1": 1.2, "speed_inputs_ok": True}
+
+    def test_combine_inherits(self):
+        final = J.inherit_duplicates({"a1": J.combine(self.cpu_orig, self.tpu), "a2": J.combine(self.cpu_dup, None)})
+        d = J.contract(final["a2"])
+        self.assertEqual((d["id"], d["verdict"], d["correct"], d["speedup"], d["duplicate_of"], d["inherited"]),
+                         ("a2", "correct", True, 1.37, "a1", True))
+        self.assertTrue(d["pass_0p7"])
+        self.assertEqual(J.contract(final["a1"])["speedup"], 1.37)
+
+    def test_original_elsewhere_stays_pending(self):
+        final = J.inherit_duplicates({"a2": J.combine(self.cpu_dup, None)})
+        self.assertEqual((final["a2"]["verdict"], J.contract(final["a2"])["correct"]), ("duplicate", None))
+
+    def test_two_identical_candidates_through_pack_and_collect(self):
+        """Two identical candidates: the CPU half marks the second duplicate, only the first is packed and judged correct on
+        the chip; collect_v2 gives the duplicate the original's verdict and speed in verdicts/ and final/."""
+        with tempfile.TemporaryDirectory() as d:
+            code = (AUDIT / "kernels/rmsnorm/correct_padded.py").read_text()
+            rows = [{"id": i, "task": "rmsnorm", "task_path": str(AUDIT / "tasks/rmsnorm.py"), "sizes_path": str(AUDIT / "tasks/rmsnorm.sizes.json"),
+                     "code": code} for i in ("k1", "k2")]
+            ip = pathlib.Path(d) / "items.jsonl"
+            ip.write_text("".join(json.dumps(r) + "\n" for r in rows))
+            items = J.load_items(ip)
+            self.assertEqual(J.dedup(items), {"k2": "k1"})
+            cpu = [{**self.cpu_orig, "id": "k1", "task": "rmsnorm"},
+                   {**self.cpu_dup, "id": "k2", "task": "rmsnorm", "duplicate_of": "k1", "msg": "k1"}]
+            pack = pathlib.Path(d) / "pack"
+            m = make_pack_v2.build(items, pack, round_id="r1", pack_id="r1-p000", owner="t", cpu_rows=cpu)
+            self.assertEqual([i["id"] for i in m["items"]], ["k1"])
+            (pack / "shards").mkdir()
+            (pack / "shards/0of1.jsonl").write_text(json.dumps({**self.tpu, "id": "k1", "task": "rmsnorm", "judge_sha": m["judge_sha"]}) + "\n")
+            with self.assertRaises(SystemExit) as ex:
+                collect_v2.main([str(pack)])
+            self.assertEqual(ex.exception.code, 0)
+            for sub in ("verdicts", "final"):
+                got = {r["id"]: r for r in (json.loads(l) for l in (pack / sub / "r1-p000.jsonl").read_text().splitlines())}
+                self.assertEqual((got["k2"]["verdict"], got["k2"]["correct"], got["k2"]["speedup"], got["k2"]["duplicate_of"]),
+                                 ("correct", True, 1.37, "k1"), sub)
 
 
 class Memory(unittest.TestCase):

@@ -87,7 +87,9 @@ Verdict row: one JSON object per candidate per half. The fields the Kimi runner'
   stage                 the half: "cpu" | "tpu" | "final" (where it was decided is decided_at)
   verdict               cpu: cpu_ok | cpu_undecided | a reject class; tpu: correct | a failure class; final: either.
                         classes: not_a_kernel, compile, vmem, mosaic, runtime, timeout, wrong, backend_dependent, refused;
-                        duplicate (dedup_of names the original; not run);
+                        duplicate (CPU row: duplicate_of names the original; not run). In final rows (combine,
+                        collect_v2) a duplicate INHERITS its original's verdict, correct, pass and speeds, with
+                        duplicate_of and inherited: true, so repeats count like originals in solve rates and rewards;
                         not the kernel's fault: harness_oom, harness_crash, halt_victim (never counted), too_large_for_chip.
   correct               true | false | null (null: undecided or not the kernel's fault), at every size that half judged
   speedup               primary speedup vs XLA (= speedup_vs_xla); speedup_median20 = speed_vs_xla_v1; pass_0p7 = pass
@@ -503,6 +505,33 @@ def contract(row: dict) -> dict:
     return out
 
 
+INHERITED = ("verdict", "correct", "correct_by_size", "pass", "speedup_vs_xla", "speed_vs_xla_v1", "t_kernel_s", "t_xla_s",
+             "t_kernel_p10_s", "t_kernel_p90_s", "t_xla_p10_s", "t_xla_p90_s", "speed_dtype", "speed_inputs_ok", "timing_method",
+             "jaxbench", "feedback", "decided_at", "size", "error", "msg", "pallas_share", "fresh_process_timing", "speed_gated_by",
+             "speed_ungated", "decision")
+
+
+def inherit(dup: dict, original: dict) -> dict:
+    """A duplicate (the same kernel as an earlier candidate of the same task once names are normalised) takes the original's final
+    verdict, correctness and speed, so solve rates and RS/GRPO rewards count a repeat exactly as its original (Dec 10, after
+    Karthik's 323-item replay: 18 rejects-before-interpret were all such repeats). Its own identity stays; duplicate_of points at
+    the original and inherited_from_part says which half's row it copied."""
+    out = {**dup, **{k: original[k] for k in INHERITED if k in original}}
+    out.update(duplicate_of=dup.get("duplicate_of") or dup.get("msg"), inherited=True, inherited_from_part=original.get("part"))
+    return out
+
+
+def inherit_duplicates(rows: dict) -> dict:
+    """{id: final row} -> the same with every duplicate whose original is present replaced by inherit(); a duplicate whose
+    original is not here (an earlier batch, given by --seen) keeps verdict duplicate and correct null until it is."""
+    out = dict(rows)
+    for i, r in rows.items():
+        of = r.get("duplicate_of") or (r.get("msg") if r.get("verdict") == "duplicate" else None)
+        if r.get("verdict") == "duplicate" and of in rows and rows[of].get("verdict") != "duplicate":
+            out[i] = inherit(r, rows[of])
+    return out
+
+
 # ---- items ----
 
 def _text(row: dict, key: str, base: pathlib.Path):
@@ -578,6 +607,8 @@ def cpu_one(item: dict, a) -> dict:
            "sizes_sha256": sha256(json.dumps(item["sizes"], sort_keys=True)), "do_not_train": DO_NOT_TRAIN in item["code"],
            "seeds": seeds, "labels_status": LABELS_STATUS}
     st = {"screen": {"verdict": "duplicate", "of": item["dedup_of"]} if item.get("dedup_of") else screen_row(item["code"])}
+    if item.get("dedup_of"):
+        row["duplicate_of"] = item["dedup_of"]
     try:
         row["norm_hash"] = norm_hash(item["code"])
     except SyntaxError:
@@ -667,9 +698,10 @@ def cmd_combine(a) -> None:
     for r in read_rows(a.tpu):
         if r.get("part") == "tpu" and r.get("verdict") != "halt_victim":
             tpu[r["id"]] = r  # the last row of an id wins (a re-run in a fresh process comes later)
+    final = inherit_duplicates({i: combine(cpu.get(i), tpu.get(i)) for i in sorted(set(cpu) | set(tpu))})
     with open(a.out, "w") as f:
-        for i in sorted(set(cpu) | set(tpu)):
-            f.write(json.dumps(contract(combine(cpu.get(i), tpu.get(i)))) + "\n")
+        for i in sorted(final):
+            f.write(json.dumps(contract(final[i])) + "\n")
 
 
 def _cpu_flags(p) -> None:

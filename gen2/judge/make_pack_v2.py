@@ -14,7 +14,7 @@ Nothing here pushes.
 OUT_DIR gets:
   judge/          judge_v2's files copied verbatim (judge_sha hashes judge_v2.JUDGE_FILES in order), crashloop_v2.py, collect_v2.py
   pack.json       {"round", "pack_id", "tasks": {task: {"code", "sizes"}}, "items": [{id, task, code, sizes_to_check}]}
-  cpu_rows.jsonl  the CPU rows of these items, when given
+  cpu_rows.jsonl  the CPU rows of these items, when given, plus those of their duplicates (which inherit at collect)
   run.sh          checks every file against MANIFEST.json, the VM's security (v1's checks), pins JAX, then crashloop_v2.py
   MANIFEST.json   round, pack_id, owner, judge_sha, judge_commit, n_items, shards, timeout, results_branch, the sha256 of every
                   file, and per item its code, task module and sizes sha256 and its CPU decision
@@ -159,7 +159,9 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
         shutil.copyfile(src, out / rel)
     (out / "pack.json").write_text(json.dumps({"round": round_id, "pack_id": pack_id, "tasks": tasks, "items": pack_items}))
     if cpu:
-        (out / "cpu_rows.jsonl").write_text("".join(json.dumps(c) + "\n" for _, c in chosen if c))
+        packed = {it["id"] for it, _ in chosen}
+        dups = [r for r in cpu.values() if r.get("verdict") == "duplicate" and r.get("duplicate_of") in packed]  # inherit at collect
+        (out / "cpu_rows.jsonl").write_text("".join(json.dumps(c) + "\n" for _, c in chosen if c) + "".join(json.dumps(r) + "\n" for r in dups))
     sha, commit = J.judge_sha(out / "judge"), J.judge_commit()
     results = f"oracle-results/gen2-{round_id}"
     refs_sha = J.sha256(pathlib.Path(refs_manifest).read_bytes()) if refs_manifest else None

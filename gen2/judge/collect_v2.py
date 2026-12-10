@@ -5,7 +5,8 @@
 Rows are read from shards/*.jsonl (never only results/: a process that judged everything and was then killed leaves its rows only
 there, crashloop.py's Nov 11 lesson). Per id: halt_victim rows never count; a row from an alone re-run (shards/alone.jsonl, written
 by crashloop_v2.py) overrides the shard rows; otherwise the last row wins. Valid: every manifest item has exactly one resolved row,
-every row carries the manifest's judge_sha. oracle_v3's speed checks are applied here (judge_v2.gate_speed: pallas_share from
+every row carries the manifest's judge_sha. Duplicates whose CPU rows are in cpu_rows.jsonl inherit their original's
+verdict and speed (judge_v2.inherit) in verdicts/ and final/. oracle_v3's speed checks are applied here (judge_v2.gate_speed: pallas_share from
 the row, fresh_process_timing against shards/fresh.jsonl). verdicts/ gets the TPU rows (what the Kimi runner's adapter reads); final/ gets the
 combined CPU + TPU rows when the pack carries cpu_rows.jsonl. Pure: no JAX.
 """
@@ -115,13 +116,20 @@ def main(argv=None) -> None:
     m = json.loads((pack / "MANIFEST.json").read_text())
     (pack / "verdicts").mkdir(exist_ok=True)
     name = m["pack_id"]
-    (pack / "verdicts" / f"{name}.jsonl").write_text("".join(json.dumps(J.contract(r)) + "\n" for r in rows))
     cpu_path = pack / "cpu_rows.jsonl"
-    if cpu_path.exists():
-        cpu = {r["id"]: r for r in _rows(cpu_path)}
+    cpu = {r["id"]: r for r in _rows(cpu_path)} if cpu_path.exists() else {}
+    # duplicates of packed candidates (make_pack_v2 puts their CPU rows in cpu_rows.jsonl) inherit the original's verdict and
+    # speed: in verdicts/ (the TPU rows the Kimi runner reads) and in final/
+    by_id = {r["id"]: r for r in rows}
+    dups = [r for r in cpu.values() if r.get("verdict") == "duplicate" and r.get("duplicate_of") in by_id]
+    tpu_rows = rows + [J.inherit({**d, "part": "tpu"}, by_id[d["duplicate_of"]]) for d in dups]
+    (pack / "verdicts" / f"{name}.jsonl").write_text("".join(json.dumps(J.contract(r)) + "\n" for r in tpu_rows))
+    if cpu:
+        final = {r["id"]: J.combine(cpu.get(r["id"]), r) for r in rows}
+        final.update({d["id"]: {**d, "part": "final"} for d in dups})
+        final = J.inherit_duplicates(final)
         (pack / "final").mkdir(exist_ok=True)
-        (pack / "final" / f"{name}.jsonl").write_text(
-            "".join(json.dumps(J.contract(J.combine(cpu.get(r["id"]), r))) + "\n" for r in rows))
+        (pack / "final" / f"{name}.jsonl").write_text("".join(json.dumps(J.contract(final[i])) + "\n" for i in sorted(final)))
     (pack / "summary.json").write_text(json.dumps(s, indent=1) + "\n")
     print(json.dumps(s, indent=1))
     sys.exit(0 if s["valid"] else 1)
