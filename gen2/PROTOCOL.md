@@ -17,8 +17,8 @@ adapter, on the same stack and prompt. No decision about data, training or decod
 
 | Set | Use | Contents |
 |---|---|---|
-| Practice, in-distribution (100) | every development decision | family-matched to the training pool (SPEC_CHANGES 18-23) |
-| Practice, out-of-distribution (20) | reported only, never used to choose | SPEC section 6 |
+| Practice, in-distribution (100) | every development decision | family-matched to the training pool where possible (below) |
+| Practice, out-of-distribution (15) | reported only, never used to choose | conv3d 10, ragged attention 5 |
 | JAXBench | test, scored once per final model | primary 58, S-p 25, rest descriptive (below) |
 | External | test, scored once per final model | MultiKernelBench, ported to JAX, eval-only (below) |
 
@@ -34,6 +34,16 @@ adapter, on the same stack and prompt. No decision about data, training or decod
   split by tag. The numbers are MultiKernelBench tasks under judge v2, not comparable to its published Pallas results.
 - Practice set: excludes JAXBench- and MKB-tagged, `high_similarity` and `eval_only` tasks. Thin matmul and batched_matmul
   slots are filled with Kimi-authored tasks whose fusion classes lie outside JAXBench's and MultiKernelBench's.
+- Practice split as drawn (2026-12-10, `gen2/ports` @ `4ab68757`, overlap rule sha256 `ed0d64f7...`): in-distribution
+  reduction_norm 28, matmul_epilogue 20, conv 15, batched_matmul 11, gather_scatter 10, attention 7, other 4, quant 3,
+  scan_ssm 2; 32 Kimi-authored, 83 KernelBook (both slices). Two deviations from the plan:
+  - elementwise_fused has no practice tasks. Its only fusion class, `(ew)`, is MKB-tagged, so its 11 slots went mostly
+    to reduction_norm. Practice therefore says nothing about elementwise_fused, which is 12% of the training pool
+    (203 of 1,655); the paper states this.
+  - matmul_epilogue is 1 slot short (authoring reached 15 of 18 Kimi tasks before the deadline), and the OOD slice has
+    15 tasks, not 20.
+  19 training neighbours of practice and OOD tasks were removed. Training pool: 1,655 tasks (KernelBook 1,533,
+  Kimi-authored 122). External set: MultiKernelBench frozen at 248 tasks (`gen2/eval_tasks/mkb/LIST.json`).
 - Every eval row records the adapter sha256, this file's commit and the judge sha. The paper reports how many practice-set
   evaluations were run.
 
@@ -168,9 +178,15 @@ Each of these makes a result invalid, or reportable only with the caveat stated 
    is inaccurate for long reductions (`cumsum/correct_padded` is correct under the strict column but fails upstream at
    every size), so the primary JAXBench column can reject correct long-reduction kernels; the strict column is reported
    next to it.
-4. Gate G2, on new gen-2 kernels with bf16 chip labels. Deviceless-compile false rejects must stay near zero (G1, on f32
-   gen-1 labels: 0 of 114). CPU-accept precision of at least 0.90 additionally lets generation rounds skip the chip (G1:
-   89/89, Wilson lower bound 0.959). Test and practice scoring never skip it.
+4. Gate G2, on new gen-2 kernels with bf16 chip labels: the kernel-pilot pack (about 40 training tasks, N = 2, up to
+   3 rounds) run on the chip at the frozen judge. Every CPU-accepted and every deviceless-rejected kernel goes to the chip.
+   Pass rules, fixed before the pack runs:
+   - deviceless compile: every false reject (rejected without a chip, compiles on the chip) is inspected; the stage stays
+     final only if false rejects are at most 2% of the kernels it judged and none shares a cause with another;
+   - CPU-accept precision (correct on the chip / CPU-accepted): at least 0.90 on at least 50 CPU-accepted kernels, with
+     the Wilson 95% interval reported. Below 50, the pilot is extended or the chip stays in the loop. Only a pass lets
+     generation rounds skip the chip (G1, f32 gen-1 labels: 89/89, Wilson lower bound 0.959; deviceless 0 of 114 false
+     rejects). Test and practice scoring never skip it.
 5. Whether `ft_26b` is added.
 
 ## Amendments
