@@ -1,0 +1,11 @@
+{"started": "cumsum/correct_padded/t0", "pid": 11763, "t": 1796891661.5180438}
+{"started": "matmul_epilogue/correct_padded/t0", "pid": 12200, "t": 1796891667.4839664}
+{"started": "rmsnorm/correct_cdiv/t0", "pid": 12643, "t": 1796891677.518639}
+{"started": "rmsnorm/correct_cdiv_alias/t0", "pid": 13078, "t": 1796891685.4918404}
+{"started": "rmsnorm/correct_padded/t0", "pid": 13515, "t": 1796891693.5113604}
+{"started": "rmsnorm/m_eps_big/t0", "pid": 13956, "t": 1796891701.5075207}
+{"started": "row_softmax/correct_cdiv/t0", "pid": 14392, "t": 1796891709.5169005}
+{"started": "row_softmax/correct_cdiv_alias/t0", "pid": 14828, "t": 1796891719.4866412}
+{"started": "row_softmax/correct_padded/t0", "pid": 15263, "t": 1796891729.5081816}
+{"started": "row_softmax/m_eps_denominator/t0", "pid": 15700, "t": 1796891739.510313}
+{"started": "row_softmax/wrong_acc_dtype/t0", "pid": 16136, "t": 1796891749.5187736}

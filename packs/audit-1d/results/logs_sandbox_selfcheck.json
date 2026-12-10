@@ -1,0 +1,23 @@
+{
+ "sandbox": "bwrap",
+ "ok": true,
+ "required_blocked": [
+  "metadata",
+  "internet",
+  "read_home",
+  "write_home",
+  "exec"
+ ],
+ "probe": {
+  "noexec": "seccomp: execve and execveat denied (x86_64)",
+  "metadata": "blocked: OSError",
+  "internet": "blocked: OSError",
+  "read_home": "blocked: FileNotFoundError",
+  "write_home": "blocked: FileNotFoundError",
+  "exec": "blocked: PermissionError"
+ },
+ "end": "exit",
+ "rc": 0,
+ "wall_s": 0.13,
+ "peak_rss_gb": 0.0
+}

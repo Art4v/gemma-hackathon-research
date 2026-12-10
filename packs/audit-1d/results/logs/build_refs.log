@@ -1,0 +1,9 @@
+cumsum realistic {'wall_s': 2.82, 'legal': {'own': True, 'shifted': True, 'edge': True}}
+cumsum awkward {'wall_s': 2.77, 'legal': {'own': True, 'shifted': True, 'edge': True}}
+matmul_epilogue realistic {'wall_s': 8.01, 'legal': {'own': True, 'shifted': True, 'edge': True}}
+matmul_epilogue awkward {'wall_s': 8.51, 'legal': {'own': True, 'shifted': True, 'edge': True}}
+rmsnorm realistic {'wall_s': 6.01, 'legal': {'own': True, 'shifted': True, 'edge': True}}
+rmsnorm awkward {'wall_s': 5.85, 'legal': {'own': True, 'shifted': True, 'edge': True}}
+row_softmax realistic three float32 answers are 1.6 GB > 1.0 GB: chip computes
+row_softmax awkward three float32 answers are 1.6 GB > 1.0 GB: chip computes
+/home/oracle/jobs/audit-1d/refs/refs_manifest.json: 36 files; sha256 434e1cb62d3946d71f66e6519a95eac0e2854e4cdd144453667aeb17f7d4b83e

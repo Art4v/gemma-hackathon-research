@@ -1,0 +1,22 @@
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 11763, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+cumsum/correct_padded/t0 0.0068933549999883326  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 12200, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+matmul_epilogue/correct_padded/t0 0.04923597550003933  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 12643, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/correct_cdiv/t0 0.0010922150000283182  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 13078, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/correct_cdiv_alias/t0 0.001238755000031233  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 13515, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/correct_padded/t0 0.0010859899999786649  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 13956, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/m_eps_big/t0 0.0010941499999717053  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 14392, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/correct_cdiv/t0 0.002180899999984831  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 14828, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/correct_cdiv_alias/t0 0.002512284999966141  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 15263, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/correct_padded/t0 0.0021784199998364784  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 15700, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/m_eps_denominator/t0 0.0021847250000064378  
+{"meta": true, "part": "tpu", "judge_sha": "ba03c6109840", "judge_commit": "e4725c4f", "round": "audit-1d", "pid": 16136, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/wrong_acc_dtype/t0 0.0021931750000021566  

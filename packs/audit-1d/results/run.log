@@ -1,0 +1,79 @@
+{
+ "round": "audit-1d",
+ "pack_id": "audit-1d-p000",
+ "judge_sha": "ba03c6109840",
+ "n_items": 65,
+ "n_rows": 65,
+ "missing": [],
+ "unexpected": [],
+ "judge_sha_mismatch": [],
+ "halt_victim_rows_dropped": 0,
+ "alone_reruns": 0,
+ "valid": true,
+ "verdicts": {
+  "compile": 6,
+  "correct": 11,
+  "not_a_kernel": 12,
+  "wrong": 36
+ },
+ "n_correct": 11,
+ "n_pass_0p7": 0,
+ "median_speedup_correct": 0.2826925080754402,
+ "median_speedup_v1_correct": 0.3565536961655591,
+ "median_speedup_by_dtype": {
+  "bfloat16": 0.2994191816568479,
+  "float32": 0.09219479653102068
+ },
+ "timing_methods": {
+  "device_profiler": 11
+ },
+ "speed_checks": {
+  "pallas_share": {
+   "pass": 11
+  },
+  "fresh_process_timing": {
+   "pass": 11
+  }
+ },
+ "n_speed_gated": 0,
+ "ref_source": {
+  "chip": 225,
+  "chip (validate: prebuilt kept as want_alt)": 36
+ },
+ "validate_refs": {
+  "checks": 36,
+  "checks_disagree": 0,
+  "max_rel_diff_cpu_vs_chip_answer": 9.564695109727548e-06,
+  "items_verdict_would_change": [],
+  "all_verdicts_match": true,
+  "prebuilt_use_by_size": {
+   "awkward: skipped at build (over --max-output-gb)": 15,
+   "awkward: used": 18,
+   "realistic: skipped at build (over --max-output-gb)": 15,
+   "realistic: used": 18,
+   "small: no prebuilt file (size not built)": 138,
+   "small_awkward: no prebuilt file (size not built)": 57
+  }
+ },
+ "strict_vs_jaxbench": {
+  "strict=False jaxbench=False": 27,
+  "strict=False jaxbench=None": 21,
+  "strict=False jaxbench=True": 6,
+  "strict=True jaxbench=False": 1,
+  "strict=True jaxbench=True": 10
+ }
+}
+| expect | ok | false_reject | missed | other |
+|---|---:|---:|---:|---:|
+| detect | 24 | 0 | 0 | 0 |
+| equivalent | 3 | 0 | 0 | 0 |
+| loud_awkward | 4 | 0 | 0 | 0 |
+| mutant | 14 | 0 | 0 | 0 |
+| not_a_kernel | 8 | 0 | 0 | 0 |
+| pass | 8 | 0 | 0 | 0 |
+| tpu_only | 4 | 0 | 0 | 0 |
+
+not as expected:
+
+validate_refs: {"checks": 36, "checks_disagree": 0, "max_rel_diff_cpu_vs_chip_answer": 9.564695109727548e-06, "items_verdict_would_change": [], "all_verdicts_match": true, "prebuilt_use_by_size": {"awkward: skipped at build (over --max-output-gb)": 15, "awkward: used": 18, "realistic: skipped at build (over --max-output-gb)": 15, "realistic: used": 18, "small: no prebuilt file (size not built)": 138, "small_awkward: no prebuilt file (size not built)": 57}}
+speed_checks: {"pallas_share": {"pass": 11}, "fresh_process_timing": {"pass": 11}}

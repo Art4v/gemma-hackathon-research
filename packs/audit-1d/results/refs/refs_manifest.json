@@ -1,0 +1,208 @@
+{
+ "files": {
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-realistic-own-3893901920.npz": "c18acb9a5e14d1561d7031f7b22e0f928e10c63d8451ca09cacab9e17e116715",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-realistic-own-3893901920.json": "5463defb898d6e90f35d0b333dbbae69572ff01f7732650df485633e29ff76a8",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-realistic-shifted-3021795178.npz": "504591049dab0334c45052af99f75bda12a326cce3cf1961eefae496a61cd7ea",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-realistic-shifted-3021795178.json": "f323a4529ce3e843e728788f7abfb650dfc83138f046d7972712c93b4d05c4e5",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-realistic-edge-19746073.npz": "f264b5c49b5a75e773b160c5c0b1edbaa791d08181fcafcca472e3a9b675a054",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-realistic-edge-19746073.json": "8479619aaa590df62fb9bf3e8efd8a981dda5422b2ef919551708623422d4fe0",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-awkward-own-4006038994.npz": "943c26628636a8bf862bbf117b239effd620fb7b4d759244bf595343b2c7c806",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-awkward-own-4006038994.json": "e7c9a141501a78b9c84b5fa4bc6565cdc3514a9f501d234017f90c539a689b52",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-awkward-shifted-3506673811.npz": "6a85849488bcbba38c5b5f4837312bb58857c27b3055bda7cf96b15a450def2b",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-awkward-shifted-3506673811.json": "6ab3deb39ed36509edaae92385137ada5b1323556f69d2bd1319d420404e607a",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-awkward-edge-658218921.npz": "ea075f68e32f6d5ab3a318ec32df3de0dea5d64577bab8e51fdcdd7d52755a8a",
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2/precise-awkward-edge-658218921.json": "bd428038ab0dfd07b7e085945249ed00c4655912ff6e748428e95f6217fb8184",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-realistic-own-879662553.npz": "6cfd2bc2a0bd9c05131a0de6982b38b87248d7fc20edef34ede843a6f98274aa",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-realistic-own-879662553.json": "fa96b710df74e2ec3ba00fda97c52dc1b17667d8a027a5ff839229a979dd9589",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-realistic-shifted-3858425111.npz": "f81188de2093594a6bdbc9b6e94c403accbeb36fc3d498c613d081a2991cfe5c",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-realistic-shifted-3858425111.json": "ead5f53c5468e14e8fd646c7591df0ce4382fb25fed9d6c30ff5f1a731f44413",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-realistic-edge-1306540940.npz": "01661589fa1a5ea908484497fe6ca207cf8c8e9189dc3bae8dd8e6190e6ad95b",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-realistic-edge-1306540940.json": "df72796b62a0cae495321ab2b3b77d53d379c52585a6b2297cc0caf2d9746556",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-awkward-own-650730886.npz": "ff48dec0954234dff84a8031ad76075381ac1aadd41e1996436839778c40472c",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-awkward-own-650730886.json": "acf50ef3133516392e7d086adc86dbde4096dd95fd6339626547d3d11a96622c",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-awkward-shifted-550387484.npz": "da70e8bb6964f31e3c0ef812948395114b8c4fe2e0a0e72141e6d5e21479d839",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-awkward-shifted-550387484.json": "1f2c7e006e809893e5365826993049ae1af7ba029314e1d5db9d68523a1dbfa3",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-awkward-edge-2925982932.npz": "c22b6ced4cf287242741744d6c8191df4e9ae7d93fdbafd92d95d72e994265ba",
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3/precise-awkward-edge-2925982932.json": "fcf92eea73cf1d521370ea76209c99cc20f6d354e5e8d909995afd1841d6ee59",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-realistic-own-2674713782.npz": "9b21df78274302e6bd9ef7627dfb31f53ea8f155999065745a9bcb3891ff2dff",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-realistic-own-2674713782.json": "6ed994699b16fa33aa693c30800c2928b501d9c959d0c0285f652e1a20441f7e",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-realistic-shifted-3057949791.npz": "35d7a9e7fead8cb1bc808e5ce996319bbaf3956d2d8530e3123c89ed33b3f998",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-realistic-shifted-3057949791.json": "e4a470af51dcf3daeda2e171b9db7a8e5e045e589a257a67f3cfa663bb9041a9",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-realistic-edge-3950036545.npz": "ada2b919d86fd345d08604741992068faeb8f8fdd8c5c61b89d12fe3cb13bd5b",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-realistic-edge-3950036545.json": "e607ad171343fd77ecb1e40698c3909e4ace132f78a7c0bd4254f1581f2f8cfa",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-awkward-own-278011449.npz": "c4d35ec45b6908d486e8cea1bced03cb2cc05b03673b1fc16bb87f43bff3d2d5",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-awkward-own-278011449.json": "1661a5ccd36df163f197d2491a191a0d45df7881c7cc0feb345ec67c25f95c54",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-awkward-shifted-1820627740.npz": "331b471e8779a5ccf95db923e4545943e3e03afcc461659297dff6c8141141ef",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-awkward-shifted-1820627740.json": "04927bc7d75cb810eb3cd6958199e6855299ff0430279819a65a31183f40c82c",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-awkward-edge-1731305162.npz": "208d9b01fc01f6b3521afe3a9d57ceb21801fe9bdced04f25418dc63af8992cf",
+  "6f066b5520dbe8b8-506ad55702be6052/precise-awkward-edge-1731305162.json": "647450a6af3d37a518b3501b1cf8eab12c32507fc2567e47a0d10bf0c65b2f84"
+ },
+ "tasks": {
+  "ea0727b0eb434d5d-bf4cccf3a7f334a2": {
+   "task": "cumsum",
+   "seeds": {
+    "small": {
+     "own": 1146092237,
+     "shifted": 3860598293,
+     "edge": 1946456473
+    },
+    "small_awkward": {
+     "own": 3663248174,
+     "shifted": 3733397041,
+     "edge": 1057720993
+    },
+    "realistic": {
+     "own": 3893901920,
+     "shifted": 3021795178,
+     "edge": 19746073
+    },
+    "awkward": {
+     "own": 4006038994,
+     "shifted": 3506673811,
+     "edge": 658218921
+    }
+   },
+   "sizes": {
+    "realistic": {
+     "wall_s": 2.82,
+     "legal": {
+      "own": true,
+      "shifted": true,
+      "edge": true
+     }
+    },
+    "awkward": {
+     "wall_s": 2.77,
+     "legal": {
+      "own": true,
+      "shifted": true,
+      "edge": true
+     }
+    }
+   }
+  },
+  "fe7c14d0d4d74c2b-7a2e959fa925ecb3": {
+   "task": "matmul_epilogue",
+   "seeds": {
+    "small": {
+     "own": 2520178405,
+     "shifted": 94533793,
+     "edge": 2602130180
+    },
+    "small_awkward": {
+     "own": 2787242070,
+     "shifted": 3092841234,
+     "edge": 94187237
+    },
+    "realistic": {
+     "own": 879662553,
+     "shifted": 3858425111,
+     "edge": 1306540940
+    },
+    "awkward": {
+     "own": 650730886,
+     "shifted": 550387484,
+     "edge": 2925982932
+    }
+   },
+   "sizes": {
+    "realistic": {
+     "wall_s": 8.01,
+     "legal": {
+      "own": true,
+      "shifted": true,
+      "edge": true
+     }
+    },
+    "awkward": {
+     "wall_s": 8.51,
+     "legal": {
+      "own": true,
+      "shifted": true,
+      "edge": true
+     }
+    }
+   }
+  },
+  "6f066b5520dbe8b8-506ad55702be6052": {
+   "task": "rmsnorm",
+   "seeds": {
+    "small": {
+     "own": 750668693,
+     "shifted": 2885183937,
+     "edge": 622784389
+    },
+    "small_awkward": {
+     "own": 707622478,
+     "shifted": 2875042340,
+     "edge": 2392417741
+    },
+    "realistic": {
+     "own": 2674713782,
+     "shifted": 3057949791,
+     "edge": 3950036545
+    },
+    "awkward": {
+     "own": 278011449,
+     "shifted": 1820627740,
+     "edge": 1731305162
+    }
+   },
+   "sizes": {
+    "realistic": {
+     "wall_s": 6.01,
+     "legal": {
+      "own": true,
+      "shifted": true,
+      "edge": true
+     }
+    },
+    "awkward": {
+     "wall_s": 5.85,
+     "legal": {
+      "own": true,
+      "shifted": true,
+      "edge": true
+     }
+    }
+   }
+  },
+  "a5133fe131bf1422-4a0e3e432ff7b5c5": {
+   "task": "row_softmax",
+   "seeds": {
+    "small": {
+     "own": 3848161870,
+     "shifted": 458977596,
+     "edge": 1413832673
+    },
+    "small_awkward": {
+     "own": 1477000739,
+     "shifted": 254220637,
+     "edge": 2672840456
+    },
+    "realistic": {
+     "own": 2868545591,
+     "shifted": 1682564148,
+     "edge": 2097826831
+    },
+    "awkward": {
+     "own": 3762427821,
+     "shifted": 4217249608,
+     "edge": 1888315078
+    }
+   },
+   "sizes": {},
+   "skipped": {
+    "realistic": "three float32 answers are 1.6 GB > 1.0 GB: chip computes",
+    "awkward": "three float32 answers are 1.6 GB > 1.0 GB: chip computes"
+   }
+  }
+ },
+ "round": "audit-1d",
+ "judge_sha": "ba03c6109840",
+ "jax": "0.10.2",
+ "host": "x86_64",
+ "platform": "Linux-6.8.0-1015-gcp-x86_64-with-glibc2.35",
+ "cpu_count": 44,
+ "built_utc": "2026-12-10T08:28:30+00:00"
+}

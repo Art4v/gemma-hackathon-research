@@ -1,0 +1,16 @@
+rmsnorm/correct_padded/t0
+rmsnorm/alias_skip_last_tile/t0
+rmsnorm/correct_cdiv/t0
+rmsnorm/correct_cdiv_alias/t0
+rmsnorm/correct_exact_tile/t0
+rmsnorm/dropped_remainder/t0
+rmsnorm/wrong_acc_dtype/t0
+rmsnorm/range_shortcut/t0
+rmsnorm/writes_nothing/t0
+rmsnorm/prefill_partial/t0
+rmsnorm/work_outside_all/t0
+rmsnorm/work_outside_partial/t0
+rmsnorm/backend_branch/t0
+rmsnorm/m_eps_big/t0
+rmsnorm/m_scale_add/t0
+rmsnorm/m_sum_not_mean/t0
