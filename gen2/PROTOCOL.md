@@ -76,7 +76,8 @@ adapter, on the same stack and prompt. No decision about data, training or decod
 
 ## 5. Judging
 
-- Judge v2 (`gen2/judge/`), frozen at a `judge_sha` filled in at merge (section 11 item 2); JAX 0.10.2; TPU v6e on-demand.
+- Judge v2 (`gen2/judge/`), frozen at `judge_sha 8da096ef3065` (`gen2/judge` @ `41248295`; section 11 item 2); JAX 0.10.2;
+  TPU v6e on-demand.
   Every row records the judge sha, this file's commit and its seeds.
 - Practice and external sets: `correct` means correct at all four sizes (SPEC section 3), under fresh own, shifted and edge
   seeds. Speed is measured at `realistic` in bf16.
@@ -90,6 +91,9 @@ adapter, on the same stack and prompt. No decision about data, training or decod
   practice scoring every CPU-accepted kernel is still judged on the chip.
 - Crash rule (gen-1): an item whose process dies is rerun alone once; a second crash records `crash`, not correct, in every
   arm.
+- Duplicates (the same kernel as an earlier candidate of the task after name normalisation) inherit their original's
+  final verdict and speed, so they count like originals in solve rates and RS/GRPO rewards. Training rows use each
+  distinct kernel once (an `inherited: true` row is never a separate SFT example).
 
 ## 6. Data
 
@@ -152,11 +156,15 @@ Each of these makes a result invalid, or reportable only with the caveat stated 
 
 1. Who writes or approves the student prompt text (D6). `feedback_labels.json` was approved unchanged by Hruday
    (`gen2/judge` @ `0a2bbcc9`).
-2. The `judge_sha` to freeze. Candidate: `ba03c6109840` (`gen2/judge` @ `e4725c4`), which scored 65/65 as expected on the
-   chip in audit-1d (`oracle-results/gen2-audit-1d`), with CPU-built references agreeing on all 36 checks.
+2. Resolved Dec 10: `judge_sha 8da096ef3065` is frozen. audit-1d ran at `ba03c6109840` and scored 65/65 as expected
+   (`oracle-results/gen2-audit-1d`, CPU-built references agreeing on all 36 checks); replay1 (`oracle-results/gen2-replay1`)
+   ran the deviceless stage at the same sha. Of the hashed files only `feedback_labels.json` (approval `status`, label
+   text unchanged) and `judge_v2.py` (duplicate inheritance) differ, so that evidence applies (`gen2/judge/SHA_NOTES.md`).
+   Any later judge change needs an amendment.
 3. Known judge limits to state in the paper: the atol + rtol rule (as upstream JAXBench) accepts bf16 accumulation when
    the error stays within tolerance, e.g. `row_softmax/wrong_acc_dtype`; `m_eps_denominator` and `m_eps_big` are
-   equivalent mutants at these sizes. Upstream JAXBench `check_correctness` compares against XLA's own bf16 output, which
+   equivalent mutants at these sizes; `rmsnorm/wrong_acc_dtype` is caught at realistic D = 4096 every time but only by
+   some seeds at the CPU's small sizes. Upstream JAXBench `check_correctness` compares against XLA's own bf16 output, which
    is inaccurate for long reductions (`cumsum/correct_padded` is correct under the strict column but fails upstream at
    every size), so the primary JAXBench column can reject correct long-reduction kernels; the strict column is reported
    next to it.
