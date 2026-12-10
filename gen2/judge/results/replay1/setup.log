@@ -1,0 +1,140 @@
++ export DEBIAN_FRONTEND=noninteractive
++ DEBIAN_FRONTEND=noninteractive
++ apt-get update -q
+Hit:1 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy InRelease
+Get:2 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates InRelease [128 kB]
+Get:3 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports InRelease [127 kB]
+Get:4 http://security.ubuntu.com/ubuntu jammy-security InRelease [129 kB]
+Get:5 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy/universe amd64 Packages [14.1 MB]
+Get:6 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy/universe Translation-en [5652 kB]
+Get:7 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy/universe amd64 c-n-f Metadata [286 kB]
+Get:8 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy/multiverse amd64 Packages [217 kB]
+Get:9 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy/multiverse Translation-en [112 kB]
+Get:10 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy/multiverse amd64 c-n-f Metadata [8372 B]
+Get:11 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages [4087 kB]
+Get:12 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/main Translation-en [597 kB]
+Get:13 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/restricted amd64 Packages [7045 kB]
+Get:14 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/restricted Translation-en [1349 kB]
+Get:15 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 Packages [1328 kB]
+Get:16 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/universe Translation-en [341 kB]
+Get:17 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/universe amd64 c-n-f Metadata [30.8 kB]
+Get:18 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 Packages [86.3 kB]
+Get:19 http://security.ubuntu.com/ubuntu jammy-security/main amd64 Packages [3829 kB]
+Get:20 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/multiverse Translation-en [16.4 kB]
+Get:21 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/multiverse amd64 c-n-f Metadata [756 B]
+Get:22 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports/main amd64 Packages [70.2 kB]
+Get:23 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports/main Translation-en [11.4 kB]
+Get:24 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports/main amd64 c-n-f Metadata [412 B]
+Get:25 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports/restricted amd64 c-n-f Metadata [116 B]
+Get:26 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports/universe amd64 Packages [30.8 kB]
+Get:27 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports/universe Translation-en [16.9 kB]
+Get:28 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports/universe amd64 c-n-f Metadata [676 B]
+Get:29 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-backports/multiverse amd64 c-n-f Metadata [116 B]
+Get:30 https://ppa.launchpadcontent.net/cloud-images/google-cloud/ubuntu jammy InRelease [18.1 kB]
+Get:31 http://security.ubuntu.com/ubuntu jammy-security/main Translation-en [532 kB]
+Get:32 http://security.ubuntu.com/ubuntu jammy-security/restricted amd64 Packages [6800 kB]
+Get:33 http://security.ubuntu.com/ubuntu jammy-security/restricted Translation-en [1303 kB]
+Get:34 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 Packages [1097 kB]
+Get:35 http://security.ubuntu.com/ubuntu jammy-security/universe Translation-en [254 kB]
+Get:36 http://security.ubuntu.com/ubuntu jammy-security/universe amd64 c-n-f Metadata [23.2 kB]
+Get:37 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 Packages [88.5 kB]
+Get:38 http://security.ubuntu.com/ubuntu jammy-security/multiverse Translation-en [13.9 kB]
+Get:39 http://security.ubuntu.com/ubuntu jammy-security/multiverse amd64 c-n-f Metadata [544 B]
+Get:40 https://ppa.launchpadcontent.net/cloud-images/google-cloud/ubuntu jammy/main amd64 Packages [1356 B]
+Get:41 https://ppa.launchpadcontent.net/cloud-images/google-cloud/ubuntu jammy/main Translation-en [524 B]
+Fetched 49.7 MB in 6s (7869 kB/s)
+Reading package lists...
++ apt-get install -y -q bubblewrap git iptables curl
+Reading package lists...
+Building dependency tree...
+Reading state information...
+curl is already the newest version (7.81.0-1ubuntu1.30).
+curl set to manually installed.
+git is already the newest version (1:2.34.1-1ubuntu1.20).
+git set to manually installed.
+iptables is already the newest version (1.8.7-1ubuntu5.2).
+iptables set to manually installed.
+The following NEW packages will be installed:
+  bubblewrap
+0 upgraded, 1 newly installed, 0 to remove and 30 not upgraded.
+Need to get 46.3 kB of archives.
+After this operation, 132 kB of additional disk space will be used.
+Get:1 http://us-central1.gce.archive.ubuntu.com/ubuntu jammy-updates/main amd64 bubblewrap amd64 0.6.1-1ubuntu0.3 [46.3 kB]
+Fetched 46.3 kB in 0s (1349 kB/s)
+Selecting previously unselected package bubblewrap.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 66910 files and directories currently installed.)
+Preparing to unpack .../bubblewrap_0.6.1-1ubuntu0.3_amd64.deb ...
+Unpacking bubblewrap (0.6.1-1ubuntu0.3) ...
+Setting up bubblewrap (0.6.1-1ubuntu0.3) ...
+Processing triggers for man-db (2.10.2-1) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
++ id oracle
++ useradd -m -s /bin/bash oracle
++ iptables -C OUTPUT -m owner --uid-owner oracle -d 169.254.169.254 -j REJECT
++ iptables -A OUTPUT -m owner --uid-owner oracle -d 169.254.169.254 -j REJECT
++ ip6tables -C OUTPUT -m owner --uid-owner oracle -d fd20:ce::254 -j REJECT
++ ip6tables -A OUTPUT -m owner --uid-owner oracle -d fd20:ce::254 -j REJECT
++ mkdir -p /opt/oracle
++ chown oracle:oracle /opt/oracle
++ curl -LsSf https://astral.sh/uv/install.sh
++ env UV_INSTALL_DIR=/usr/local/bin UV_NO_MODIFY_PATH=1 sh
+downloading uv 0.13.13 x86_64-unknown-linux-gnu
+installing to /usr/local/bin
+  uv
+  uvx
+everything's installed!
++ sudo -u oracle -H bash -euxo pipefail
++ export UV_PYTHON_INSTALL_DIR=/opt/oracle/py UV_CACHE_DIR=/opt/oracle/uvcache
++ UV_PYTHON_INSTALL_DIR=/opt/oracle/py
++ UV_CACHE_DIR=/opt/oracle/uvcache
++ cd /opt/oracle
++ uv venv -q --python 3.12 /opt/oracle/venv
++ uv pip install -q --python /opt/oracle/venv/bin/python 'jax[tpu]==0.10.2' scipy==1.18.1
++ S=/opt/oracle/scratch
++ mkdir -p /opt/oracle/scratch/src
++ git clone -q https://github.com/Art4v/gemma-hackathon-research /opt/oracle/scratch/src/repo
++ git -C /opt/oracle/scratch/src/repo fetch -q origin '+refs/tags/*:refs/tags/*' +refs/heads/gen2/judge:refs/remotes/origin/gen2/judge +refs/heads/karthik/gen2-cpu-judge:refs/remotes/origin/karthik/gen2-cpu-judge
++ git -C /opt/oracle/scratch/src/repo worktree add --detach /opt/oracle/scratch/main_snapshot 1c10e7a
+Preparing worktree (detached HEAD 1c10e7a)
+HEAD is now at 1c10e7a Merge pull request #10 from Art4v/hruday/jaxbench50
++ git -C /opt/oracle/scratch/src/repo worktree add --detach /opt/oracle/judge e4725c4
+Preparing worktree (detached HEAD e4725c4)
+HEAD is now at e4725c4 gen2/judge: packs can carry extra files and a post-run step; audit packs score themselves (audit/score_tpu.py vs cases.json)
++ git -C /opt/oracle/scratch/src/repo worktree add --detach /opt/oracle/karthik 64c2b96
+Preparing worktree (detached HEAD 64c2b96)
+HEAD is now at 64c2b96 feat(gen2): add deviceless v6e compile stage and G1 results
++ /opt/oracle/venv/bin/python -c 'import jax, jaxlib; print('\''jax'\'', jax.__version__, '\''jaxlib'\'', jaxlib.__version__)'
+jax 0.10.2 jaxlib 0.10.2
++ uv pip list --python /opt/oracle/venv/bin/python
++ grep -i -E 'jax|libtpu|numpy|scipy|ml.dtypes'
+jax                0.10.2
+jaxlib             0.10.2
+libtpu             0.0.42.1
+ml-dtypes          0.7.0
+numpy              2.5.5
+scipy              1.18.1
++ id oracle
+uid=1002(oracle) gid=1003(oracle) groups=1003(oracle)
++ iptables -S OUTPUT
+-P OUTPUT ACCEPT
+-A OUTPUT -d 169.254.169.254/32 -m owner --uid-owner 1002 -j REJECT --reject-with icmp-port-unreachable
++ ip6tables -S OUTPUT
+-P OUTPUT ACCEPT
+-A OUTPUT -d fd20:ce::254/128 -m owner --uid-owner 1002 -j REJECT --reject-with icmp6-port-unreachable
++ bwrap --version
+bubblewrap 0.6.1
++ nproc
+16
++ free -g
++ head -2
+               total        used        free      shared  buff/cache   available
+Mem:             125           0         122           0           2         123

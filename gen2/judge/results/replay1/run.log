@@ -1,0 +1,334 @@
+gemini-3.6-flash:docs/12p_RMSNorm/t0 accept cpu_ok  
+gemini-3.6-flash:docs/14p_Ragged_Dot/t0 accept cpu_ok  
+gemini-3.6-flash:docs/17p_Triangle_Multiplication/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 34013696 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemini-3.6-flash:docs/18k_Conv2D_ReLU_BiasAdd/t0 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): Scoped allocation with size 39.38M and limit 32.00M; JaxRunti
+gemini-3.6-flash:docs/19k_Matmul_Subtract_Multiply_ReLU/t0 accept cpu_ok  
+gemini-3.6-flash:docs/1p_Flash_Attention/t0 accept cpu_ok  
+gemini-3.6-flash:docs/20k_Gemm_Multiply_LeakyReLU/t0 accept cpu_ok  
+gemini-3.6-flash:docs/21k_Gemm_Divide_Sum_Scaling/t0 accept cpu_ok  
+gemini-3.6-flash:docs/23k_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp/t0 accept cpu_ok  
+gemini-3.6-flash:docs/24k_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish/t0 accept cpu_ok  
+gemini-3.6-flash:docs/26k_BMM_InstanceNorm_Sum_ResidualAdd_Multiply/t0 accept cpu_ok  
+gemini-3.6-flash:docs/27k_Matmul_Mish_Mish/t0 accept cpu_ok  
+gemini-3.6-flash:docs/29k_Matmul_Swish_Sum_GroupNorm/t0 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: i
+gemini-3.6-flash:docs/2p_GQA_Attention/t0 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: I
+gemini-3.6-flash:docs/32k_Gemm_Sigmoid_LogSumExp/t0 accept cpu_ok  
+gemini-3.6-flash:docs/33k_Conv3d_Mish_Tanh/t0 accept cpu_ok  
+gemini-3.6-flash:docs/38k_Matmul_Dropout_Softmax/t0 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): Scoped allocation with size 32.15M and limit 32.00M; JaxRunti
+gemini-3.6-flash:docs/41k_Gemm_Add_ReLU/t0 accept cpu_ok  
+gemini-3.6-flash:docs/42k_Gemm_Max_Subtract_GELU/t0 accept cpu_ok  
+gemini-3.6-flash:docs/43k_Gemm_BatchNorm_Scaling_Softmax/t0 accept cpu_ok  
+gemini-3.6-flash:docs/44k_Matmul_Divide_GELU/t0 accept cpu_ok  
+gemini-3.6-flash:docs/45k_Gemm_GroupNorm_Swish_Multiply_Swish/t0 accept cpu_ok  
+gemini-3.6-flash:docs/47k_Matmul_Add_Swish_Tanh_GELU_Hardtanh/t0 accept cpu_ok  
+gemini-3.6-flash:docs/49k_Matmul_AvgPool_GELU_Scale_Max/t0 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): Scoped allocation with size 44.45M and limit 32.00M; JaxRunti
+gemini-3.6-flash:docs/4p_Sparse_Attention/t0 accept cpu_ok  
+gemini-3.6-flash:docs/50k_Matmul_GELU_Softmax/t0 accept cpu_ok  
+gemini-3.6-flash:docs/56p_DeepSeek_V4_MHC/t0 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: i
+gemini-3.6-flash:docs/5p_Flex_Attention/t0 accept cpu_ok  
+gemini-3.6-flash:docs/6p_Paged_Attention/t0 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: E
+gemini-3.6-flash:docs/8p_GEMM/t0 accept cpu_ok  
+gemini-3.6-flash:docs/9p_SwiGLU_MLP/t0 accept cpu_ok  
+gemini-3.6-flash:docs/36k_Matmul_Sigmoid_Sum/t0 accept cpu_ok  
+gemini-3.6-flash:docs/14p_Ragged_Dot/t1 accept cpu_ok  
+gemini-3.6-flash:docs/17p_Triangle_Multiplication/t1 accept cpu_ok  
+gemini-3.6-flash:docs/18k_Conv2D_ReLU_BiasAdd/t1 accept cpu_ok  
+gemini-3.6-flash:docs/20k_Gemm_Multiply_LeakyReLU/t1 accept cpu_ok  
+gemini-3.6-flash:docs/21k_Gemm_Divide_Sum_Scaling/t1 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): Scoped allocation with size 41.11M and limit 32.00M; JaxRunti
+gemini-3.6-flash:docs/22k_Conv2d_InstanceNorm_Divide/t1 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): Scoped allocation with size 113.08M and limit 32.00M; JaxRunt
+gemini-3.6-flash:docs/23k_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp/t1 accept cpu_ok  
+gemini-3.6-flash:docs/24k_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish/t1 accept cpu_ok  
+gemini-3.6-flash:docs/26k_BMM_InstanceNorm_Sum_ResidualAdd_Multiply/t1 accept cpu_ok  
+gemini-3.6-flash:docs/27k_Matmul_Mish_Mish/t1 accept cpu_ok  
+gemini-3.6-flash:docs/30k_Matmul_Scaling_ResidualAdd/t1 accept cpu_ok  
+gemini-3.6-flash:docs/32k_Gemm_Sigmoid_LogSumExp/t1 accept cpu_ok  
+gemini-3.6-flash:docs/34k_Conv2d_Activation_BatchNorm/t1 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 74321920 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemini-3.6-flash:docs/36k_Matmul_Sigmoid_Sum/t1 accept cpu_ok  
+gemini-3.6-flash:docs/37k_Matmul_Swish_Scaling/t1 accept cpu_ok  
+gemini-3.6-flash:docs/38k_Matmul_Dropout_Softmax/t1 accept cpu_ok  
+gemini-3.6-flash:docs/39k_Conv2d_GELU_GlobalAvgPool/t1 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 33595904 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemini-3.6-flash:docs/43k_Gemm_BatchNorm_Scaling_Softmax/t1 accept cpu_ok  
+gemini-3.6-flash:docs/44k_Matmul_Divide_GELU/t1 accept cpu_ok  
+gemini-3.6-flash:docs/45k_Gemm_GroupNorm_Swish_Multiply_Swish/t1 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: i
+gemini-3.6-flash:docs/46k_Conv2d_GroupNorm_Tanh_HardSwish_ResidualAdd_LogSumExp/t1 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): Scoped allocation with size 70.76M and limit 32.00M; JaxRunti
+gemini-3.6-flash:docs/47k_Matmul_Add_Swish_Tanh_GELU_Hardtanh/t1 accept cpu_ok  
+gemini-3.6-flash:docs/48k_Matmul_BatchNorm_BiasAdd_Divide_Swish/t1 accept cpu_ok  
+gemini-3.6-flash:docs/56p_DeepSeek_V4_MHC/t1 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): Scoped allocation with size 35.34M and limit 32.00M; JaxRunti
+gemini-3.6-flash:docs/5p_Flex_Attention/t1 accept cpu_ok  
+gemini-3.6-flash:docs/64p_Linear_Softmax_Cross_Entropy/t1 accept cpu_ok  
+gemini-3.6-flash:docs/8p_GEMM/t1 accept cpu_ok  
+gemini-3.6-flash:docs/9p_SwiGLU_MLP/t1 accept cpu_ok  
+gemini-3.6-flash:docs/13p_Cross_Entropy/t2 accept cpu_ok  
+gemini-3.6-flash:docs/14p_Ragged_Dot/t2 accept cpu_ok  
+gemini-3.6-flash:docs/15p_RetNet_Retention/t2 accept cpu_ok  
+gemini-3.6-flash:docs/18k_Conv2D_ReLU_BiasAdd/t2 accept cpu_ok  
+gemini-3.6-flash:docs/19k_Matmul_Subtract_Multiply_ReLU/t1 accept cpu_ok  
+gemini-3.6-flash:docs/1p_Flash_Attention/t2 accept cpu_ok  
+gemini-3.6-flash:docs/21k_Gemm_Divide_Sum_Scaling/t2 accept cpu_ok  
+gemini-3.6-flash:docs/24k_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish/t2 accept cpu_ok  
+gemini-3.6-flash:docs/25k_Conv3d_GroupNorm_Mean/t2 undecided cpu_undecided  
+gemini-3.6-flash:docs/27k_Matmul_Mish_Mish/t2 accept cpu_ok  
+gemini-3.6-flash:docs/29k_Matmul_Swish_Sum_GroupNorm/t2 accept cpu_ok  
+gemini-3.6-flash:docs/2p_GQA_Attention/t2 accept cpu_ok  
+gemini-3.6-flash:docs/30k_Matmul_Scaling_ResidualAdd/t2 accept cpu_ok  
+gemini-3.6-flash:docs/31k_Gemm_BatchNorm_GELU_ReLU/t2 accept cpu_ok  
+gemini-3.6-flash:docs/32k_Gemm_Sigmoid_LogSumExp/t2 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 50348032 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemini-3.6-flash:docs/36k_Matmul_Sigmoid_Sum/t2 accept cpu_ok  
+gemini-3.6-flash:docs/37k_Matmul_Swish_Scaling/t2 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 33570816 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemini-3.6-flash:docs/38k_Matmul_Dropout_Softmax/t2 accept cpu_ok  
+gemini-3.6-flash:docs/39k_Conv2d_GELU_GlobalAvgPool/t2 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 33595904 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemini-3.6-flash:docs/3p_MLA_Attention/t2 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: E
+gemini-3.6-flash:docs/40k_Gemm_GroupNorm_Min_BiasAdd/t2 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): JaxRuntimeError: RESOURCE_EXHAUSTED: Allocation (size=5368709
+gemini-3.6-flash:docs/41k_Gemm_Add_ReLU/t2 accept cpu_ok  
+gemini-3.6-flash:docs/42k_Gemm_Max_Subtract_GELU/t2 accept cpu_ok  
+gemini-3.6-flash:docs/44k_Matmul_Divide_GELU/t2 accept cpu_ok  
+gemini-3.6-flash:docs/45k_Gemm_GroupNorm_Swish_Multiply_Swish/t2 accept cpu_ok  
+gemini-3.6-flash:docs/46k_Conv2d_GroupNorm_Tanh_HardSwish_ResidualAdd_LogSumExp/t2 accept cpu_ok  
+gemini-3.6-flash:docs/47k_Matmul_Add_Swish_Tanh_GELU_Hardtanh/t2 accept cpu_ok  
+gemini-3.6-flash:docs/48k_Matmul_BatchNorm_BiasAdd_Divide_Swish/t2 accept cpu_ok  
+gemini-3.6-flash:docs/49k_Matmul_AvgPool_GELU_Scale_Max/t2 accept cpu_ok  
+gemini-3.6-flash:docs/56p_DeepSeek_V4_MHC/t2 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: i
+gemini-3.6-flash:docs/5p_Flex_Attention/t2 accept cpu_ok  
+gemini-3.6-flash:docs/63p_GDN/t2 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: E
+gemini-3.6-flash:docs/6p_Paged_Attention/t2 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: E
+gemini-3.6-flash:docs/8p_GEMM/t2 accept cpu_ok  
+gemini-3.6-flash:docs/9p_SwiGLU_MLP/t2 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/12p_RMSNorm/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/19k_Matmul_Subtract_Multiply_ReLU/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/20k_Gemm_Multiply_LeakyReLU/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/21k_Gemm_Divide_Sum_Scaling/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/23k_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 545326080 bytes (2 x blocks + scratch) over the limit 33554432 byte
+gemma4-e4b-lora__modal:bare/24k_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 545326080 bytes (2 x blocks + scratch) over the limit 33554432 byte
+gemma4-e4b-lora__modal:bare/27k_Matmul_Mish_Mish/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/29k_Matmul_Swish_Sum_GroupNorm/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/30k_Matmul_Scaling_ResidualAdd/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/32k_Gemm_Sigmoid_LogSumExp/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 41975808 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemma4-e4b-lora__modal:bare/35k_Gemm_Scaling_Hardtanh_GELU/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 83902464 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemma4-e4b-lora__modal:bare/36k_Matmul_Sigmoid_Sum/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 570494976 bytes (2 x blocks + scratch) over the limit 33554432 byte
+gemma4-e4b-lora__modal:bare/37k_Matmul_Swish_Scaling/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/38k_Matmul_Dropout_Softmax/t0 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: B
+gemma4-e4b-lora__modal:bare/41k_Gemm_Add_ReLU/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/42k_Gemm_Max_Subtract_GELU/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 83902464 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemma4-e4b-lora__modal:bare/44k_Matmul_Divide_GELU/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/45k_Gemm_GroupNorm_Swish_Multiply_Swish/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/47k_Matmul_Add_Swish_Tanh_GELU_Hardtanh/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 83918848 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemma4-e4b-lora__modal:bare/48k_Matmul_BatchNorm_BiasAdd_Divide_Swish/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/50k_Matmul_GELU_Softmax/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 67125248 bytes (2 x blocks + scratch) over the limit 33554432 bytes
+gemma4-e4b-lora__modal:bare/9p_SwiGLU_MLP/t0 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/21k_Gemm_Divide_Sum_Scaling/t1 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/21k_Gemm_Divide_Sum_Scaling/t0)
+gemma4-e4b-lora__modal:bare/23k_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp/t1 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/24k_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish/t1 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/26k_BMM_InstanceNorm_Sum_ResidualAdd_Multiply/t1 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 540213248 bytes (2 x blocks + scratch) over the limit 33554432 byte
+gemma4-e4b-lora__modal:bare/29k_Matmul_Swish_Sum_GroupNorm/t1 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/29k_Matmul_Swish_Sum_GroupNorm/t0)
+gemma4-e4b-lora__modal:bare/30k_Matmul_Scaling_ResidualAdd/t1 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/30k_Matmul_Scaling_ResidualAdd/t0)
+gemma4-e4b-lora__modal:bare/32k_Gemm_Sigmoid_LogSumExp/t1 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/35k_Gemm_Scaling_Hardtanh_GELU/t1 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/36k_Matmul_Sigmoid_Sum/t1 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/38k_Matmul_Dropout_Softmax/t1 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/38k_Matmul_Dropout_Softmax/t0)
+gemma4-e4b-lora__modal:bare/42k_Gemm_Max_Subtract_GELU/t1 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/45k_Gemm_GroupNorm_Swish_Multiply_Swish/t1 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/45k_Gemm_GroupNorm_Swish_Multiply_Sw
+gemma4-e4b-lora__modal:bare/47k_Matmul_Add_Swish_Tanh_GELU_Hardtanh/t1 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/48k_Matmul_BatchNorm_BiasAdd_Divide_Swish/t1 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/48k_Matmul_BatchNorm_BiasAdd_Divide_
+gemma4-e4b-lora__modal:bare/50k_Matmul_GELU_Softmax/t1 accept cpu_ok  
+gemma4-e4b-lora__modal:bare/9p_SwiGLU_MLP/t1 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/9p_SwiGLU_MLP/t0)
+gemma4-e4b-lora__modal:bare/21k_Gemm_Divide_Sum_Scaling/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/21k_Gemm_Divide_Sum_Scaling/t0)
+gemma4-e4b-lora__modal:bare/23k_Matmul_Sum_Max_AvgPool_LogSumExp_LogSumExp/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/23k_Matmul_Sum_Max_AvgPool_LogSumExp
+gemma4-e4b-lora__modal:bare/24k_Matmul_Scale_ResidualAdd_Clamp_LogSumExp_Mish/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/24k_Matmul_Scale_ResidualAdd_Clamp_L
+gemma4-e4b-lora__modal:bare/26k_BMM_InstanceNorm_Sum_ResidualAdd_Multiply/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/26k_BMM_InstanceNorm_Sum_ResidualAdd
+gemma4-e4b-lora__modal:bare/29k_Matmul_Swish_Sum_GroupNorm/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/29k_Matmul_Swish_Sum_GroupNorm/t0)
+gemma4-e4b-lora__modal:bare/30k_Matmul_Scaling_ResidualAdd/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/30k_Matmul_Scaling_ResidualAdd/t0)
+gemma4-e4b-lora__modal:bare/32k_Gemm_Sigmoid_LogSumExp/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/32k_Gemm_Sigmoid_LogSumExp/t1)
+gemma4-e4b-lora__modal:bare/36k_Matmul_Sigmoid_Sum/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/36k_Matmul_Sigmoid_Sum/t1)
+gemma4-e4b-lora__modal:bare/38k_Matmul_Dropout_Softmax/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/38k_Matmul_Dropout_Softmax/t0)
+gemma4-e4b-lora__modal:bare/42k_Gemm_Max_Subtract_GELU/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/42k_Gemm_Max_Subtract_GELU/t1)
+gemma4-e4b-lora__modal:bare/45k_Gemm_GroupNorm_Swish_Multiply_Swish/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/45k_Gemm_GroupNorm_Swish_Multiply_Sw
+gemma4-e4b-lora__modal:bare/48k_Matmul_BatchNorm_BiasAdd_Divide_Swish/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/48k_Matmul_BatchNorm_BiasAdd_Divide_
+gemma4-e4b-lora__modal:bare/50k_Matmul_GELU_Softmax/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/50k_Matmul_GELU_Softmax/t1)
+gemma4-e4b-lora__modal:bare/9p_SwiGLU_MLP/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/9p_SwiGLU_MLP/t0)
+gemma4_e4b-it-qat__modal:docs/38k_Matmul_Dropout_Softmax/t0 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemma4_e4b-it-qat__modal:docs/43k_Gemm_BatchNorm_Scaling_Softmax/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 1074069512 bytes (2 x blocks + scratch) over the limit 33554432 byt
+gemma4_e4b-it-qat__modal:docs/47k_Matmul_Add_Swish_Tanh_GELU_Hardtanh/t0 reject vmem small at small (): VMEM out of memory (estimated on a CPU host): block buffers 1073872896 bytes (2 x blocks + scratch) over the limit 33554432 byt
+gemma4_e4b-it-qat__modal:docs/38k_Matmul_Dropout_Softmax/t1 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemma4_e4b-it-qat__modal:docs/43k_Gemm_BatchNorm_Scaling_Softmax/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4_e4b-it-qat__modal:docs/43k_Gemm_BatchNorm_Scaling_Softmax
+gemini-3.6-flash:docs/15p_RetNet_Retention/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): VerificationError: Pallas encountered an internal verification error. Plea
+gemini-3.6-flash:docs/22k_Conv2d_InstanceNorm_Divide/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/25k_Conv3d_GroupNorm_Mean/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=8),), array shape (128,); ValueError: The 
+gemini-3.6-flash:docs/39k_Conv2d_GELU_GlobalAvgPool/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=64)), array shape (
+gemini-3.6-flash:docs/57p_SparseCore_Ragged_Gather/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=7168)), array shape
+gemini-3.6-flash:docs/58p_DeepSeek_V4_KV_Compressor/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only take_along_axis-like gathers supported
+gemini-3.6-flash:docs/7p_Ragged_Paged_Attention/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=128), Blocked(block_size=1), Blocked(block
+gemini-3.6-flash:docs/10p_Sparse_MoE/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=256), Blocked(block_size=1)), array shape 
+gemini-3.6-flash:docs/13p_Cross_Entropy/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): ValueError: Cannot store scalars to VMEM
+gemini-3.6-flash:docs/15p_RetNet_Retention/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1),), array shape (16,); ValueError: The P
+gemini-3.6-flash:docs/16p_Mamba2_SSD/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=1), Blocked(block_s
+gemini-3.6-flash:docs/1p_Flash_Attention/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/25k_Conv3d_GroupNorm_Mean/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/2p_GQA_Attention/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/49k_Matmul_AvgPool_GELU_Scale_Max/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/51p_DeepSeek_V4_CSA/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only take_along_axis-like gathers supported
+gemini-3.6-flash:docs/52p_DeepSeek_V4_HCA/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1),), array shape (16,); ValueError: The P
+gemini-3.6-flash:docs/53p_DeepSeek_V4_MLA_SWA/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=16), Blocked(block_size=32)), array shape 
+gemini-3.6-flash:docs/57p_SparseCore_Ragged_Gather/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): ValueError: Cannot do int indexing on TPU
+gemini-3.6-flash:docs/58p_DeepSeek_V4_KV_Compressor/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only take_along_axis-like gathers supported
+gemini-3.6-flash:docs/59p_Megablox_GMM_v2/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): ValueError: Can only load scalars from SMEM
+gemini-3.6-flash:docs/62p_Causal_Conv1d_GDN/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only take_along_axis-like gathers supported
+gemini-3.6-flash:docs/6p_Paged_Attention/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=16), Blocked(block_
+gemini-3.6-flash:docs/7p_Ragged_Paged_Attention/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only take_along_axis-like gathers supported
+gemini-3.6-flash:docs/10p_Sparse_MoE/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/16p_Mamba2_SSD/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/22k_Conv2d_InstanceNorm_Divide/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=32),), array shape (128,); ValueError: The
+gemini-3.6-flash:docs/51p_DeepSeek_V4_CSA/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only take_along_axis-like gathers supported
+gemini-3.6-flash:docs/53p_DeepSeek_V4_MLA_SWA/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only take_along_axis-like gathers supported
+gemini-3.6-flash:docs/57p_SparseCore_Ragged_Gather/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/58p_DeepSeek_V4_KV_Compressor/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only gathers along the two minormost dimensions suppo
+gemini-3.6-flash:docs/59p_Megablox_GMM_v2/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemini-3.6-flash:docs/61p_Batched_RPA/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): ValueError: Can only load scalars from SMEM
+gemini-3.6-flash:docs/62p_Causal_Conv1d_GDN/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Only gathers along the two minormost dimensions suppo
+gemini-3.6-flash:docs/7p_Ragged_Paged_Attention/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+gemma4-e4b-lora__modal:bare/57p_SparseCore_Ragged_Gather/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): ValueError: Cannot do int indexing on TPU
+gemma4-e4b-lora__modal:bare/57p_SparseCore_Ragged_Gather/t1 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/57p_SparseCore_Ragged_Gather/t0)
+gemma4-e4b-lora__modal:bare/57p_SparseCore_Ragged_Gather/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4-e4b-lora__modal:bare/57p_SparseCore_Ragged_Gather/t0)
+gemma4_e4b-it-qat__modal:docs/15p_RetNet_Retention/t0 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): VerificationError: Pallas encountered an internal verification error. Plea
+gemma4_e4b-it-qat__modal:docs/8p_GEMM/t2 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): VerificationError: Pallas encountered an internal verification error. Plea
+gemma4_e4b-it-qat__modal:docs/9p_SwiGLU_MLP/t1 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemma4_e4b-it-qat__modal:docs/15p_RetNet_Retention/t1 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): VerificationError: Pallas encountered an internal verification error. Plea
+gemma4_e4b-it-qat__modal:docs/9p_SwiGLU_MLP/t2 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemma4_e4b-it-qat__modal:docs/15p_RetNet_Retention/t2 reject duplicate  not run: the same kernel as an earlier candidate once names are normalised (gemma4_e4b-it-qat__modal:docs/15p_RetNet_Retention/t1)
+gemma4-e4b-lora__modal:bare/5p_Flex_Attention/t1 reject compile small at small (): compile error: ValueError: Invalid shape for `swap`. Ref shape: (2048, 128). Expected shape: (2048, 128). Value shape: (1, 2048
+gemini-3.6-flash:docs/63p_GDN/t0 reject compile small at small (): compile error: ValueError: input_output_aliases contains the mapping '6:1' referring to input[6] with abstract value float32[25
+gemma4_e4b-it-qat__modal:bare/37k_Matmul_Swish_Scaling/t2 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemma4-e4b-lora__modal:bare/16p_Mamba2_SSD/t1 reject compile small at small (): compile error: TypeError: cannot reshape array of shape (4, 64, 4096) (size 1048576) into shape (1048576, 64) (size 67108864)
+gemma4_e4b-it-qat__modal:bare/34k_Conv2d_Activation_BatchNorm/t0 reject compile  compile error: TypeError: pallas_call() missing 1 required positional argument: 'out_shape'
+gemma4_e4b-it-qat__modal:bare/60p_RPAv3/t2 reject compile  compile error: AttributeError: module 'jax.experimental.pallas.tpu' has no attribute 'func'
+gemma4_e4b-it-qat__modal:docs/42k_Gemm_Max_Subtract_GELU/t1 reject compile small at small (): compile error: ValueError: Pytree for `out_specs` and `out_shape` do not match. There are 1 mismatches, including: * `out_specs
+gemma4_e4b-it-qat__modal:docs/58p_DeepSeek_V4_KV_Compressor/t2 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemini-3.6-flash:docs/3p_MLA_Attention/t0 reject compile small at small (): compile error: ValueError: Block shape for args[0] (= (Blocked(block_size=1), Blocked(block_size=640))) must have the same numb
+gemma4_e4b-it-qat__modal:bare/60p_RPAv3/t0 reject compile small at small (): compile error: AttributeError: module 'cand' has no attribute 'workload'
+gemma4-e4b-lora__modal:bare/28k_ConvTranspose3d_LayerNorm_GELU_Scaling/t0 reject compile small at small (): compile error: AttributeError: module 'cand' has no attribute 'workload'
+gemma4_e4b-it-qat__modal:bare/8p_GEMM/t1 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemma4-e4b-lora__modal:bare/17p_Triangle_Multiplication/t1 reject compile small at small (): compile error: ValueError: jax.lax.dot: dimension_numbers must be specified when not performing simple un-batched matrix-matrix
+gemma4-e4b-lora__modal:bare/54p_DeepSeek_V4_Masked_Dense_MLA/t0 reject compile  compile error: syntax error: '(' was never closed (line 57)
+gemma4-e4b-lora__modal:bare/14p_Ragged_Dot/t0 reject compile small at small (): compile error: TypeError: cannot reshape array of shape (8, 1024, 4096) (size 33554432) into shape (8, 8192, 4096) (size 268435
+gemma4_e4b-it-qat__modal:bare/41k_Gemm_Add_ReLU/t0 reject compile  compile error: syntax error: invalid syntax (line 154)
+gemini-3.6-flash:docs/34k_Conv2d_Activation_BatchNorm/t0 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: add, div, integer_pow, mul, reduce_sum, rsqrt, sub. Do the computation inside pl.pallas
+gemma4_e4b-it-qat__modal:bare/10p_Sparse_MoE/t1 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemini-3.6-flash:docs/51p_DeepSeek_V4_CSA/t0 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: gather, select_n. Do the computation inside pl.pallas_call; outside it use only layout 
+gemma4_e4b-it-qat__modal:bare/20k_Gemm_Multiply_LeakyReLU/t1 reject not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops (reshape, transpose,
+gemini-3.6-flash:docs/17p_Triangle_Multiplication/t2 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: dot_general, logistic, mul. Do the computation inside pl.pallas_call; outside it use on
+gemini-3.6-flash:docs/13p_Cross_Entropy/t0 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: div, reduce_sum. Do the computation inside pl.pallas_call; outside it use only layout a
+gemma4_e4b-it-qat__modal:bare/10p_Sparse_MoE/t2 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemma4_e4b-it-qat__modal:docs/32k_Gemm_Sigmoid_LogSumExp/t0 reject not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops (reshape, transpose,
+gemini-3.6-flash:docs/10p_Sparse_MoE/t0 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: div, dot_general, eq, exp, max, mul, reduce_max, reduce_sum, stop_gradient, sub, top_k.
+gemma4_e4b-it-qat__modal:docs/2p_GQA_Attention/t1 reject not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops (reshape, transpose,
+gemma4_e4b-it-qat__modal:docs/61p_Batched_RPA/t1 reject not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops (reshape, transpose,
+gemma4_e4b-it-qat__modal:bare/35k_Gemm_Scaling_Hardtanh_GELU/t0 reject not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops (reshape, transpose,
+gemma4_e4b-it-qat__modal:bare/10p_Sparse_MoE/t0 reject refused  not run: the code uses a module or name outside jax, numpy, functools, math, typing and dataclasses
+gemini-3.6-flash:docs/42k_Gemm_Max_Subtract_GELU/t1 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: add, integer_pow, mul, reduce_max, sub, tanh. Do the computation inside pl.pallas_call;
+gemma4_e4b-it-qat__modal:bare/45k_Gemm_GroupNorm_Swish_Multiply_Swish/t2 reject not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops (reshape, transpose,
+gemma4_e4b-it-qat__modal:docs/4p_Sparse_Attention/t1 reject not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops (reshape, transpose,
+gemma4-e4b-lora__modal:bare/13p_Cross_Entropy/t1 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: div, reduce_sum. Do the computation inside pl.pallas_call; outside it use only layout a
+gemini-3.6-flash:docs/43k_Gemm_BatchNorm_Scaling_Softmax/t2 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: div, exp, max, reduce_max, reduce_sum, stop_gradient, sub. Do the computation inside pl
+gemini-3.6-flash:docs/63p_GDN/t1 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: abs, add, exp, log1p, logistic, max, mul, ne, neg, reduce_sum, rsqrt, select_n, sub. Do
+gemini-3.6-flash:docs/52p_DeepSeek_V4_HCA/t0 reject not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: bitcast_convert_type, gather. Do the computation inside pl.pallas_call; outside it use 
+kimi:kimiN1/kernelbook/Decoder_12947 accept cpu_ok  
+kimi:kimiN1/kernelbook/Actor_9191 accept cpu_ok  
+kimi:kimiN1/kernelbook/Critic_2607 accept cpu_ok  
+kimi:kimiN1/kernelbook/MaskedMSELoss_33 accept cpu_ok  
+kimi:kimiN1/kernelbook/Actor_4657 accept cpu_ok  
+kimi:kimiN1/kernelbook/ReduceDim_15580 accept cpu_ok  
+kimi:kimiN1/kernelbook/Biaffine_5538 accept cpu_ok  
+kimi:kimiN1/kernelbook/SimpleAttention_14124 accept cpu_ok  
+kimi:kimiN1/kernelbook/distLinear_7494 accept cpu_ok  
+kimi:kimiN1/kernelbook/ContrastiveEmbeddingLoss_16259 accept cpu_ok  
+kimi:kimiN1/kernelbook/Attention_969 accept cpu_ok  
+kimi:kimiN1/kernelbook/MultiheadAttention_17488 accept cpu_ok  
+kimi:kimiN1/kernelbook/SimpleAttention_60 accept cpu_ok  
+kimi:kimiN1/kernelbook/Copy_7863 accept cpu_ok  
+kimi:kimiN1/kernelbook/ISAB_4910 accept cpu_ok  
+kimi:kimiN1/kernelbook/DDM_Decoder_8515 accept cpu_ok  
+kimi:kimiN1/kernelbook/ToRGB_4649 accept cpu_ok  
+kimi:kimiN1/kernelbook/ResnetBlockFC_7838 accept cpu_ok  
+kimi:kimiN1/kernelbook/QNetwork_13927 accept cpu_ok  
+kimi:kimiN1/kernelbook/GCN_14619 accept cpu_ok  
+kimi:kimiN1/kernelbook/Actor_11257 accept cpu_ok  
+kimi:kimiN1/kernelbook/LayerNorm_11082 accept cpu_ok  
+kimi:kimiN1/kernelbook/LayerNorm_9702 accept cpu_ok  
+kimi:kimiN1/kernelbook/Maxout_4302 accept cpu_ok  
+kimi:kimiN1/kernelbook/PolicyNetwork_4213 accept cpu_ok  
+kimi:kimiN1/kernelbook/FocalLoss_9305 accept cpu_ok  
+kimi:kimiN1/kernelbook/LogVarLayer_17377 accept cpu_ok  
+kimi:kimiN1/kernelbook/RMSELoss_1964 accept cpu_ok  
+kimi:kimiN1/kernelbook/LayerNorm_5644 accept cpu_ok  
+kimi:kimiN1/kernelbook/Decoder_2633 accept cpu_ok  
+kimi:kimiN1/kernelbook/SigmoidFocalClassificationLoss_3256 accept cpu_ok  
+kimi:kimiN1/kernelbook/ActQuant_PACT_6801 accept cpu_ok  
+kimi:kimiN1/kernelbook/LinearI_Neg_7695 accept cpu_ok  
+kimi:kimiN1/kernelbook/SoftTargetCrossEntropy_9484 accept cpu_ok  
+kimi:kimiN1/kernelbook/SAB_8410 accept cpu_ok  
+kimi:kimiN1/kernelbook/MultiHeadAttention_14276 accept cpu_ok  
+kimi:kimiN1/kernelbook/MemoryMoCo_15724 accept cpu_ok  
+kimi:kimiN1/kernelbook/SelfAttentionGPT2_9334 accept cpu_ok  
+kimi:kimiN1/kernelbook/LuongAttentionDot_6336 accept cpu_ok  
+kimi:kimiN1/kernelbook/Hidden2Discrete_684 accept cpu_ok  
+kimi:kimiN1/kernelbook/ResidualBlock_11099 accept cpu_ok  
+kimi:kimiN1/kernelbook/DenseSAGEConv_2033 accept cpu_ok  
+kimi:kimiN1/kernelbook/OuterProductLayer_1919 accept cpu_ok  
+kimi:kimiN1/kernelbook/InvConv_294 accept cpu_ok  
+kimi:kimiN1/kernelbook/_Residual_Block_16661 accept cpu_ok  
+kimi:kimiN1/kernelbook/mfm_59 accept cpu_ok  
+kimi:kimiN1/kernelbook/OneDilate_11093 accept cpu_ok  
+kimi:kimiN1/kernelbook/SpatialGC_5230 accept cpu_ok  
+kimi:kimiN1/kernelbook/AR_12699 accept cpu_ok  
+kimi:kimiN1/kernelbook/ProbabilityBilinear_14907 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+kimi:kimiN1/kernelbook/LossLoglikelihoodNb_3760 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1),), array shape (1024,); ValueError: The
+kimi:kimiN1/kernelbook/LayerNorm_7669 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=1), Blocked(block_s
+kimi:kimiN1/kernelbook/ILN_14443 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=128)), array shape 
+kimi:kimiN1/kernelbook/SEModule_13378 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=128)), array shape 
+kimi:kimiN1/kernelbook/MSE_log_loss_18327 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1),), array shape (2048,); ValueError: The
+kimi:kimiN1/kernelbook/BiaffineAttention_7991 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): MLIRError: Unable to parse attribute: error: "#tpu.dimension_semantics<seq
+kimi:kimiN1/kernelbook/DuelingQNetwork_10610 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1),), array shape (64,); ValueError: The P
+kimi:kimiN1/kernelbook/DownBlock_8282 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=133), Blocked(block
+kimi:kimiN1/kernelbook/AlphaMish_3991 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=4096)), array shape
+kimi:kimiN1/github/based_chunk reject compile small at small (): compile error (TPU lowering, checked on a CPU host): VerificationError: Pallas encountered an internal verification error. Plea
+kimi:kimiN1/kernelbook/ComplexCnnQAHead_16228 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+kimi:kimiN1/kernelbook/SelfAttention_8355 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=1024)), array shape
+kimi:kimiN1/kernelbook/CMlp_11655 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): NotImplementedError: Unimplemented primitive in Pallas TPU lowering for tc
+kimi:kimiN1/kernelbook/Backprojection_10913 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): VerificationError: Pallas encountered an internal verification error. Plea
+kimi:kimiN1/kernelbook/McDalNetLoss_14615 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1),), array shape (2048,); ValueError: The
+kimi:kimiN1/kernelbook/L2LossWithLogit_16638 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=1)), array shape (1
+kimi:kimiN1/kernelbook/CharbonnierLoss_15458 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1),), array shape (512,); ValueError: The 
+kimi:kimiN1/kernelbook/PartialBCELoss_8169 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1),), array shape (8192,); ValueError: The
+kimi:kimiN1/kernelbook/CrossNet_523 reject compile small at small (): compile error (TPU lowering, checked on a CPU host): block shape (Blocked(block_size=1), Blocked(block_size=16), Blocked(block_
+kimi:kimiN1/kernelbook/HyperConv2d_7305 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: O
+kimi:kimiN1/kernelbook/GridAttentionBlock_5956 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: O
+kimi:kimiN1/kernelbook/CPAMDec_10410 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: O
+kimi:kimiN1/kernelbook/Attention_17195 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: O
+kimi:kimiN1/kernelbook/LinearAttention_820 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: O
+kimi:kimiN1/kernelbook/Biaffine_9240 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: O
+kimi:kimiN1/kernelbook/AR_9990 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: E
+kimi:kimiN1/kernelbook/Classifier_1798 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: O
+kimi:kimiN1/kernelbook/SelfAttentionPooling_1698 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: O
+kimi:kimiN1/kernelbook/StandardNLL_14131 reject mosaic small at small (): compile error (TPU v6e compile, checked on a host without a TPU): MosaicError: INTERNAL: Mosaic failed to compile TPU kernel: N
+kimi:kimiN1/kernelbook/PreNet_7012 reject vmem small at small (): compile error (TPU v6e compile, checked on a host without a TPU): Scoped allocation with size 52.18M and limit 32.00M; JaxRunti
+kimi:kimiN1/kernelbook/depthwise_separable_conv_7238 accept cpu_ok  
+kimi:kimiN1/kernelbook/OutputBlock_9649 accept cpu_ok  
+kimi:kimiN1/kernelbook/ResidualBlock_4932 accept cpu_ok  
+kimi:kimiN1/kernelbook/MLPAttention_9503 accept cpu_ok  
+kimi:kimiN1/kernelbook/FirstOctaveConv_9245 accept cpu_ok  
+kimi:kimiN1/kb/l2/4_Conv2d_Mish_Mish__bf16 accept cpu_ok  
+kimi:kimiN1/kernelbook/ConvLeaky_12540 accept cpu_ok  
+kimi:kimiN1/kernelbook/Conv2dSameExport_16901 accept cpu_ok  
+kimi:kimiN1/kernelbook/ClassificationModel_422 accept cpu_ok  
+{
+ "rows": 321,
+ "chip_ran": 157,
+ "chip_ran_rejected_before_interpret": 18,
+ "chip_failed_compile": 117,
+ "chip_failed_compile_caught": 116,
+ "caught_by_stage": {
+  "vmem": 17,
+  "tpu_compile": 29,
+  "screen": 11,
+  "lower": 59
+ }
+}

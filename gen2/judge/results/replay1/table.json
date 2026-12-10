@@ -1,0 +1,53 @@
+{
+ "rows": 321,
+ "chip_ran": 157,
+ "chip_ran_rejected_before_interpret": 18,
+ "chip_failed_compile": 117,
+ "chip_failed_compile_caught": 116,
+ "caught_by_stage": {
+  "vmem": 17,
+  "tpu_compile": 29,
+  "screen": 11,
+  "lower": 59
+ },
+ "by_chip_label": {
+  "chip_compile:compile": {
+   "reject@static": 11,
+   "reject@screen": 5
+  },
+  "chip_failed_compile:compile": {
+   "reject@lower": 59,
+   "reject@screen": 5
+  },
+  "chip_failed_compile:mosaic": {
+   "reject@tpu_compile": 20,
+   "reject@screen": 2
+  },
+  "chip_failed_compile:timeout": {
+   "undecided@tpu_compile": 1,
+   "reject@vmem": 1
+  },
+  "chip_failed_compile:vmem": {
+   "reject@vmem": 16,
+   "reject@tpu_compile": 9,
+   "reject@screen": 4
+  },
+  "chip_not_a_kernel:not_a_kernel": {
+   "reject@static": 17,
+   "reject@screen": 3
+  },
+  "chip_ran:correct_slow": {
+   "accept@cpu": 71
+  },
+  "chip_ran:pass": {
+   "accept@cpu": 41
+  },
+  "chip_ran:wrong": {
+   "accept@cpu": 27,
+   "reject@screen": 18
+  },
+  "chip_runtime:runtime": {
+   "accept@cpu": 11
+  }
+ }
+}

@@ -1,0 +1,10 @@
+[
+ {
+  "key": "gemini-3.6-flash:docs/11p_Megablox_GMM/t0",
+  "why": "reference uses static_argnums"
+ },
+ {
+  "key": "gemini-3.6-flash:docs/11p_Megablox_GMM/t1",
+  "why": "reference uses static_argnums"
+ }
+]
