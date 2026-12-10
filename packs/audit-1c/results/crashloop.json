@@ -1,0 +1,22 @@
+{
+ "shards": {
+  "0": {
+   "suspects": [],
+   "halt_followups": [],
+   "groups": 6
+  }
+ },
+ "alone": {},
+ "fresh_timing": {
+  "matmul_epilogue/correct_padded/t0": 0,
+  "rmsnorm/correct_cdiv/t0": 0,
+  "rmsnorm/correct_cdiv_alias/t0": 0,
+  "rmsnorm/correct_padded/t0": 0,
+  "rmsnorm/m_eps_big/t0": 0,
+  "row_softmax/correct_cdiv/t0": 0,
+  "row_softmax/correct_cdiv_alias/t0": 0,
+  "row_softmax/correct_padded/t0": 0,
+  "row_softmax/m_eps_denominator/t0": 0,
+  "row_softmax/wrong_acc_dtype/t0": 0
+ }
+}

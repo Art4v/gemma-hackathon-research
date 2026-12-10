@@ -1,0 +1,20 @@
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 100915, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+matmul_epilogue/correct_padded/t0 0.04917276700007278  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 110485, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/correct_cdiv/t0 0.0010949850002361927  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 114057, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/correct_cdiv_alias/t0 0.0012607100002242078  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 115873, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/correct_padded/t0 0.001105459999962477  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 116731, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/m_eps_big/t0 0.0010993900000357826  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 117591, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/correct_cdiv/t0 0.002193710000256033  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 118358, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/correct_cdiv_alias/t0 0.0025062355000500247  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 119044, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/correct_padded/t0 0.0021910299999490235  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 119727, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/m_eps_denominator/t0 0.0021913250000125117  
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 120561, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/wrong_acc_dtype/t0 0.0021836600001279294  

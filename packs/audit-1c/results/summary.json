@@ -1,0 +1,46 @@
+{
+ "round": "audit-1c",
+ "pack_id": "audit-1c-p000",
+ "judge_sha": "001d0f92cdf3",
+ "n_items": 65,
+ "n_rows": 65,
+ "missing": [],
+ "unexpected": [],
+ "judge_sha_mismatch": [],
+ "halt_victim_rows_dropped": 0,
+ "alone_reruns": 0,
+ "valid": true,
+ "verdicts": {
+  "compile": 6,
+  "correct": 10,
+  "not_a_kernel": 12,
+  "wrong": 37
+ },
+ "n_correct": 10,
+ "n_pass_0p7": 0,
+ "median_speedup_correct": null,
+ "median_speedup_v1_correct": null,
+ "median_speedup_by_dtype": {},
+ "timing_methods": {
+  "device_profiler": 10
+ },
+ "speed_checks": {
+  "pallas_share": {
+   "fail": 10
+  },
+  "fresh_process_timing": {
+   "pass": 10
+  }
+ },
+ "n_speed_gated": 10,
+ "ref_source": {
+  "chip": 264
+ },
+ "validate_refs": null,
+ "strict_vs_jaxbench": {
+  "strict=False jaxbench=False": 29,
+  "strict=False jaxbench=None": 21,
+  "strict=False jaxbench=True": 5,
+  "strict=True jaxbench=True": 10
+ }
+}

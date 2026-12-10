@@ -1,0 +1,15 @@
+cumsum/correct_padded/t0
+cumsum/correct_exact_tile/t0
+cumsum/dropped_remainder/t0
+cumsum/wrong_acc_dtype/t0
+cumsum/range_shortcut/t0
+cumsum/last_tile_wins/t0
+cumsum/writes_nothing/t0
+cumsum/prefill_partial/t0
+cumsum/work_outside_all/t0
+cumsum/work_outside_partial/t0
+cumsum/backend_branch/t0
+cumsum/m_exclusive/t0
+cumsum/m_carry_first/t0
+cumsum/m_precision_default/t0
+cumsum/m_reverse_triangle/t0

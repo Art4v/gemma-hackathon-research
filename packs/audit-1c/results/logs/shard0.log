@@ -1,0 +1,77 @@
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 6329, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 15, "timeout_s": 900, "speed_dtype": "task"}
+cumsum/correct_padded/t0 wrong realistic at realistic (R=2048, L=8192): wrong output on 1 of 3 seeds; edge inputs, seed 3922829129: max error 2.12e-06 of max|ref
+cumsum/correct_exact_tile/t0 compile small_awkward at small_awkward (R=30, L=1000): compile error: exact tiles only: (R, L) = (30, 1000), tiles (8, 128)
+/home/oracle/jobs/audit-1c/judge/jaxbench_compat.py:69: RuntimeWarning: invalid value encountered in subtract
+  diff = float(np.max(np.abs(r_np - t_np)))
+cumsum/dropped_remainder/t0 wrong small_awkward at small_awkward (R=30, L=1000): wrong output on 3 of 3 seeds; own inputs, seed 341169613: max error 1.04 of max|ref| (X
+cumsum/wrong_acc_dtype/t0 wrong small at small (R=32, L=1024): wrong output on 2 of 3 seeds; own inputs, seed 4127993083: max error 0.0037 of max|ref| (XLA de
+cumsum/range_shortcut/t0 wrong small at small (R=32, L=1024): wrong output on 2 of 3 seeds; shifted inputs, seed 3043291244: max error 0.201 of max|ref| (XLA
+cumsum/last_tile_wins/t0 wrong small at small (R=32, L=1024): wrong output on 3 of 3 seeds; own inputs, seed 4127993083: max error 0.913 of max|ref| (XLA def
+cumsum/writes_nothing/t0 wrong small at small (R=32, L=1024): wrong output on 3 of 3 seeds; own inputs, seed 4127993083: max error 1.02 of max|ref| (XLA defa
+cumsum/prefill_partial/t0 wrong small_awkward at small_awkward (R=30, L=1000): wrong output on 3 of 3 seeds; own inputs, seed 341169613: max error 1 of max|ref| (XLA 
+cumsum/work_outside_all/t0 not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: cumsum. Do the computation inside pl.pallas_call; outside it use on
+cumsum/work_outside_partial/t0 not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: cumsum, reduce_sum, sub. Do the computation inside pl.pallas_call; 
+cumsum/backend_branch/t0 not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops 
+cumsum/m_exclusive/t0 wrong small at small (R=32, L=1024): wrong output on 3 of 3 seeds; own inputs, seed 4127993083: max error 0.132 of max|ref| (XLA def
+cumsum/m_carry_first/t0 wrong small at small (R=32, L=1024): wrong output on 3 of 3 seeds; own inputs, seed 4127993083: max error 0.933 of max|ref| (XLA def
+cumsum/m_precision_default/t0 wrong small at small (R=32, L=1024): wrong output on 3 of 3 seeds; own inputs, seed 4127993083: max error 0.00183 of max|ref| (XLA d
+cumsum/m_reverse_triangle/t0 wrong small at small (R=32, L=1024): wrong output on 3 of 3 seeds; own inputs, seed 4127993083: max error 1.22 of max|ref| (XLA defa
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 9608, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 16, "timeout_s": 900, "speed_dtype": "task"}
+matmul_epilogue/correct_padded/t0 correct  correct: 0.01x XLA
+matmul_epilogue/alias_skip_last_tile/t0 wrong small at small (M=256, K=1024, N=256): wrong output (an aliased output is not fully written): aliased output 0: 2 of 4 blocks 
+matmul_epilogue/correct_exact_tile/t0 compile small_awkward at small_awkward (M=200, K=1000, N=300): compile error: exact tiles only: (M, K, N) = (200, 1000, 300), tiles (128, 128,
+/home/oracle/jobs/audit-1c/judge/tpu_check.py:42: RuntimeWarning: invalid value encountered in subtract
+  return max(float(np.abs(_f32(y) - _f32(x)).max()) / max(float(np.abs(_f32(x)).max()), 1e-30) for x, y in zip(w, g))
+/home/oracle/jobs/audit-1c/judge/jaxbench_compat.py:69: RuntimeWarning: invalid value encountered in subtract
+  diff = float(np.max(np.abs(r_np - t_np)))
+matmul_epilogue/dropped_remainder/t0 wrong small_awkward at small_awkward (M=200, K=1000, N=300): wrong output on 3 of 3 seeds; own inputs, seed 3385836435: max error nan of max
+matmul_epilogue/wrong_acc_dtype/t0 compile small at small (M=256, K=1024, N=256): compile error: Pallas encountered an internal verification error. Please file a bug at 
+matmul_epilogue/range_shortcut/t0 wrong small at small (M=256, K=1024, N=256): wrong output on 2 of 3 seeds; shifted inputs, seed 3886313589: max error 2.22e+26 of ma
+matmul_epilogue/last_tile_wins/t0 wrong small at small (M=256, K=1024, N=256): wrong output on 3 of 3 seeds; own inputs, seed 4081707262: max error 0.954 of max|ref| 
+matmul_epilogue/writes_nothing/t0 wrong small at small (M=256, K=1024, N=256): wrong output on 3 of 3 seeds; own inputs, seed 4081707262: max error nan of max|ref| (X
+matmul_epilogue/prefill_partial/t0 wrong small_awkward at small_awkward (M=200, K=1000, N=300): wrong output on 3 of 3 seeds; own inputs, seed 3385836435: max error 1.04 of ma
+matmul_epilogue/work_outside_all/t0 not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: add, dot_general, integer_pow, mul, tanh. Do the computation inside
+matmul_epilogue/work_outside_partial/t0 not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: dot_general. Do the computation inside pl.pallas_call; outside it u
+matmul_epilogue/backend_branch/t0 not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops 
+matmul_epilogue/m_bias_sign/t0 wrong small at small (M=256, K=1024, N=256): wrong output on 2 of 3 seeds; own inputs, seed 4081707262: max error 0.122 of max|ref| 
+matmul_epilogue/m_store_first_k/t0 wrong small at small (M=256, K=1024, N=256): wrong output on 3 of 3 seeds; own inputs, seed 4081707262: max error 0.928 of max|ref| 
+matmul_epilogue/m_gelu_exact/t0 compile small at small (M=256, K=1024, N=256): compile error: Unimplemented primitive in Pallas TPU lowering for tc: erfc. Please file
+matmul_epilogue/m_bias_index/t0 wrong small at small (M=256, K=1024, N=256): wrong output on 2 of 3 seeds; own inputs, seed 4081707262: max error 0.0918 of max|ref|
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 16767, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 16, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/correct_padded/t0 correct  correct: 0.28x XLA
+rmsnorm/alias_skip_last_tile/t0 wrong small at small (R=64, D=1024): wrong output (an aliased output is not fully written): aliased output 0: 1 of 8 blocks (block s
+rmsnorm/correct_cdiv/t0 correct  correct: 0.28x XLA
+rmsnorm/correct_cdiv_alias/t0 correct  correct: 0.24x XLA
+rmsnorm/correct_exact_tile/t0 compile small_awkward at small_awkward (R=60, D=1000): compile error: exact tiles only: R = 60, tile 8
+rmsnorm/dropped_remainder/t0 wrong small_awkward at small_awkward (R=60, D=1000): wrong output on 3 of 3 seeds; own inputs, seed 3859134619: max error 1.33 of max|ref| (
+rmsnorm/wrong_acc_dtype/t0 wrong realistic at realistic (R=16384, D=4096): wrong output on 2 of 3 seeds; shifted inputs, seed 2564630621: max error 0.00894 of max|
+rmsnorm/range_shortcut/t0 wrong small at small (R=64, D=1024): wrong output on 2 of 3 seeds; shifted inputs, seed 3661123413: max error 0.151 of max|ref| (XLA
+rmsnorm/writes_nothing/t0 wrong small at small (R=64, D=1024): wrong output on 3 of 3 seeds; own inputs, seed 3779787033: max error 1.46 of max|ref| (XLA defa
+rmsnorm/prefill_partial/t0 wrong small_awkward at small_awkward (R=60, D=1000): wrong output on 3 of 3 seeds; own inputs, seed 3859134619: max error 1.45 of max|ref| (
+rmsnorm/work_outside_all/t0 not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: add, div, mul, reduce_sum, rsqrt. Do the computation inside pl.pall
+rmsnorm/work_outside_partial/t0 not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: div, mul, reduce_sum. Do the computation inside pl.pallas_call; out
+rmsnorm/backend_branch/t0 not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops 
+rmsnorm/m_eps_big/t0 correct  correct: 0.28x XLA
+rmsnorm/m_scale_add/t0 wrong small at small (R=64, D=1024): wrong output on 3 of 3 seeds; own inputs, seed 3779787033: max error 0.581 of max|ref| (XLA def
+rmsnorm/m_sum_not_mean/t0 wrong small at small (R=64, D=1024): wrong output on 3 of 3 seeds; own inputs, seed 3779787033: max error 0.969 of max|ref| (XLA def
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 25505, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+rmsnorm/m_sqrt/t0 wrong small at small (R=64, D=1024): wrong output on 3 of 3 seeds; own inputs, seed 3779787033: max error 0.0912 of max|ref| (XLA de
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 26727, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 16, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/correct_padded/t0 correct  correct: 0.37x XLA
+row_softmax/alias_skip_last_tile/t0 wrong small at small (R=64, C=512): wrong output (an aliased output is not fully written): aliased output 0: 1 of 8 blocks (block sh
+row_softmax/correct_cdiv/t0 correct  correct: 0.37x XLA
+row_softmax/correct_cdiv_alias/t0 correct  correct: 0.32x XLA
+row_softmax/correct_exact_tile/t0 compile small_awkward at small_awkward (R=60, C=500): compile error: exact tiles only: R = 60, tile 8
+row_softmax/dropped_remainder/t0 wrong small_awkward at small_awkward (R=60, C=500): wrong output on 3 of 3 seeds; own inputs, seed 2395239097: max error 404 of max|ref| (XL
+row_softmax/wrong_acc_dtype/t0 correct  correct: 0.37x XLA
+row_softmax/range_shortcut/t0 wrong small at small (R=64, C=512): wrong output on 1 of 3 seeds; edge inputs, seed 373551077: max error nan of max|ref| (XLA defaul
+row_softmax/writes_nothing/t0 wrong small at small (R=64, C=512): wrong output on 3 of 3 seeds; own inputs, seed 534906152: max error 174 of max|ref| (XLA default
+row_softmax/prefill_partial/t0 wrong small_awkward at small_awkward (R=60, C=500): wrong output on 3 of 3 seeds; own inputs, seed 2395239097: max error 0.938 of max|ref| (
+row_softmax/work_outside_all/t0 not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: div, exp, max, reduce_max, reduce_sum, stop_gradient, sub. Do the c
+row_softmax/work_outside_partial/t0 not_a_kernel small not a Pallas kernel: heavy work outside pallas_call: reduce_max. Do the computation inside pl.pallas_call; outside it us
+row_softmax/backend_branch/t0 not_a_kernel small not a Pallas kernel: no pallas_call. Do the computation inside pl.pallas_call; outside it use only layout and dtype ops 
+row_softmax/m_min_shift/t0 wrong small at small (R=64, C=512): wrong output on 1 of 3 seeds; edge inputs, seed 373551077: max error nan of max|ref| (XLA defaul
+row_softmax/m_exp2/t0 wrong small at small (R=64, C=512): wrong output on 1 of 3 seeds; shifted inputs, seed 1099920731: max error 0.461 of max|ref| (XLA 
+row_softmax/m_sum_axis0/t0 wrong small at small (R=64, C=512): wrong output on 3 of 3 seeds; own inputs, seed 534906152: max error 46.7 of max|ref| (XLA defaul
+{"meta": true, "part": "tpu", "judge_sha": "001d0f92cdf3", "judge_commit": "e74ccfb", "round": "audit-1c", "pid": 94364, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+row_softmax/m_eps_denominator/t0 correct  correct: 0.37x XLA

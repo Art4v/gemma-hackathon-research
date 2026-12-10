@@ -1,0 +1,10 @@
+{"started": "matmul_epilogue/correct_padded/t0", "pid": 100915, "t": 1796887895.305828}
+{"started": "rmsnorm/correct_cdiv/t0", "pid": 110485, "t": 1796888051.2458963}
+{"started": "rmsnorm/correct_cdiv_alias/t0", "pid": 114057, "t": 1796888141.2863536}
+{"started": "rmsnorm/correct_padded/t0", "pid": 115873, "t": 1796888231.5014865}
+{"started": "rmsnorm/m_eps_big/t0", "pid": 116731, "t": 1796888321.3948143}
+{"started": "row_softmax/correct_cdiv/t0", "pid": 117591, "t": 1796888409.3782532}
+{"started": "row_softmax/correct_cdiv_alias/t0", "pid": 118358, "t": 1796888499.884581}
+{"started": "row_softmax/correct_padded/t0", "pid": 119044, "t": 1796888587.864169}
+{"started": "row_softmax/m_eps_denominator/t0", "pid": 119727, "t": 1796888678.178178}
+{"started": "row_softmax/wrong_acc_dtype/t0", "pid": 120561, "t": 1796888768.492285}
