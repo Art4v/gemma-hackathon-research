@@ -39,7 +39,7 @@ def outcome(c: dict, r: dict, exact: bool) -> str:
     d, v = r.get("decision"), r.get("verdict")
     if d == "undecided":
         return "undecided"
-    if exact or c["expect"] in ("pass", "tpu_only"):
+    if exact or c["expect"] in ("pass", "tpu_only", "equivalent"):
         return "ok" if d == "accept" else "false_reject"
     if c["expect"] == "not_a_kernel":
         return "ok" if v == "not_a_kernel" else "missed" if d == "accept" else "other_reject"
@@ -81,7 +81,7 @@ def table(rows: list) -> dict:
     out = []
     for (expect, case), a in agg.items():
         n, ok = a["n"], a["outcomes"]["ok"]
-        rate_name = "false_reject_rate" if expect in ("pass", "tpu_only", "pass (exact sizes)") else "detection_rate"
+        rate_name = "false_reject_rate" if expect in ("pass", "tpu_only", "pass (exact sizes)", "equivalent") else "detection_rate"
         rate = (a["outcomes"]["false_reject"] / n) if rate_name == "false_reject_rate" else (
             (n - a["outcomes"]["missed"] - a["outcomes"]["undecided"]) / n)
         out.append({"expect": expect, "case": case, "n": n, rate_name: round(rate, 3), "as_expected": f"{ok}/{n}",

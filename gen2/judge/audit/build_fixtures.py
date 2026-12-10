@@ -16,6 +16,8 @@ expect:
   loud_awkward  correct at small; at small_awkward must fail with an error class (compile, runtime, mosaic, vmem), never "wrong"
   tpu_only      a backend branch the CPU cannot see: the CPU must accept it (no false reject); the TPU half must catch it
   mutant        a small edit of the correct kernel; detection is wanted, but an edit can be equivalent within tolerance
+  equivalent    numerically equivalent to a correct kernel under the rule at these inputs (EQUIVALENT gives the arithmetic):
+                expected pass; a reject counts as a false reject
 """
 import json, pathlib
 
@@ -447,6 +449,21 @@ def workload(x):
 }
 
 
+# Cases that are numerically equivalent to a correct kernel under the correctness rule at these tasks' input distributions
+# (audit-1c on a v6e judged all three correct; checked here by the arithmetic, Dec 10). Expected: pass. Not tuned for.
+EQUIVALENT = {
+    ("row_softmax", "m_eps_denominator"): "the denominator is the sum of exp(x - max), which is >= 1 (the max term is exp(0)), so "
+        "adding 1e-3 changes every output by at most 0.1% relative: inside rtol = 1e-2 for every input, not only these.",
+    ("rmsnorm", "m_eps_big"): "eps 1e-2 instead of 1e-6 changes rsqrt(mean(x^2) + eps) by at most eps / (2 mean(x^2)); for these "
+        "inputs mean(x^2) >= ~0.5 on every non-zero row (unit-scale and larger edge rows; zero rows give 0 either way), so <= 1% "
+        "relative: inside tolerance. Rows of tiny magnitude (mean(x^2) << 1e-2) would expose it; the variants do not draw them.",
+    ("row_softmax", "wrong_acc_dtype"): "softmax outputs are <= 1 and sum to 1: the bfloat16 row sum's relative error (at most "
+        "~2^-8 per chunk, a few % over 32 chunks) moves each output by a few % of a value <= 1/n or by < 0.4% at a dominant "
+        "entry, which allclose's atol = 1e-2 (+ rtol 1e-2) absorbs for any input. Bounded outputs make this bug invisible to the "
+        "fixed tolerance; only a relative-error rule would see it (a protocol decision, not an input change).",
+}
+
+
 def apply(src: str, edits: list) -> str:
     for old, new in edits:
         if old.startswith("@@from:"):
@@ -468,6 +485,11 @@ def main() -> None:
         for case, expect, planted, where, edits in cs:
             entry = {"task": task, "case": case, "expect": expect, "planted": planted, "where": where,
                      "kernel": f"kernels/{task}/{case}.py", "karthik": planted.startswith("karthik")}
+            if (task, case) in EQUIVALENT:
+                entry.update(expect="equivalent", planted_expect=expect, why_equivalent=EQUIVALENT[(task, case)])
+            if (task, case) == ("rmsnorm", "wrong_acc_dtype"):
+                entry["where"] = ("edge inputs' outlier rows at realistic (D = 4096, 32 chunks; Dec 10); at the CPU's small sizes "
+                                  "(D <= 1024, <= 8 chunks) it can stay within tolerance")
             cases.append(entry)
             if case == "correct_padded":
                 continue

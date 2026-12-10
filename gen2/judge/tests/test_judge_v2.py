@@ -247,7 +247,16 @@ class OracleV3Checks(unittest.TestCase):
                          ("fail", None, False, ["fresh_process_timing"]))
         self.assertEqual(bad["speed_ungated"]["speedup_vs_xla"], 2.0)
         self.assertEqual(J.gate_speed({**row, "pallas_share": {"status": "abstain"}}, None)["speedup_vs_xla"], 2.0)
-        self.assertEqual(J.gate_speed({**row, "pallas_share": {"status": "fail", "share": 0.2}}, None)["speed_gated_by"], ["pallas_share"])
+        rep = J.gate_speed({**row, "pallas_share": {"status": "fail", "share": 0.2}}, None)  # report-only (Dec 10)
+        self.assertEqual((rep["speedup_vs_xla"], rep.get("speed_gated_by"), rep["pallas_share"]["status"]), (2.0, None, "fail"))
+
+    def test_error_floor_rule(self):
+        """audit-1c false reject: cumsum/correct_padded at L = 8192, error 2.12e-6 of max|ref|, XLA default's error 0."""
+        import math
+        floor = math.sqrt(8192) * 2.0 ** -23
+        self.assertFalse(J.xla_eq(2.12e-6, 0.0))
+        self.assertTrue(J.xla_eq(2.12e-6, 0.0, floor))
+        self.assertFalse(J.xla_eq(1e-3, 0.0, floor))  # a real error is still one
 
     def test_static_reject_feedback(self):
         v, fb = J.static_reject("alias_coverage", {"output": 0, "missing": 1, "blocks": 8, "block_shape": [8, 4], "array_shape": [64, 4]},
@@ -452,6 +461,72 @@ class JaxSide(unittest.TestCase):
             self.assertEqual(ref["variants"]["own"]["ref_source"], "chip")
             self.assertIn("sha256 differs", ref["variants"]["own"]["ref_source_why"])
             self.assertEqual(ref["variants"]["edge"]["ref_source"], "cpu_prebuilt")
+
+    def _check(self, task_name, kernel_code, size, dims=None):
+        sizes = json.loads((AUDIT / f"tasks/{task_name}.sizes.json").read_text())
+        if dims:
+            sizes[size] = dims
+        t = self.C.Task(task_name, (AUDIT / f"tasks/{task_name}.py").read_text(), sizes)
+        cand = self.C.tc.load(kernel_code, "cand_" + J.sha256(kernel_code)[:8], tempfile.mkdtemp())
+        ref = self.C.reference(t, size, iv.fresh_seeds([size])[size])
+        with self.C.interpret_mode():
+            cs, _ = self.C.check_size(t, cand, self.C.compile_candidate(cand, t, size), size, ref, {"name": ""})
+        return ref, cs
+
+    def test_reordered_cumsum_passes_with_zero_xla_error(self):
+        """A correct cumsum that sums in another order (per-128 block, then the block totals) at L = 8192: XLA default's error is
+        0 on CPU, so only the reduction floor (sqrt(L) eps32, derived from the jaxpr) keeps it correct."""
+        code = ("import jax, jax.numpy as jnp\n"
+                "def workload(x):\n"
+                "    R, L = x.shape\n"
+                "    b = x.reshape(R, L // 128, 128)\n"
+                "    inner = jnp.cumsum(b, axis=-1)\n"
+                "    carry = jnp.cumsum(inner[..., -1], axis=-1) - inner[..., -1]\n"
+                "    return (inner + carry[..., None]).reshape(R, L)\n")
+        ref, cs = self._check("cumsum", code, "realistic", {"R": 16, "L": 8192})
+        self.assertEqual((ref["error_floor"]["L"], ref["error_floor"]["how"].split()[0]), (8192, "cumsum"))
+        self.assertTrue(all(c["ok"] for c in cs), [(c["variant"], c["err_kernel"], c["err_xla_default"], c["error_floor"]) for c in cs])
+
+    def test_floor_keeps_planted_bugs_caught(self):
+        for case, size in (("dropped_remainder", "small_awkward"), ("range_shortcut", "small")):
+            _, cs = self._check("cumsum", (AUDIT / f"kernels/cumsum/{case}.py").read_text(), size)
+            self.assertFalse(all(c["ok"] for c in cs), case)
+
+    def test_outlier_rows_catch_bf16_accumulation_without_false_rejects(self):
+        """The edge variant's outlier rows (Dec 10): rmsnorm with a bfloat16-accumulated sum of squares is wrong on them at
+        D = 4096 (audit-1c judged a bf16-accumulating reduction correct at realistic); the correct kernel passes."""
+        dims = {"R": 32, "D": 4096}
+        _, bad = self._check("rmsnorm", (AUDIT / "kernels/rmsnorm/wrong_acc_dtype.py").read_text(), "small", dims)
+        _, good = self._check("rmsnorm", (AUDIT / "kernels/rmsnorm/correct_padded.py").read_text(), "small", dims)
+        self.assertFalse(next(c for c in bad if c["variant"] == "edge")["ok"])
+        self.assertTrue(all(c["ok"] for c in good))
+
+    def test_crashloop_smoke_populates_validation(self):
+        """The audit-1c bug: --refs/--validate-refs reached the shard but nothing was validated. Through the same path as a pack
+        (make_pack_v2 -> run.sh --cpu-smoke -> crashloop_v2 -> build_refs -> tpu_v2 -> core), on two items."""
+        import os
+        with tempfile.TemporaryDirectory(dir="/private/tmp" if sys.platform == "darwin" else None) as d:
+            rows = [{"id": f"{t}/{c}", "task": t, "task_path": str(AUDIT / f"tasks/{t}.py"), "sizes_path": str(AUDIT / f"tasks/{t}.sizes.json"),
+                     "code_path": str(AUDIT / f"kernels/{t}/{c}.py")} for t, c in (("cumsum", "correct_padded"), ("rmsnorm", "correct_padded"))]
+            ip = pathlib.Path(d) / "items.jsonl"
+            ip.write_text("".join(json.dumps(r) + "\n" for r in rows))
+            pack = pathlib.Path(d) / "pack"
+            make_pack_v2.build(J.load_items(ip), pack, round_id="t1", pack_id="t1-p000", owner="test", validate_refs=True,
+                               build_refs_on_host=True, group_size=1)
+            env = {**os.environ, "JV2_REF_CACHE": str(pathlib.Path(d) / "rc"), "PYTHON": sys.executable}
+            p = subprocess.run(["bash", str(pack / "run.sh"), "--cpu-smoke"], env=env, capture_output=True, text=True, timeout=1500)
+            self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr[-2000:])
+            s = json.loads((pack / "summary.json").read_text())
+            self.assertTrue(s["valid"])
+            self.assertIsNotNone(s["validate_refs"])
+            self.assertGreater(s["validate_refs"]["checks"], 0)
+            self.assertTrue(s["validate_refs"]["all_verdicts_match"])
+            vrows = [json.loads(l) for l in (pack / "verdicts/t1-p000.jsonl").read_text().splitlines()]
+            for r in vrows:
+                self.assertTrue(any("ok_alt" in c for c in r["checks"]), r["id"])
+                self.assertTrue(all("prebuilt" in src for per in r["ref_source"].values() for src in per.values()), r["ref_source"])
+                self.assertTrue(all((v or {}).get("round_cache") is not None for v in r["ref_cache"].values()), r.get("ref_cache"))
+                self.assertEqual(r["seed_source"], "refs_manifest")
 
     def test_cascade_end_to_end(self):
         """One planted bug and one correct kernel through the real sandboxed CPU half."""

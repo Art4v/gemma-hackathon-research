@@ -58,8 +58,12 @@ def load_precise(root: pathlib.Path, manifest: dict, tkey: str, size: str, seeds
     gives {"load_error": why} for that variant (the chip then computes it)."""
     import numpy as np
     out = {}
+    skipped = ((manifest.get("tasks") or {}).get(tkey) or {}).get("skipped", {}).get(size)
     for v in iv.VARIANTS:
         rel = f"{tkey}/{_name(size, v, seeds[v])}"
+        if skipped:
+            out[v] = {"legal": True, "load_error": f"skipped at build: {skipped}", "level": 0}
+            continue
         try:
             mj = root / (rel + ".json")
             want_sha = manifest["files"].get(rel + ".json")

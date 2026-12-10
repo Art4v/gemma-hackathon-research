@@ -3,7 +3,8 @@
   own      the task's own distribution: every PRNG key create_inputs makes is fold_in(key, seed), as v1's seeded() did.
   shifted  the same, then every floating draw is moved to a scaled/shifted distribution (parameters below, recorded).
   edge     the same, then every floating draw gets edge values: one large magnitude for the whole draw, some rows of exact zeros,
-           some rows of near-ties with a unique maximum, scattered zeros (parameters below, recorded).
+           some rows of near-ties with a unique maximum, some outlier rows (one dominant first element, the rest small: catches
+           reductions accumulated in bfloat16), scattered zeros (parameters below, recorded).
 
 How: while create_inputs runs, jax.random.key/PRNGKey are wrapped (seed folded in, as v1) and so are the floating samplers
 (normal, uniform, ...). A wrapped sampler calls the real one and transforms its result; integer and bool draws (indices, masks,
@@ -63,7 +64,7 @@ def plan(variant: str, seed: int, level: int = 0) -> dict | None:
         mag = float(2 ** int(g.integers(8, 12)))  # 256 to 2048, a power of two so the scaling itself is exact
         return {"kind": "edge", "level": level, "magnitude": mag if level == 0 else 1.0,
                 "zero_rows": 0.15 if level < 2 else 0.0, "tie_rows": 0.25, "scattered_zeros": 0.05 if level < 2 else 0.0,
-                "tie_steps": 2, "tie_levels": 8}
+                "tie_steps": 2, "tie_levels": 8, "outlier_rows": 0.15, "outlier_ratio": 192.0}
     raise ValueError(f"unknown variant {variant!r}")
 
 
@@ -130,6 +131,17 @@ def transform(x, cls: str, p: dict, key, bounds=(0.0, 1.0)):
     if cls == "bounded":
         ties = jnp.clip(ties, lo, top)
     y = jnp.where(is_tie, ties, y)
+    if cls != "bounded" and p.get("outlier_rows"):
+        # outlier rows (Dec 10, audit-1c): the first element is outlier_ratio x the rest, which are +-a. Summed in row order, the
+        # first term sets a running total whose half-ulp in bfloat16 exceeds every later 128-wide chunk's sum, so a reduction or
+        # scan that accumulates chunks in bfloat16 drops up to ~10% of the total (a correct float32 accumulation loses ~1e-7);
+        # the normalised outlier itself is large, so the error clears rtol. A row of activations with one outlier feature.
+        lo = p["zero_rows"] + p["tie_rows"]
+        is_out = (u >= lo) & (u < lo + p["outlier_rows"])
+        a = jnp.maximum(jnp.mean(jnp.abs(y), axis=-1, keepdims=True), 1e-3)
+        sign = jnp.where(R["bernoulli"](jax.random.fold_in(k[4], 1), 0.5, x.shape), 1.0, -1.0)
+        out_row = jnp.where(jnp.arange(n) == 0, a * p["outlier_ratio"], sign * a)
+        y = jnp.where(is_out, out_row, y)
     y = jnp.where(is_zero, zero, y)
     if p["scattered_zeros"]:
         y = jnp.where(R["bernoulli"](k[4], p["scattered_zeros"], x.shape), zero, y)

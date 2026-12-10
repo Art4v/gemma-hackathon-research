@@ -31,18 +31,41 @@ def resolve(shard_rows: list, alone_rows: list) -> dict:
     return out
 
 
+def _reason(why: str) -> str:
+    if not why:
+        return "used"
+    if why.startswith("skipped at build"):
+        return "skipped at build (over --max-output-gb)"
+    if "inputs differ" in why:
+        return "inputs differ from the prebuilt ones"
+    if "FileNotFoundError" in why or "missing" in why:
+        return "no prebuilt file (size not built)"
+    if "sha256 differs" in why:
+        return "hash mismatch"
+    if why == "no prebuilt answer":
+        return "no prebuilt references given"
+    return "other: " + why[:80]
+
+
 def validation(rows: list) -> dict | None:
-    """--validate-refs: every check carries the verdict against the chip's precise answer (ok) and against the CPU-built one
-    (ok_alt). Reports the largest difference between the two answers, the checks that disagree, and the items whose verdict
-    would change."""
+    """--validate-refs / --refs: every check carries the verdict against the chip's precise answer (ok) and, where a prebuilt
+    (CPU) answer was usable, against it too (ok_alt). Reports the largest difference between the two answers, the checks that
+    disagree, the items whose verdict would change, and for every (size, variant) reference why a prebuilt answer was or was
+    not used (skipped entries included). None when no prebuilt references were in play."""
     alt = [c for r in rows for c in r.get("checks") or [] if "ok_alt" in c]
-    if not alt:
+    why = collections.Counter()
+    for r in rows:
+        for size, per in (r.get("inputs") or {}).items():
+            for v, x in per.items():
+                if isinstance(x, dict) and "ref_source" in x:
+                    why[f"{size}: {_reason(x.get('ref_source_why', ''))}"] += 1
+    if not alt and not any("used" not in k and "no prebuilt references given" not in k for k in why):
         return None
     diffs = [c["alt_vs_key_rel_diff"] for c in alt if c.get("alt_vs_key_rel_diff") is not None]
     flip = sorted({r["id"] for r in rows for c in r.get("checks") or [] if "ok_alt" in c and c["ok_alt"] != c["ok"]})
     return {"checks": len(alt), "checks_disagree": sum(c["ok_alt"] != c["ok"] for c in alt),
             "max_rel_diff_cpu_vs_chip_answer": max(diffs) if diffs else None, "items_verdict_would_change": flip,
-            "all_verdicts_match": not flip}
+            "all_verdicts_match": (not flip) if alt else None, "prebuilt_use_by_size": dict(sorted(why.items()))}
 
 
 def check(pack: pathlib.Path) -> tuple:

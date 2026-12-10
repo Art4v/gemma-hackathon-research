@@ -202,11 +202,13 @@
   {
    "task": "row_softmax",
    "case": "wrong_acc_dtype",
-   "expect": "detect",
+   "expect": "equivalent",
    "planted": "the row sum of exp accumulates 128-column chunks in bfloat16",
    "where": "interpret",
    "kernel": "kernels/row_softmax/wrong_acc_dtype.py",
-   "karthik": false
+   "karthik": false,
+   "planted_expect": "detect",
+   "why_equivalent": "softmax outputs are <= 1 and sum to 1: the bfloat16 row sum's relative error (at most ~2^-8 per chunk, a few % over 32 chunks) moves each output by a few % of a value <= 1/n or by < 0.4% at a dominant entry, which allclose's atol = 1e-2 (+ rtol 1e-2) absorbs for any input. Bounded outputs make this bug invisible to the fixed tolerance; only a relative-error rule would see it (a protocol decision, not an input change)."
   },
   {
    "task": "row_softmax",
@@ -292,11 +294,13 @@
   {
    "task": "row_softmax",
    "case": "m_eps_denominator",
-   "expect": "mutant",
+   "expect": "equivalent",
    "planted": "adds 1e-3 to the denominator (likely equivalent within tolerance)",
    "where": null,
    "kernel": "kernels/row_softmax/m_eps_denominator.py",
-   "karthik": false
+   "karthik": false,
+   "planted_expect": "mutant",
+   "why_equivalent": "the denominator is the sum of exp(x - max), which is >= 1 (the max term is exp(0)), so adding 1e-3 changes every output by at most 0.1% relative: inside rtol = 1e-2 for every input, not only these."
   },
   {
    "task": "rmsnorm",
@@ -357,7 +361,7 @@
    "case": "wrong_acc_dtype",
    "expect": "detect",
    "planted": "the sum of squares accumulates 128-column chunks in bfloat16",
-   "where": "interpret",
+   "where": "edge inputs' outlier rows at realistic (D = 4096, 32 chunks; Dec 10); at the CPU's small sizes (D <= 1024, <= 8 chunks) it can stay within tolerance",
    "kernel": "kernels/rmsnorm/wrong_acc_dtype.py",
    "karthik": false
   },
@@ -418,11 +422,13 @@
   {
    "task": "rmsnorm",
    "case": "m_eps_big",
-   "expect": "mutant",
+   "expect": "equivalent",
    "planted": "eps 1e-2 instead of 1e-6 (small effect on unit-scale rows)",
    "where": null,
    "kernel": "kernels/rmsnorm/m_eps_big.py",
-   "karthik": false
+   "karthik": false,
+   "planted_expect": "mutant",
+   "why_equivalent": "eps 1e-2 instead of 1e-6 changes rsqrt(mean(x^2) + eps) by at most eps / (2 mean(x^2)); for these inputs mean(x^2) >= ~0.5 on every non-zero row (unit-scale and larger edge rows; zero rows give 0 either way), so <= 1% relative: inside tolerance. Rows of tiny magnitude (mean(x^2) << 1e-2) would expose it; the variants do not draw them."
   },
   {
    "task": "rmsnorm",

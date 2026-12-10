@@ -57,7 +57,7 @@ class TaskState:
         self.refs, self.task, self.error, self.info = {}, None, None, {}
         self.tkey = C.RefCache.task_key(spec["code"], spec["sizes"])
         self.prebuilt = refs  # (root, manifest) or None
-        self.cache = C.RefCache(a.ref_cache, a.ref_cache_max_gb * 1e9) if a.ref_cache and not a.validate_refs else None
+        self.cache = C.RefCache(a.ref_cache, a.ref_cache_max_gb * 1e9) if a.ref_cache else None
         pre = (refs[1]["tasks"].get(self.tkey) if refs else None)
         if pre:
             self.seeds, self.seed_source = pre["seeds"], "refs_manifest"
@@ -85,15 +85,17 @@ class TaskState:
 
     def _ref(self, size: str) -> dict:
         seeds = self.seeds[size]
-        if self.cache:
-            got, info = self.cache.load_ref(self.tkey, size, seeds)
-            if got is not None:
-                self.info[size] = {"round_cache": info}
-                return got
         precise = None
         if self.prebuilt:
             import build_refs
             precise = build_refs.load_precise(self.prebuilt[0], self.prebuilt[1], self.tkey, size, seeds)
+        if self.cache:
+            got, info = self.cache.load_ref(self.tkey, size, seeds)
+            if got is not None:
+                self.info[size] = {"round_cache": info}
+                if self.a.validate_refs and precise:  # the cached answer is the chip's: put the prebuilt one beside it again
+                    self.C.attach_alt(got, precise)
+                return got
         ref = self.C.reference(self.task, size, seeds, check_determinism=not self.refs, precise=precise,
                                validate=self.a.validate_refs)
         info = None
@@ -159,6 +161,7 @@ def evaluate(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
                                     **({"ref_source_why": x["ref_source_why"]} if x.get("ref_source_why") else {})}
                                 for v, x in ref["variants"].items()}
                 r.setdefault("ref_source", {})[size] = {v: x.get("ref_source", "chip") for v, x in ref["variants"].items()}
+                r.setdefault("error_floor", {})[size] = ref.get("error_floor")
                 if ts.info.get(size):
                     r.setdefault("ref_cache", {})[size] = ts.info[size]
                 stage, st["name"] = "compile", "compile"

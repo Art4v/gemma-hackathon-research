@@ -178,6 +178,7 @@ def main() -> None:
         inputs[s] = {v: {**r["record"], "legal": r["legal"], **({"level": r["level"]} if r["legal"] else {})}
                      for v, r in ref["variants"].items()}
         inputs[s]["_inputs_distinct"] = ref["inputs_distinct"]
+        inputs[s]["_error_floor"] = ref.get("error_floor")
         try:
             try:
                 with C.interpret_mode():
