@@ -241,7 +241,10 @@ def judge_commit(root: pathlib.Path = HERE) -> str:
     c = os.environ.get("JUDGE_COMMIT")
     if c:
         return c
-    p = subprocess.run(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    try:
+        p = subprocess.run(["git", "-C", str(root), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+    except OSError:  # no git on this host (a CPU VM, a pack folder): judge_sha still says exactly what ran
+        return "unknown"
     if p.returncode:
         return "unknown"
     dirty = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", *JUDGE_FILES], capture_output=True, text=True).stdout
@@ -574,9 +577,9 @@ def cpu_one(item: dict, a) -> dict:
     if st["screen"]["verdict"] == "ok":
         payload = {"task": item["task"], "task_code": item["task_code"], "sizes": item["sizes"], "code": item["code"], "seeds": seeds,
                    "tpu_compile": a.tpu_compile, "early_exit": not a.all_stages, "topology": a.topology,
-                   "stop_after": getattr(a, "stop_after", None)}
+                   "stop_after": getattr(a, "stop_after", None), "tpu_compile_timeout": getattr(a, "tpu_compile_timeout", 600)}
         for attempt in range(2):  # a crashed child is retried once; two crashes is harness_crash (the team's two-crash rule)
-            res = sandbox_v2.run(payload, a.timeout, py=a.py, isolation=a.isolation)
+            res = sandbox_v2.run(payload, a.timeout, py=a.py, isolation=a.isolation, mem_cap_gb=a.mem_cap_gb)
             if not (res["end"] == "exit" and res["rc"] not in (0, None) and not any(r.get("stage") == "done" for r in res["rows"])):
                 break
         if not res["rows"] and res["end"] == "exit" and res["rc"] not in (0, None):
@@ -605,7 +608,16 @@ def cpu_one(item: dict, a) -> dict:
     return row
 
 
+def _defaults(a) -> None:
+    """--tpu-compile needs more: G1 measured up to 31 GB and 600 s on conv outliers (Karthik's G1)."""
+    if a.mem_cap_gb is None:
+        a.mem_cap_gb = 16.0 if a.tpu_compile else 4.0
+    if a.tpu_compile and a.timeout == CPU_TIMEOUT_S:
+        a.timeout = CPU_TIMEOUT_S + a.tpu_compile_timeout
+
+
 def cmd_cpu(a) -> None:
+    _defaults(a)
     a.items, a.out = a.candidates or a.items, a.out_flag or a.out
     if not (a.items and a.out):
         raise SystemExit("cpu: give ITEMS OUT, or --candidates ITEMS --out OUT")
@@ -635,6 +647,7 @@ def cmd_one(a) -> None:
             "code": pathlib.Path(a.kernel).read_text()}
     if a.seeds:
         item["seeds"] = json.loads(pathlib.Path(a.seeds).read_text())["seeds"]
+    _defaults(a)
     a.commit = judge_commit()
     print(json.dumps(contract(cpu_one(item, a))))
 
@@ -654,6 +667,8 @@ def _cpu_flags(p) -> None:
     p.add_argument("--timeout", type=float, default=CPU_TIMEOUT_S); p.add_argument("--py", default=sys.executable)
     p.add_argument("--tpu-compile", action="store_true", help="the deviceless v6e compile stage (needs jax[tpu] + libtpu; GCP only)")
     p.add_argument("--topology", default="v6e:1x1")
+    p.add_argument("--tpu-compile-timeout", type=int, default=600, help="deviceless compile budget; a timeout sends to the chip")
+    p.add_argument("--mem-cap-gb", type=float, default=None, help="per-child memory cap (default 4; 16 with --tpu-compile)")
     p.add_argument("--stop-after", choices=("static", "lower", "vmem", "tpu_compile", "interpret"),
                    help="stop after this stage (replays of the compile stages); later stages count as off")
     p.add_argument("--all-stages", action="store_true", help="keep running stages after one rejects (audits)")

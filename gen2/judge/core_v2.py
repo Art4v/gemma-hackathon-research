@@ -240,19 +240,33 @@ def lower_for_tpu(cand, abstract) -> dict:
 
 # ---- deviceless v6e compile (SPEC_CHANGES 2026-12-09 item 3): needs jax[tpu]==0.10.2 and libtpu, runs on GCP only ----
 
+TOPOLOGY = dict(platform="tpu", topology_name="v6e:1x1", chip_config_name="default", chips_per_host_bounds=(1, 1, 1),
+                num_slices=1, wrap=(False, False, False))  # Karthik's G1 recipe (gen2/deviceless/compile.py @ 64c2b96)
+_V6E = {}
+
+
 def tpu_compile(cand, abstract, topology: str = "v6e:1x1") -> dict:
-    """Compile for a v6e on a host with no chip: jax.experimental.topologies.get_topology_desc. Raises what the compiler raises
-    (Mosaic, VMEM); a missing libtpu raises RuntimeError("JAX TPU support not installed ..."), which the caller turns into abstain.
-    Returns the fingerprint of the jaxpr traced here, for the backend-consistency check. Not run on a real libtpu yet."""
+    """Compile for a v6e-1 on a host with no chip (libtpu's real Mosaic and XLA:TPU compilers), Karthik's G1 recipe, copied from
+    karthik/gen2-cpu-judge @ 64c2b96 gen2/deviceless/compile.py: the compile-only device from get_topology_desc(**TOPOLOGY),
+    every input rewrapped with SingleDeviceSharding(v6e), lowered and compiled under jax.default_device(v6e) (otherwise Pallas
+    sees the CPU and raises "Unsupported TPU device kind"). Needs jax[tpu]==0.10.2 and libtpu 0.0.42.1, on GCP only; with
+    ALLOW_MULTIPLE_LIBTPU_LOAD=1 for parallel children (sandbox_v2 sets it) and about 15 GB of host RAM per worker.
+    Measured there: 25/26 chip Mosaic/VMEM false accepts caught at 300 s (26/26 at 1200 s), 0/114 false rejects.
+    Raises what the compiler raises; a missing libtpu raises, and the caller abstains. Returns the jaxpr fingerprint traced under
+    the v6e device (the backend-consistency check) and the compiled memory."""
     from jax.experimental import topologies
-    from jax.sharding import NamedSharding, PartitionSpec as P
-    topo = topologies.get_topology_desc(topology_name=topology, platform="tpu")
-    mesh = topologies.make_mesh(topo, (1,), ("x",))
-    sh = NamedSharding(mesh, P())
-    args = [jax.ShapeDtypeStruct(a.shape, a.dtype, sharding=sh) for a in abstract]
-    cj = trace(cand, args)
-    compiled = jax.jit(cand.workload).lower(*args).compile()
-    out = {"jaxpr_fp": fingerprint(cj), "tpu_custom_calls": compiled.as_text().count("tpu_custom_call")}
+    from jax._src.pallas.mosaic import tpu_info
+    kw = {**TOPOLOGY, "topology_name": topology}
+    if "dev" not in _V6E:
+        _V6E["dev"] = topologies.get_topology_desc(**kw).devices[0]
+    dev = _V6E["dev"]
+    sh = jax.sharding.SingleDeviceSharding(dev)
+    args = [jax.ShapeDtypeStruct(a.shape, a.dtype, sharding=sh) if isinstance(a, jax.ShapeDtypeStruct) else a for a in abstract]
+    with jax.default_device(dev):
+        kind = tpu_info.get_device_kind()
+        cj = trace(cand, args)
+        compiled = jax.jit(cand.workload).trace(*args).lower().compile()
+    out = {"jaxpr_fp": fingerprint(cj), "device_kind": str(kind), "tpu_custom_calls": compiled.as_text().count("tpu_custom_call")}
     try:
         m = compiled.memory_analysis()
         out["memory"] = {k: int(getattr(m, k)) for k in ("temp_size_in_bytes", "argument_size_in_bytes", "output_size_in_bytes")}

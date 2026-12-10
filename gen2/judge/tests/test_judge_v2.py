@@ -280,6 +280,39 @@ class Sandbox(unittest.TestCase):
         self.assertTrue(r["ok"], r)
 
 
+class NoExecFilter(unittest.TestCase):
+    """noexec.py's BPF program, run by a small interpreter of the opcodes it uses (x86_64 cannot be run on this arm64 Mac:
+    emulated containers have no seccomp)."""
+    def _run(self, machine, arch, nr):
+        import struct, noexec
+        prog = noexec.program(machine)
+        ins = [struct.unpack("HBBI", prog[i:i + 8]) for i in range(0, len(prog), 8)]
+        data = {noexec.OFF_NR: nr & 0xFFFFFFFF, noexec.OFF_ARCH: arch}
+        pc, acc = 0, 0
+        while True:
+            code, jt, jf, k = ins[pc]
+            if code == noexec.LD_W_ABS:
+                acc, pc = data[k], pc + 1
+            elif code == noexec.JEQ_K:
+                pc += 1 + (jt if acc == k else jf)
+            elif code == noexec.JGE_K:
+                pc += 1 + (jt if acc >= k else jf)
+            elif code == noexec.RET_K:
+                return k
+
+    def test_exec_denied_everything_else_allowed(self):
+        import noexec
+        deny = noexec.SECCOMP_RET_ERRNO | noexec.EPERM
+        for machine, (arch, _, execve, execveat) in noexec.ARCH.items():
+            self.assertEqual(self._run(machine, arch, execve), deny, machine)
+            self.assertEqual(self._run(machine, arch, execveat), deny, machine)
+            for other in (0, 1, 2, 56, 57, 60, 220, 222, 435):
+                if other not in (execve, execveat):
+                    self.assertEqual(self._run(machine, arch, other), noexec.SECCOMP_RET_ALLOW, (machine, other))
+            self.assertEqual(self._run(machine, 0x40000003, 1), noexec.SECCOMP_RET_KILL_PROCESS, machine)  # foreign arch
+        self.assertEqual(self._run("x86_64", noexec.ARCH["x86_64"][0], 0x40000000 | 59), deny)  # x32 execve
+
+
 class Memory(unittest.TestCase):
     def test_sizes_json_estimate_wins_and_rule_is_recorded(self):
         import tpu_v2

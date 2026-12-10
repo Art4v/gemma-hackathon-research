@@ -27,7 +27,7 @@ sys.path[:0] = [str(HERE)]
 import judge_v2 as J  # noqa: E402
 
 ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
-EXTRA_FILES = ("crashloop_v2.py", "collect_v2.py", "sandbox_v2.py", "sandbox_profile.py")
+EXTRA_FILES = ("crashloop_v2.py", "collect_v2.py", "sandbox_v2.py", "sandbox_profile.py", "noexec.py")
 
 RUN_SH = r'''#!/usr/bin/env bash
 # judge v2 TPU pack __PACK__ (round __ROUND__, __OWNER__): __N_ITEMS__ items, __SHARDS__ shard(s); judge_sha __JUDGE_SHA__.
@@ -46,6 +46,10 @@ bad = [p for p, h in m["files"].items() if not pathlib.Path(p).is_file() or hash
 sys.exit(f"refusing to run: changed or missing since the pack was built: {bad}" if bad else 0)
 EOF
 export JUDGE_COMMIT=__COMMIT__ PYTHONDONTWRITEBYTECODE=1
+if [ "$(uname -s)" = Linux ]; then  # the sandbox (bwrap) hides /home and /root: an interpreter there would vanish inside it
+  "$PY" -c 'import os, sys; p = [sys.prefix, sys.base_prefix, os.path.realpath(sys.executable)]; sys.exit(any(x == d or x.startswith(d + "/") for x in p for d in ("/home", "/root")))' || {
+    echo "refusing to run: the interpreter ($PY) lives under /home or /root, which the candidate sandbox hides; make the venv under /opt (e.g. /opt/oracle/venv) and set PYTHON" >&2; exit 1; }
+fi
 # the candidate sandbox must block the network (metadata server included), $HOME and exec before anything runs (Dec 9)
 "$PY" judge/judge_v2.py sandbox-selfcheck > logs_sandbox_selfcheck.json || {
   echo "refusing to run: judge/judge_v2.py sandbox-selfcheck failed (logs_sandbox_selfcheck.json); install bubblewrap or allow" \
@@ -70,6 +74,11 @@ if [ -z "$SMOKE" ] && [ -n "$VM_CHECKS" ]; then  # v1's checks, verbatim: model-
   if id -Gn | tr ' ' '\n' | grep -qxE 'docker|sudo|adm|google-sudoers|wheel|lxd|disk|root'; then
     echo "refusing to run: this user is in an admin group ($(id -Gn)); run jobs as a no-sudo user (QUEUE.md)" >&2; exit 1; fi
 fi
+if [ -z "$SMOKE" ]; then  # with the metadata server blocked, libtpu needs these (as oracle/vm.sh sets them); env overrides win
+  export TPU_SKIP_MDS_QUERY=1 TPU_ACCELERATOR_TYPE="${TPU_ACCELERATOR_TYPE:-v6e-1}" TPU_WORKER_ID="${TPU_WORKER_ID:-0}" \
+         TPU_WORKER_HOSTNAMES="${TPU_WORKER_HOSTNAMES:-localhost}" TPU_HOST_BOUNDS="${TPU_HOST_BOUNDS:-1,1,1}" \
+         TPU_CHIPS_PER_HOST_BOUNDS="${TPU_CHIPS_PER_HOST_BOUNDS:-1,1,1}"
+fi
 if [ -z "$SMOKE" ]; then  # pin JAX once here, not in N shards at once
   PIN=$(sed -n 's/^JAX_PIN = "\([^"]*\)".*/\1/p' judge/tpu_check.py)
   "$PY" -c "import jax, sys; sys.exit(jax.__version__ != '$PIN')" 2>/dev/null || "$PY" -m pip install -q "jax[tpu]==$PIN"
@@ -91,9 +100,12 @@ README = """# judge v2 TPU pack {pack} (round {round})
 
     bash run.sh            # or: bash run.sh --cpu-smoke   (CPU, interpret mode, small sizes: plumbing only)
 
-run.sh refuses to start if any file differs from MANIFEST.json, if `judge/judge_v2.py sandbox-selfcheck` fails, or if the VM
+run.sh refuses to start if any file differs from MANIFEST.json, if the interpreter lives under /home or /root (the sandbox hides
+them: put the venv under /opt and set PYTHON), if `judge/judge_v2.py sandbox-selfcheck` fails (Linux: bubblewrap, plus the
+child's seccomp exec filter; every probe must be blocked), or if the VM
 security checks fail (v1's: metadata token reachable, passwordless sudo, container socket, admin group). It pins jax[tpu]==0.10.2,
-then judge/crashloop_v2.py runs the shards, restarts a shard in a fresh process after a core halt, runs suspects alone, and
+sets libtpu's TPU_* variables for a v6e-1 (TPU_SKIP_MDS_QUERY, TPU_ACCELERATOR_TYPE, ...; set them yourself for other
+shapes), then judge/crashloop_v2.py runs the shards, restarts a shard in a fresh process after a core halt, runs suspects alone, and
 collects. It is resumable: rerun after any stop.
 
 ## Expected outputs (return all of them on branch {results})

@@ -14,6 +14,8 @@ sys.path[:0] = [str(HERE)]
 
 def main() -> None:
     p = json.loads(sys.stdin.read())
+    import noexec
+    exec_filter = noexec.install()  # before JAX and before any candidate code: raises (no rows, the run aborts) if it cannot
     out = os.fdopen(os.dup(1), "w")
     os.dup2(2, 1)
     early = p.get("early_exit", True)
@@ -43,7 +45,7 @@ def main() -> None:
             raise
         emit("setup", t0, verdict="abstain", reason=f"task: {type(e).__name__}: {C.bound(str(e))}", jax=jax.__version__)
         return
-    emit("setup", t0, verdict="ok", jax=jax.__version__, dtype=task.dtype, dims={s: task.dims(s) for s in SIZES},
+    emit("setup", t0, verdict="ok", jax=jax.__version__, exec_filter=exec_filter, dtype=task.dtype, dims={s: task.dims(s) for s in SIZES},
          input_bytes={s: task.input_bytes(s) for s in SIZES})
 
     # static: load and trace at every size; v1's kernel check, aliases, VMEM estimate, fingerprint
@@ -105,25 +107,42 @@ def main() -> None:
         emit("vmem", t0, verdict="under" if all(e["verdict"] == "under" for e in est.values()) else "abstain",
              reason="no pallas_call at some size" if any(e["verdict"] == "abstain" for e in est.values()) else "", per_size=est)
 
-    # tpu_compile: deviceless v6e compile (flag; GCP only)
+    # tpu_compile: deviceless v6e compile (flag; GCP only). A timeout (tpu_compile_timeout, default 600 s over all sizes) is not
+    # a rejection: the stage abstains and the kernel goes to the chip (Karthik's G1: timeouts are the chip's slow conv compiles)
     t0 = time.time()
     if not p.get("tpu_compile"):
         emit("tpu_compile", t0, verdict="off")
     else:
-        comp, failed, unavailable = {}, None, None
-        for s in SIZES:
-            try:
-                comp[s] = C.tpu_compile(cand, abstract[s], p.get("topology") or "v6e:1x1")
-                fps[f"tpu_compile/{s}"] = comp[s]["jaxpr_fp"]
-            except BaseException as e:  # noqa: BLE001
-                if isinstance(e, KeyboardInterrupt):
-                    raise
-                if C.tpu_compile_unavailable(e):
-                    unavailable = f"{type(e).__name__}: {C.bound(str(e))[:300]}"
+        import signal
+
+        class _Slow(Exception):
+            pass
+
+        def _alarm(*_):
+            raise _Slow()
+        comp, failed, unavailable, slow = {}, None, None, None
+        old = signal.signal(signal.SIGALRM, _alarm)
+        signal.alarm(int(p.get("tpu_compile_timeout") or 600))
+        try:
+            for s in SIZES:
+                try:
+                    comp[s] = C.tpu_compile(cand, abstract[s], p.get("topology") or "v6e:1x1")
+                    fps[f"tpu_compile/{s}"] = comp[s]["jaxpr_fp"]
+                except _Slow:
+                    slow = s
                     break
-                failed = failed or (s, e)
-                if early:
-                    break
+                except BaseException as e:  # noqa: BLE001
+                    if isinstance(e, KeyboardInterrupt):
+                        raise
+                    if C.tpu_compile_unavailable(e):
+                        unavailable = f"{type(e).__name__}: {C.bound(str(e))[:300]}"
+                        break
+                    failed = failed or (s, e)
+                    if early:
+                        break
+        finally:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, old)
         if unavailable:
             emit("tpu_compile", t0, verdict="abstain", reason=f"no libtpu here: {unavailable}")
         elif failed:
@@ -132,6 +151,9 @@ def main() -> None:
                  error=type(e).__name__, msg=C.bound(str(e)), per_size=comp)
             if early:
                 return
+        elif slow:
+            emit("tpu_compile", t0, verdict="abstain", reason=f"timeout at {slow} after {p.get('tpu_compile_timeout') or 600} s: "
+                 "send to the chip", per_size=comp)
         else:
             emit("tpu_compile", t0, verdict="ok", per_size=comp)
 
