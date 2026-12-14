@@ -1,0 +1,94 @@
+{
+ "round": "kimi-pilot1-r2-q1",
+ "pack_id": "kimi-pilot1-r2-q1-p000",
+ "owner": "gen2-kimi-pilot1 (Hruday)",
+ "judge_sha": "8da096ef3065",
+ "judge_commit": "41248295",
+ "n_items": 4,
+ "shards": 1,
+ "timeout_s": 900,
+ "results_branch": "oracle-results/gen2-kimi-pilot1-r2-q1",
+ "results": "verdicts/kimi-pilot1-r2-q1-p000.jsonl",
+ "labels_status": "APPROVED by Hruday Nara (a person, rule D6) on 2026-12-10T08:19Z, unchanged",
+ "refs_manifest_sha256": null,
+ "validate_refs": false,
+ "build_refs_on_host": false,
+ "group_size": 16,
+ "files": {
+  "README.md": "e4675ea6de948aeb838f62c1de1bb42eb6927efc4d9182cc09e3d451c13b877f",
+  "cpu_rows.jsonl": "d122665b5bfee1d836e914cd5e0c97329ee5dd23783f72593a4cb8aab9f1fd2c",
+  "judge/build_refs.py": "af19745bc04e5df4b5109b3c50be8dcdb7e89d9b58b7feab5c663f35d291a21e",
+  "judge/child_v2.py": "ae121b16c332aa9547e691690a79cfd7f8e2580da376841a7a23d3403934b186",
+  "judge/collect_v2.py": "9943f707c219b12c0121bc44c1fb61cd95715bec2610b48e7ba2efbf3e5d334e",
+  "judge/core_v2.py": "438e1a2a721247fa0f4f015c17ca8c502af07d23324a8fa5fc5115f0e85261a6",
+  "judge/crashloop_v2.py": "18905ecf22d970a718fec8a51d300cbddb047a183ba52cf1782b1135b7c699cd",
+  "judge/feedback_labels.json": "d89ed0b3a4e9f502d78648b8fb271e92439c8090d0b47d1f169e2a2982b97ae7",
+  "judge/inputs_v2.py": "53eebf60ed309cc35635ba71149a9e25cffb3a1810f7671b9520636faee3c4f0",
+  "judge/jaxbench_compat.py": "a410d9d8faaa50148c6cdaabbefe0d6ed9d83c51489017f4b0d4a844806b755b",
+  "judge/judge_v2.py": "18b8bb1bf6fda6f3f9fcf02ca3fc38ffdcc662c0f4ea9165ac3070d0ea3455e5",
+  "judge/noexec.py": "dc2959f7c870a3a4fc64d14cfe5997f68f9962b2534c42409f173245f2dffab5",
+  "judge/outside_ops.py": "46faec30497f992b3a3c34e700ead6649caa608144d55babceaad15b38d7585a",
+  "judge/sandbox_profile.py": "3f9db5025ebac86a065763b3a8a8c8a3d1bda122ff0938950c91c7e8116efb79",
+  "judge/sandbox_v2.py": "665d5afc992cb1ad8b36ee04bfafe22c28cc797d8042f05db7b420d3ae6aece3",
+  "judge/screen.py": "cf649aab1310dba415db9ac9c8e89c82bacdc6709f17d70e0666b6a905c621f4",
+  "judge/tpu_check.py": "ea9499cc3026be6c7f374921cd0cccd9caf86c843b8ebee05673a15ee94619eb",
+  "judge/tpu_v2.py": "435613f0d4b0a1bafe7e12714cc12419851d9e977d93105f843e9ea132f7a466",
+  "judge/vmem.py": "0e5d9592a9f2ba804b1647628eee92f52c1f7382604d2d402ad837e57d2df176",
+  "pack.json": "0e16b892ac8b32d1fdb103cfbd3e4077b4151779e8e1f8e6cf0acc27d25129cb",
+  "run.sh": "7be2ea65421c1dd3d2ac036a40f5237690b60d598583f4c44782e08b816cbed7"
+ },
+ "items": [
+  {
+   "id": "auth_quant_000/s0/r2/t1",
+   "task": "auth_quant_000",
+   "code_sha256": "4351653b6bd78186b5c2f5c26a3280720ee1529413c6e868538563d86d74921d",
+   "task_sha256": "ef39b487293dc7ad3e775f046f87453741b884cd9d24637b0a980e8019602a3d",
+   "sizes_sha256": "db916648a3fe010d585469ae9cfebeac993bcb6d57ae6c210df91b0be20203f0",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_14144_slp/s1/r2/t1",
+   "task": "kbook_14144_slp",
+   "code_sha256": "3a7072fdbd95964918002a9937a036acddcf65579808fe5c2f8d8f1bf8876930",
+   "task_sha256": "a821289f7170d768927b8c3d91dc466e64148fac80957b0010dcbe8086724ff1",
+   "sizes_sha256": "53a53ae234e234ac243ed582be82a54b60761b0b28ae6ef1e22a86ae72848a99",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_15801_statsnet/s0/r2/t1",
+   "task": "kbook_15801_statsnet",
+   "code_sha256": "c4ade3b7139b36024f73242ae6a1aa5252768f0316bf6316fed93ca9543a64f3",
+   "task_sha256": "85fd67de02fa613904c0126e642466d07c141682653f841188eb6f4fbf8612fa",
+   "sizes_sha256": "b518cba42b855139bcb0379e15cd1f03f6ce152fcf47b81144b59c2a8a1b54ef",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  },
+  {
+   "id": "kbook_16314_l2norm/s1/r2/t1",
+   "task": "kbook_16314_l2norm",
+   "code_sha256": "92d8faa4ca28fdbdc8ae8bf8216bdd412cd48094ef5bda2b24deea26b1ee91f3",
+   "task_sha256": "a4772056be891ccd817f5811fac008ae09ec05c75f818ebee8490e23b27fd46b",
+   "sizes_sha256": "fba9f307e8ebcbd7617b85c43e1c8c6e3a7ee0ad2c1c044d7aab0af00b1edb92",
+   "do_not_train": false,
+   "cpu_decision": "accept",
+   "sizes_to_check": [
+    "realistic",
+    "awkward"
+   ]
+  }
+ ]
+}
