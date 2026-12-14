@@ -1,0 +1,15 @@
+{
+ "shards": {
+  "0": {
+   "suspects": [
+    "kbook_8060_attblockv2/s1/r1/t0"
+   ],
+   "halt_followups": [],
+   "groups": 1
+  }
+ },
+ "alone": {
+  "kbook_8060_attblockv2/s1/r1/t0": "harness_crash"
+ },
+ "fresh_timing": {}
+}

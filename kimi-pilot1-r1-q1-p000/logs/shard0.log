@@ -1,0 +1,42 @@
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r1-q1", "pid": 6154, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+https://symbolize.stripped_domain/r/?trace=7db871592a74,7db8fba4251f,7db871593d1d,7db871596ac4,7db871594f8c,7db87153ff19,7db86738334c,7db87090c3ca,7db867e14a22,7db867d9dda3,7db867d9cf7f,7db867d9c342,7db867e1aebc,7db867d9d5b4,7db867d9c342,7db867e1aebc,7db867e249a5,7db867e2958b,7db867e2e301,7db867e2e636,7db86735bf1f,7db86736a79c,7db867351cb5,7db86d50c5af,7db874c6f3bd,7db874c74b81,7db874c7d8d1,7db874ed0cf5,7db8fba94ac2&map= 
+*** SIGSEGV STACK OVERFLOW (see go/cppstackoverflow) received by PID 6154 (TID 6517) on cpu 4; stack trace: ***
+PC: @     0x7db871592a74  (unknown)  xla::jellyfish::TransferSizeUtil::GetCompactTiles()
+    @     0x7db87500cfd3       1888  FailureSignalHandler()
+    @     0x7db8fba42520  (unknown)  (unknown)
+    @     0x7db871593d1e        448  xla::jellyfish::TransferSizeUtil::UpdateLeafLayout()
+    @     0x7db871596ac5         64  xla::ShapeUtil::ForEachMutableSubshapeHelper<>()
+    @     0x7db871594f8d         96  xla::jellyfish::TransferSizeUtil::GetUnpackedShape()
+    @     0x7db87153ff1a        368  xla::jellyfish::Target::GetUnpackedShape()
+    @     0x7db86738334d       1072  xla::jellyfish::Target::ChunkCountsWithTmp<>()
+    @     0x7db87090c3cb         96  xla::jellyfish::windowing_util::MakeWindowDescription()
+    @     0x7db867e14a23       5552  xla::jellyfish::SpatialMajorConvolution::MakeKernelAndOutputWindowDescriptions()
+    @     0x7db867d9dda4       8656  xla::jellyfish::FusedSpatialMajorConvolution::MakeConvWindows()
+    @     0x7db867d9cf80       8736  xla::jellyfish::FusedSpatialMajorConvolution::CalculateClassicConvWindowsCost()
+    @     0x7db867d9c343        176  xla::jellyfish::FusedSpatialMajorConvolution::EstimateFusionCost()
+    @     0x7db867e1aebd       1472  xla::jellyfish::SpatialMajorConvolution::CalculateClassicWindowCost()
+    @     0x7db867d9d5b5       8768  xla::jellyfish::FusedSpatialMajorConvolution::CalculateClassicConvWindowsCost()
+    @     0x7db867d9c343        176  xla::jellyfish::FusedSpatialMajorConvolution::EstimateFusionCost()
+    @     0x7db867e1aebd       1472  xla::jellyfish::SpatialMajorConvolution::CalculateClassicWindowCost()
+    @     0x7db867e249a6      18448  xla::jellyfish::SpatialMajorConvolution::IterateThroughWindowConfigs()
+    @     0x7db867e2958c       1312  xla::jellyfish::SpatialMajorConvolution::ComputeWindowConfigInternal()
+    @     0x7db867e2e302        336  xla::jellyfish::SpatialMajorConvolution::EmitZeroByteCase()
+    @     0x7db867e2e637       6464  xla::jellyfish::SpatialMajorConvolution::Emit()
+    @     0x7db86735bf20        592  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7db86736a79d       2448  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7db867351cb6       1552  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7db86d50c5b0         32  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7db874c6f3be        176  thread::Fiber::Body()
+    @     0x7db874c74b82         96  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7db874c7d8d2         32  thread::CommonFiberDomainThread::Run()
+    @     0x7db874ed0cf6        256  Thread::ThreadBody()
+    @     0x7db8fba94ac3  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=7db871592a74,7db87500cfd2,7db8fba4251f,7db871593d1d,7db871596ac4,7db871594f8c,7db87153ff19,7db86738334c,7db87090c3ca,7db867e14a22,7db867d9dda3,7db867d9cf7f,7db867d9c342,7db867e1aebc,7db867d9d5b4,7db867d9c342,7db867e1aebc,7db867e249a5,7db867e2958b,7db867e2e301,7db867e2e636,7db86735bf1f,7db86736a79c,7db867351cb5,7db86d50c5af,7db874c6f3bd,7db874c74b81,7db874c7d8d1,7db874ed0cf5,7db8fba94ac2&map= 
+E1214 05:48:18.258103    6517 coredump_hook.cc:310] RAW: Remote crash data gathering hook invoked.
+E1214 05:48:18.258122    6517 coredump_hook.cc:349] RAW: Skipping coredump since rlimit was 0 at process start.
+E1214 05:48:18.258145    6517 client.cc:261] RAW: Coroner client retries enabled, will retry for up to 30 sec.
+E1214 05:48:18.258148    6517 coredump_hook.cc:405] RAW: Sending fingerprint to remote end.
+E1214 05:48:18.258189    6517 coredump_hook.cc:415] RAW: Cannot send fingerprint to Coroner: [NOT_FOUND] stat failed on crash reporting socket /var/google/services/logmanagerd/remote_coredump.socket (Is the listener running?): No such file or directory
+E1214 05:48:18.258192    6517 coredump_hook.cc:467] RAW: Dumping core locally.
+E1214 05:48:18.784831    6517 process_state.cc:708] RAW: Raising signal 11 with default behavior
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r1-q1", "pid": 6718, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
