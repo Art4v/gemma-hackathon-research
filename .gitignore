@@ -1,6 +1,0 @@
-.env
-__pycache__/
-*.pyc
-*.gguf
-*.safetensors
-.DS_Store
