@@ -1,0 +1,84 @@
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 99563, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+auth_quant_000/s0/r0/t0 0.0028565894999701413  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 100063, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+auth_quant_000/s1/r0/t0 0.0035823650000565976  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 100504, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_12694_gcn/s0/r0/t0 0.0015423700001520046  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 100955, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_12694_gcn/s1/r0/t0 0.002018469999939043  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 101409, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_13024_discriminator/s0/r0/t0 0.01208865499984313  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 101937, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_13160_conv_relu_block/s0/r0/t0 0.0003661749999537278  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 102446, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_13160_conv_relu_block/s1/r0/t0 0.0004340099999353697  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 102961, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_13239_eluplus/s0/r0/t0 0.0006371800000124495  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 103461, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_13239_eluplus/s1/r0/t0 0.0006351699998958793  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 103897, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_14144_slp/s0/r0/t0 0.04844122999975298  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 104827, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_14144_slp/s1/r0/t0 0.07065271999999823  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 105600, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_15451_residualconvunit/s0/r0/t0 0.000596350000023449  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 106136, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_15670_medianpool2d/s0/r0/t0 0.001248359999863169  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 106737, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_15670_medianpool2d/s1/r0/t0 0.0005570400001033704  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 107271, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_15801_statsnet/s0/r0/t0 0.000790704999872105  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 107848, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_15894_spatialattention/s0/r0/t0 0.005072849500038501  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 108576, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_15991_drs/s0/r0/t0 0.001819815000089875  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 109100, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_15991_drs/s1/r0/t0 0.0021562800002357108  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 109621, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_16018_project3d/s0/r0/t0 0.0006249299999581126  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 110251, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_16018_project3d/s1/r0/t0 0.00046558499980164925  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 110820, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_16314_l2norm/s0/r0/t0 0.00042768499997691833  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 111338, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_16314_l2norm/s1/r0/t0 0.0004093449997526477  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 111917, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_16364_gatedresunit/s1/r0/t0 0.00928613950009094  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 112559, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_17166_layernormalization/s1/r0/t0 0.00015400500001305772  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 113160, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_17239_in_self/s0/r0/t0 0.005555820000154199  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 113701, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_17239_in_self/s1/r0/t0 0.00426894500014896  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 114240, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_17514_linearsq/s0/r0/t0 0.0006308600000011211  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 114837, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_17514_linearsq/s1/r0/t0 0.0011796694998338353  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 115366, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+/home/oracle/jobs/kimi-pilot1-r0-p000/judge/tpu_check.py:42: RuntimeWarning: invalid value encountered in subtract
+  return max(float(np.abs(_f32(y) - _f32(x)).max()) / max(float(np.abs(_f32(x)).max()), 1e-30) for x, y in zip(w, g))
+kbook_17966_vonmiseslossbiternion/s0/r0/t0 0.00011309499996059458  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 115874, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+/home/oracle/jobs/kimi-pilot1-r0-p000/judge/tpu_check.py:42: RuntimeWarning: invalid value encountered in subtract
+  return max(float(np.abs(_f32(y) - _f32(x)).max()) / max(float(np.abs(_f32(x)).max()), 1e-30) for x, y in zip(w, g))
+kbook_17966_vonmiseslossbiternion/s1/r0/t0 0.00013342499983082234  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 116430, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_18086_mask_bn/s0/r0/t0 0.0031056000002536166  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 117008, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_5118_co2regularizer/s1/r0/t0 0.0001230450000093697  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 117574, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+/home/oracle/jobs/kimi-pilot1-r0-p000/judge/inputs_v2.py:197: UserWarning: Explicitly requested dtype int64 is not available, and will be truncated to dtype int32. To enable more dtypes, set the jax_enable_x64 configuration option or the JAX_ENABLE_X64 shell environment variable. See https://github.com/jax-ml/jax#current-gotchas for more.
+  x = f(*a, **k)
+/tmp/tmp__ebumg9/task_20eafc9322a3.py:26: UserWarning: Explicitly requested dtype int64 is not available, and will be truncated to dtype int32. To enable more dtypes, set the jax_enable_x64 configuration option or the JAX_ENABLE_X64 shell environment variable. See https://github.com/jax-ml/jax#current-gotchas for more.
+  targets = jax.random.randint(
+kbook_7096_classificationcircleloss/s0/r0/t0 0.0001151650003521354  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 118145, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_7546_tlnv2/s1/r0/t0 0.001240270000153032  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 118741, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_7704_hingeloss/s0/r0/t0 0.00014951500020288222  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 119273, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_7704_hingeloss/s1/r0/t0 0.0002543249997870589  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 119742, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_8898_attentionpool/s0/r0/t0 0.0009316150001268397  
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 120279, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 1, "timeout_s": 900, "speed_dtype": "task"}
+kbook_8898_attentionpool/s1/r0/t0 0.000511940000251343  

@@ -1,0 +1,52 @@
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 5855, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 16, "timeout_s": 900, "speed_dtype": "task"}
+auth_quant_000/s0/r0/t0 correct  correct: 0.43x XLA
+auth_quant_000/s1/r0/t0 correct  correct: 0.34x XLA
+kbook_12694_gcn/s0/r0/t0 correct  correct: 0.76x XLA
+kbook_12694_gcn/s1/r0/t0 correct  correct: 0.57x XLA
+kbook_13024_discriminator/s0/r0/t0 correct  correct: 1.30x XLA
+kbook_13160_conv_relu_block/s0/r0/t0 correct  correct: 0.58x XLA
+kbook_13160_conv_relu_block/s1/r0/t0 correct  correct: 0.46x XLA
+kbook_13239_eluplus/s0/r0/t0 correct  correct: 0.09x XLA
+kbook_13239_eluplus/s1/r0/t0 correct  correct: 0.09x XLA
+kbook_13607_lovaszhingeloss/s0/r0/t0 mosaic realistic at realistic (B=2, C=3328, H=16, W=16): Mosaic compile error: INTERNAL: Mosaic failed to compile TPU kernel: Invalid inp
+kbook_14144_slp/s0/r0/t0 correct  correct: 0.70x XLA
+kbook_14144_slp/s1/r0/t0 correct  correct: 0.48x XLA
+kbook_15451_residualconvunit/s0/r0/t0 correct  correct: 0.50x XLA
+kbook_15670_medianpool2d/s0/r0/t0 correct  correct: 120.18x XLA
+kbook_15670_medianpool2d/s1/r0/t0 correct  correct: 308.89x XLA
+kbook_15801_statsnet/s0/r0/t0 correct  correct: 0.52x XLA
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 73983, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 16, "timeout_s": 900, "speed_dtype": "task"}
+kbook_15894_spatialattention/s0/r0/t0 correct  correct: 0.25x XLA
+kbook_15894_spatialattention/s1/r0/t0 vmem realistic at realistic (B=64, C=768, H=64, W=64, K=7): VMEM out of memory: Scoped allocation with size 35.82M and limit 32.00M; RE
+kbook_15991_drs/s0/r0/t0 correct  correct: 0.16x XLA
+kbook_15991_drs/s1/r0/t0 correct  correct: 0.13x XLA
+kbook_16018_project3d/s0/r0/t0 correct  correct: 1.08x XLA
+kbook_16018_project3d/s1/r0/t0 correct  correct: 0.99x XLA
+kbook_16314_l2norm/s0/r0/t0 correct  correct: 0.34x XLA
+kbook_16314_l2norm/s1/r0/t0 correct  correct: 0.34x XLA
+kbook_16364_gatedresunit/s1/r0/t0 correct  correct: 0.14x XLA
+kbook_17166_layernormalization/s1/r0/t0 correct  correct: 0.73x XLA
+kbook_17239_in_self/s0/r0/t0 correct  correct: 0.13x XLA
+kbook_17239_in_self/s1/r0/t0 correct  correct: 0.17x XLA
+kbook_17514_linearsq/s0/r0/t0 correct  correct: 0.45x XLA
+kbook_17514_linearsq/s1/r0/t0 correct  correct: 0.22x XLA
+/home/oracle/jobs/kimi-pilot1-r0-p000/judge/tpu_check.py:42: RuntimeWarning: invalid value encountered in subtract
+  return max(float(np.abs(_f32(y) - _f32(x)).max()) / max(float(np.abs(_f32(x)).max()), 1e-30) for x, y in zip(w, g))
+/home/oracle/jobs/kimi-pilot1-r0-p000/judge/jaxbench_compat.py:69: RuntimeWarning: invalid value encountered in subtract
+  diff = float(np.max(np.abs(r_np - t_np)))
+kbook_17966_vonmiseslossbiternion/s0/r0/t0 correct  correct: 1.83x XLA
+kbook_17966_vonmiseslossbiternion/s1/r0/t0 correct  correct: 2.00x XLA
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r0", "pid": 95971, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 9, "timeout_s": 900, "speed_dtype": "task"}
+kbook_18086_mask_bn/s0/r0/t0 correct  correct: 0.83x XLA
+kbook_18086_mask_bn/s1/r0/t0 vmem awkward at awkward (B=128, C=265, H=64, W=64): VMEM out of memory: Scoped allocation with size 32.96M and limit 32.00M; RESOURCE
+kbook_5118_co2regularizer/s1/r0/t0 correct  correct: 2.73x XLA
+/tmp/tmp0681150k/task_20eafc9322a3.py:26: UserWarning: Explicitly requested dtype int64 is not available, and will be truncated to dtype int32. To enable more dtypes, set the jax_enable_x64 configuration option or the JAX_ENABLE_X64 shell environment variable. See https://github.com/jax-ml/jax#current-gotchas for more.
+  targets = jax.random.randint(
+/home/oracle/jobs/kimi-pilot1-r0-p000/judge/inputs_v2.py:197: UserWarning: Explicitly requested dtype int64 is not available, and will be truncated to dtype int32. To enable more dtypes, set the jax_enable_x64 configuration option or the JAX_ENABLE_X64 shell environment variable. See https://github.com/jax-ml/jax#current-gotchas for more.
+  x = f(*a, **k)
+kbook_7096_classificationcircleloss/s0/r0/t0 correct  correct: 3.18x XLA
+kbook_7546_tlnv2/s1/r0/t0 correct  correct: 0.04x XLA
+kbook_7704_hingeloss/s0/r0/t0 correct  correct: 0.38x XLA
+kbook_7704_hingeloss/s1/r0/t0 correct  correct: 0.07x XLA
+kbook_8898_attentionpool/s0/r0/t0 correct  correct: 0.45x XLA
+kbook_8898_attentionpool/s1/r0/t0 correct  correct: 0.94x XLA
