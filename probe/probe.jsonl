@@ -1,0 +1,9 @@
+{"task": "kbook_8060_attblockv2", "size": "realistic", "mode": "f32_highest", "exit": 0, "s": 10.0, "out": "{\"shapes\": [[8, 768], [8, 768, 3000], [8, 768, 3000]], \"device\": \"TPU v6 lite\"}", "err": []}
+{"task": "kbook_8060_attblockv2", "size": "realistic", "mode": "native_highest", "exit": 0, "s": 4.8, "out": "{\"shapes\": [[8, 768], [8, 768, 3000], [8, 768, 3000]], \"device\": \"TPU v6 lite\"}", "err": []}
+{"task": "kbook_8060_attblockv2", "size": "realistic", "mode": "native_default", "exit": 0, "s": 5.9, "out": "{\"shapes\": [[8, 768], [8, 768, 3000], [8, 768, 3000]], \"device\": \"TPU v6 lite\"}", "err": []}
+{"task": "kbook_8060_attblockv2", "size": "awkward", "mode": "f32_highest", "exit": 0, "s": 10.5, "out": "{\"shapes\": [[8, 808], [8, 808, 3000], [8, 808, 3000]], \"device\": \"TPU v6 lite\"}", "err": []}
+{"task": "kbook_8060_attblockv2", "size": "awkward", "mode": "native_highest", "exit": 0, "s": 5.0, "out": "{\"shapes\": [[8, 808], [8, 808, 3000], [8, 808, 3000]], \"device\": \"TPU v6 lite\"}", "err": []}
+{"task": "kbook_8060_attblockv2", "size": "awkward", "mode": "native_default", "exit": -11, "s": 38.2, "out": "", "err": ["*** SIGSEGV STACK OVERFLOW (see go/cppstackoverflow) received by PID 8352 (TID 8766) on cpu 24; stack trace: ***", "PC: @     0x768dc4392a74  (unknown)  xla::jellyfish::TransferSizeUtil::GetCompactTiles()"]}
+{"task": "kbook_8060_attblockv2", "size": "small", "mode": "f32_highest", "exit": 0, "s": 3.9, "out": "{\"shapes\": [[4, 128], [4, 128, 128], [4, 128, 128]], \"device\": \"TPU v6 lite\"}", "err": []}
+{"task": "kbook_8060_attblockv2", "size": "small", "mode": "native_highest", "exit": 0, "s": 4.0, "out": "{\"shapes\": [[4, 128], [4, 128, 128], [4, 128, 128]], \"device\": \"TPU v6 lite\"}", "err": []}
+{"task": "kbook_8060_attblockv2", "size": "small", "mode": "native_default", "exit": 0, "s": 3.8, "out": "{\"shapes\": [[4, 128], [4, 128, 128], [4, 128, 128]], \"device\": \"TPU v6 lite\"}", "err": []}

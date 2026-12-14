@@ -1,0 +1,32 @@
+{
+ "round": "kimi-pilot1-r1-q2",
+ "pack_id": "kimi-pilot1-r1-q2-p000",
+ "judge_sha": "8da096ef3065",
+ "n_items": 1,
+ "n_rows": 1,
+ "missing": [],
+ "unexpected": [],
+ "judge_sha_mismatch": [],
+ "halt_victim_rows_dropped": 0,
+ "alone_reruns": 1,
+ "valid": true,
+ "verdicts": {
+  "harness_crash": 1
+ },
+ "n_correct": 0,
+ "n_pass_0p7": 0,
+ "median_speedup_correct": null,
+ "median_speedup_v1_correct": null,
+ "median_speedup_by_dtype": {},
+ "timing_methods": {},
+ "speed_checks": {
+  "pallas_share": {},
+  "fresh_process_timing": {}
+ },
+ "n_speed_gated": 0,
+ "ref_source": {},
+ "validate_refs": null,
+ "strict_vs_jaxbench": {
+  "strict=False jaxbench=None": 1
+ }
+}
