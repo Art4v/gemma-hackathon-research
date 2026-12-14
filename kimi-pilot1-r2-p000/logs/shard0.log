@@ -1,0 +1,70 @@
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r2", "pid": 6160, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 15, "timeout_s": 900, "speed_dtype": "task"}
+auth_quant_000/s1/r2/t0 correct  correct: 0.62x XLA
+auth_quant_041/s0/r2/t0 correct  correct: 1.25x XLA
+auth_scan_ssm_040/s0/r2/t0 correct  correct: 0.24x XLA
+kbook_13160_conv_relu_block/s1/r2/t0 correct  correct: 0.23x XLA
+kbook_13239_eluplus/s0/r2/t0 correct  correct: 0.11x XLA
+kbook_13239_eluplus/s1/r2/t0 correct  correct: 0.11x XLA
+kbook_13607_lovaszhingeloss/s0/r2/t0 vmem realistic at realistic (B=2, C=3328, H=16, W=16): VMEM out of memory: Scoped allocation with size 52.14M and limit 32.00M; RESOURC
+kbook_13638_cumulativelinkloss/s1/r2/t0 correct  correct: 0.36x XLA
+kbook_15451_residualconvunit/s1/r2/t0 correct  correct: 0.37x XLA
+kbook_15894_spatialattention/s0/r2/t0 correct  correct: 0.27x XLA
+kbook_15991_drs/s0/r2/t0 correct  correct: 0.19x XLA
+kbook_15991_drs/s1/r2/t0 correct  correct: 0.19x XLA
+kbook_16314_l2norm/s0/r2/t0 correct  correct: 0.34x XLA
+kbook_16364_gatedresunit/s0/r2/t0 correct  correct: 0.14x XLA
+kbook_17239_in_self/s1/r2/t0 correct  correct: 0.19x XLA
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r2", "pid": 9570, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 13, "timeout_s": 900, "speed_dtype": "task"}
+kbook_17514_linearsq/s0/r2/t0 correct  correct: 0.64x XLA
+kbook_17514_linearsq/s1/r2/t0 correct  correct: 0.45x XLA
+kbook_18086_mask_bn/s1/r2/t0 vmem realistic at realistic (B=128, C=256, H=64, W=64): VMEM out of memory: Scoped allocation with size 32.04M and limit 32.00M; RESOUR
+kbook_3431_critic/s0/r2/t0 correct  correct: 0.25x XLA
+kbook_3431_critic/s1/r2/t0 correct  correct: 0.25x XLA
+kbook_7344_multiheadattention/s0/r2/t0 correct  correct: 0.71x XLA
+kbook_7344_multiheadattention/s1/r2/t0 wrong realistic at realistic (B=4, T=2048, S=8192, D=4096, H=8, Dh=512): wrong output on 1 of 3 seeds; own inputs, seed 4064369352: max 
+kbook_7546_tlnv2/s1/r2/t0 correct  correct: 0.07x XLA
+kbook_7770_attlayer/s0/r2/t0 correct  correct: 0.30x XLA
+https://symbolize.stripped_domain/r/?trace=7eba76192a74,7ebb0064251f,7eba76193d1d,7eba76196ac4,7eba76194f8c,7eba7613ff19,7eba6bf8334c,7eba7550c3ca,7eba6ca14a22,7eba6c99dda3,7eba6c99cf7f,7eba6c99c342,7eba6ca1aebc,7eba6c99d5b4,7eba6c99c342,7eba6ca1aebc,7eba6ca249a5,7eba6ca2958b,7eba6ca2e301,7eba6ca2e636,7eba6bf5bf1f,7eba6bf6a79c,7eba6bf51cb5,7eba7210c5af,7eba7986f3bd,7eba79874b81,7eba7987d8d1,7eba79ad0cf5,7ebb00694ac2&map= 
+*** SIGSEGV STACK OVERFLOW (see go/cppstackoverflow) received by PID 9570 (TID 9951) on cpu 6; stack trace: ***
+PC: @     0x7eba76192a74  (unknown)  xla::jellyfish::TransferSizeUtil::GetCompactTiles()
+    @     0x7eba79c0cfd3       1888  FailureSignalHandler()
+    @     0x7ebb00642520  (unknown)  (unknown)
+    @     0x7eba76193d1e        448  xla::jellyfish::TransferSizeUtil::UpdateLeafLayout()
+    @     0x7eba76196ac5         64  xla::ShapeUtil::ForEachMutableSubshapeHelper<>()
+    @     0x7eba76194f8d         96  xla::jellyfish::TransferSizeUtil::GetUnpackedShape()
+    @     0x7eba7613ff1a        368  xla::jellyfish::Target::GetUnpackedShape()
+    @     0x7eba6bf8334d       1072  xla::jellyfish::Target::ChunkCountsWithTmp<>()
+    @     0x7eba7550c3cb         96  xla::jellyfish::windowing_util::MakeWindowDescription()
+    @     0x7eba6ca14a23       5552  xla::jellyfish::SpatialMajorConvolution::MakeKernelAndOutputWindowDescriptions()
+    @     0x7eba6c99dda4       8656  xla::jellyfish::FusedSpatialMajorConvolution::MakeConvWindows()
+    @     0x7eba6c99cf80       8736  xla::jellyfish::FusedSpatialMajorConvolution::CalculateClassicConvWindowsCost()
+    @     0x7eba6c99c343        176  xla::jellyfish::FusedSpatialMajorConvolution::EstimateFusionCost()
+    @     0x7eba6ca1aebd       1472  xla::jellyfish::SpatialMajorConvolution::CalculateClassicWindowCost()
+    @     0x7eba6c99d5b5       8768  xla::jellyfish::FusedSpatialMajorConvolution::CalculateClassicConvWindowsCost()
+    @     0x7eba6c99c343        176  xla::jellyfish::FusedSpatialMajorConvolution::EstimateFusionCost()
+    @     0x7eba6ca1aebd       1472  xla::jellyfish::SpatialMajorConvolution::CalculateClassicWindowCost()
+    @     0x7eba6ca249a6      18448  xla::jellyfish::SpatialMajorConvolution::IterateThroughWindowConfigs()
+    @     0x7eba6ca2958c       1312  xla::jellyfish::SpatialMajorConvolution::ComputeWindowConfigInternal()
+    @     0x7eba6ca2e302        336  xla::jellyfish::SpatialMajorConvolution::EmitZeroByteCase()
+    @     0x7eba6ca2e637       6464  xla::jellyfish::SpatialMajorConvolution::Emit()
+    @     0x7eba6bf5bf20        592  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7eba6bf6a79d       2448  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7eba6bf51cb6       1552  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7eba7210c5b0         32  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7eba7986f3be        176  thread::Fiber::Body()
+    @     0x7eba79874b82         96  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7eba7987d8d2         32  thread::CommonFiberDomainThread::Run()
+    @     0x7eba79ad0cf6        256  Thread::ThreadBody()
+    @     0x7ebb00694ac3  (unknown)  (unknown)
+https://symbolize.stripped_domain/r/?trace=7eba76192a74,7eba79c0cfd2,7ebb0064251f,7eba76193d1d,7eba76196ac4,7eba76194f8c,7eba7613ff19,7eba6bf8334c,7eba7550c3ca,7eba6ca14a22,7eba6c99dda3,7eba6c99cf7f,7eba6c99c342,7eba6ca1aebc,7eba6c99d5b4,7eba6c99c342,7eba6ca1aebc,7eba6ca249a5,7eba6ca2958b,7eba6ca2e301,7eba6ca2e636,7eba6bf5bf1f,7eba6bf6a79c,7eba6bf51cb5,7eba7210c5af,7eba7986f3bd,7eba79874b81,7eba7987d8d1,7eba79ad0cf5,7ebb00694ac2&map= 
+E1214 07:17:17.866148    9951 coredump_hook.cc:310] RAW: Remote crash data gathering hook invoked.
+E1214 07:17:17.866162    9951 coredump_hook.cc:349] RAW: Skipping coredump since rlimit was 0 at process start.
+E1214 07:17:17.866164    9951 client.cc:261] RAW: Coroner client retries enabled, will retry for up to 30 sec.
+E1214 07:17:17.866167    9951 coredump_hook.cc:405] RAW: Sending fingerprint to remote end.
+E1214 07:17:17.866219    9951 coredump_hook.cc:415] RAW: Cannot send fingerprint to Coroner: [NOT_FOUND] stat failed on crash reporting socket /var/google/services/logmanagerd/remote_coredump.socket (Is the listener running?): No such file or directory
+E1214 07:17:17.866223    9951 coredump_hook.cc:467] RAW: Dumping core locally.
+E1214 07:17:18.422690    9951 process_state.cc:708] RAW: Raising signal 11 with default behavior
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r2", "pid": 11561, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 13, "timeout_s": 900, "speed_dtype": "task"}
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r2", "pid": 39731, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 13, "timeout_s": 900, "speed_dtype": "task"}
+kbook_900_concatelu/s0/r2/t0 correct  correct: 0.31x XLA
+kbook_900_concatelu/s1/r2/t0 correct  correct: 0.29x XLA
