@@ -1,0 +1,7 @@
+# host capture at pack-out (after both packs), VM pilotr2-q1-v6e, fetched: 2026-12-14T08:22:00Z
+# sudo dmesg -T | grep -iE 'out of memory|killed process|oom-kill': no lines
+               total        used        free      shared  buff/cache   available
+Mem:             172           1         159           0          12         170
+Swap:              0           0           0
+# du -sh /home/oracle/jv2_refcache
+87G	/home/oracle/jv2_refcache
