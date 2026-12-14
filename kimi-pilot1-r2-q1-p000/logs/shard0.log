@@ -1,0 +1,5 @@
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r2-q1", "pid": 6152, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 4, "timeout_s": 900, "speed_dtype": "task"}
+auth_quant_000/s0/r2/t1 correct  correct: 0.36x XLA
+kbook_14144_slp/s1/r2/t1 correct  correct: 0.68x XLA
+kbook_15801_statsnet/s0/r2/t1 correct  correct: 1.00x XLA
+kbook_16314_l2norm/s1/r2/t1 correct  correct: 0.26x XLA
