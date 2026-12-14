@@ -1,0 +1,56 @@
+{
+ "shards": {
+  "0": {
+   "suspects": [
+    "kbook_8060_attblockv2/s1/r1/t0"
+   ],
+   "halt_followups": [],
+   "groups": 3
+  }
+ },
+ "alone": {
+  "kbook_8060_attblockv2/s1/r1/t0": "harness_crash"
+ },
+ "fresh_timing": {
+  "auth_quant_000/s1/r1/t0": 0,
+  "auth_quant_041/s1/r1/t0": 0,
+  "kbook_12694_gcn/s1/r1/t0": 0,
+  "kbook_13024_discriminator/s1/r1/t0": 0,
+  "kbook_13160_conv_relu_block/s1/r1/t0": 0,
+  "kbook_13162_attention/s0/r1/t0": 0,
+  "kbook_13239_eluplus/s0/r1/t0": 0,
+  "kbook_13239_eluplus/s1/r1/t0": 0,
+  "kbook_13638_cumulativelinkloss/s0/r1/t0": 0,
+  "kbook_14144_slp/s1/r1/t0": 0,
+  "kbook_15451_residualconvunit/s0/r1/t0": 0,
+  "kbook_15451_residualconvunit/s1/r1/t0": 0,
+  "kbook_15801_statsnet/s0/r1/t0": 0,
+  "kbook_15801_statsnet/s1/r1/t0": 0,
+  "kbook_15894_spatialattention/s1/r1/t0": 0,
+  "kbook_15991_drs/s0/r1/t0": 0,
+  "kbook_15991_drs/s1/r1/t0": 0,
+  "kbook_16314_l2norm/s0/r1/t0": 0,
+  "kbook_16314_l2norm/s1/r1/t0": 0,
+  "kbook_16364_gatedresunit/s1/r1/t0": 0,
+  "kbook_17166_layernormalization/s0/r1/t0": 0,
+  "kbook_17239_in_self/s0/r1/t0": 0,
+  "kbook_17239_in_self/s1/r1/t0": 0,
+  "kbook_17514_linearsq/s0/r1/t0": 0,
+  "kbook_17514_linearsq/s1/r1/t0": 0,
+  "kbook_3431_critic/s0/r1/t0": 0,
+  "kbook_3431_critic/s1/r1/t0": 0,
+  "kbook_5022_rkddistanceloss/s0/r1/t0": 0,
+  "kbook_5118_co2regularizer/s0/r1/t0": 0,
+  "kbook_7096_classificationcircleloss/s1/r1/t0": 0,
+  "kbook_7344_multiheadattention/s0/r1/t0": 0,
+  "kbook_7546_tlnv2/s0/r1/t0": 0,
+  "kbook_7546_tlnv2/s1/r1/t0": 0,
+  "kbook_7704_hingeloss/s1/r1/t0": 0,
+  "kbook_7770_attlayer/s1/r1/t0": 0,
+  "kbook_8560_gaussiangenerator/s0/r1/t0": 0,
+  "kbook_8560_gaussiangenerator/s1/r1/t0": 0,
+  "kbook_8898_attentionpool/s0/r1/t0": 0,
+  "kbook_900_concatelu/s0/r1/t0": 0,
+  "kbook_900_concatelu/s1/r1/t0": 0
+ }
+}
