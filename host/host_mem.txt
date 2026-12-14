@@ -1,0 +1,9 @@
+[Mon Dec 14 22:50:33 2026] containerd-shim invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=-998
+[Mon Dec 14 22:50:33 2026] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=containerd.service,mems_allowed=0,global_oom,task_memcg=/user.slice/user-2001.slice/session-6.scope,task=python,pid=9323,uid=2002
+[Mon Dec 14 22:50:33 2026] Out of memory: Killed process 9323 (python) total-vm:219630148kB, anon-rss:178495052kB, file-rss:0kB, shmem-rss:0kB, UID:2002 pgtables:370244kB oom_score_adj:0
+[Mon Dec 14 22:58:12 2026] google_guest_ag invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=-999
+[Mon Dec 14 22:58:12 2026] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=google-guest-agent.service,mems_allowed=0,global_oom,task_memcg=/user.slice/user-2001.slice/session-6.scope,task=python,pid=79512,uid=2002
+[Mon Dec 14 22:58:12 2026] Out of memory: Killed process 79512 (python) total-vm:238994620kB, anon-rss:178468136kB, file-rss:0kB, shmem-rss:0kB, UID:2002 pgtables:370012kB oom_score_adj:0
+               total        used        free      shared  buff/cache   available
+Mem:             172           1         136           0          35         170
+Swap:              0           0           0

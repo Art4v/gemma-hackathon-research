@@ -1,0 +1,53 @@
+shard 0 group 0: process ended (-6) on kbook_13607_lovaszhingeloss/s1/r3/t0; set aside as a suspect
+shard 0 group 1: process ended (-9) on kbook_8512_finaltanh/s1/r3/t0; set aside as a suspect
+alone kbook_13607_lovaszhingeloss/s1/r3/t0: harness_crash
+alone kbook_8512_finaltanh/s1/r3/t0: harness_crash
+{
+ "round": "kimi-pilot1-r3",
+ "pack_id": "kimi-pilot1-r3-p000",
+ "judge_sha": "8da096ef3065",
+ "n_items": 30,
+ "n_rows": 30,
+ "missing": [],
+ "unexpected": [],
+ "judge_sha_mismatch": [],
+ "halt_victim_rows_dropped": 0,
+ "alone_reruns": 2,
+ "valid": true,
+ "verdicts": {
+  "correct": 25,
+  "harness_crash": 2,
+  "wrong": 3
+ },
+ "n_correct": 25,
+ "n_pass_0p7": 2,
+ "median_speedup_correct": 0.3068027210884354,
+ "median_speedup_v1_correct": 0.4637283998867426,
+ "median_speedup_by_dtype": {
+  "bfloat16": 0.2859860494610019,
+  "float32": 0.6057099569446793
+ },
+ "timing_methods": {
+  "device_profiler": 25
+ },
+ "speed_checks": {
+  "pallas_share": {
+   "pass": 13,
+   "fail": 12
+  },
+  "fresh_process_timing": {
+   "pass": 25
+  }
+ },
+ "n_speed_gated": 0,
+ "ref_source": {
+  "chip": 165
+ },
+ "validate_refs": null,
+ "strict_vs_jaxbench": {
+  "strict=False jaxbench=False": 1,
+  "strict=False jaxbench=None": 2,
+  "strict=False jaxbench=True": 2,
+  "strict=True jaxbench=True": 25
+ }
+}

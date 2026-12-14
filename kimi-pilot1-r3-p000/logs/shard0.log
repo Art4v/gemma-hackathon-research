@@ -1,0 +1,345 @@
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r3", "pid": 6009, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 16, "timeout_s": 900, "speed_dtype": "task"}
+auth_scan_ssm_040/s0/r3/t0 wrong awkward at awkward (batch=16, tokens=4399, heads=16, head_dim=256): wrong output on 1 of 3 seeds; edge inputs, seed 1237170101: 
+auth_scan_ssm_040/s1/r3/t0 wrong awkward at awkward (batch=16, tokens=4399, heads=16, head_dim=256): wrong output on 1 of 3 seeds; edge inputs, seed 1237170101: 
+kbook_13239_eluplus/s0/r3/t0 correct  correct: 0.03x XLA
+kbook_13239_eluplus/s1/r3/t0 correct  correct: 0.11x XLA
+kbook_13607_lovaszhingeloss/s0/r3/t0 correct  correct: 0.66x XLA
+F1214 22:15:35.287881    7196 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+F1214 22:15:35.288655    6226 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+F1214 22:15:35.288837    6943 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+F1214 22:15:35.289185    6420 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+F1214 22:15:35.289345    6429 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+F1214 22:15:35.289355    6571 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+F1214 22:15:35.289608    6947 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+F1214 22:15:35.290359    7023 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+F1214 22:15:35.306276    6585 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+*** SIGABRT received by PID 6009 (TID 7196) on cpu 9, si_code=-6, from PID 6009; ***
+E1214 22:15:35.462439    7196 coredump_hook.cc:310] RAW: Remote crash data gathering hook invoked.
+E1214 22:15:35.462451    7196 coredump_hook.cc:349] RAW: Skipping coredump since rlimit was 0 at process start.
+E1214 22:15:35.462454    7196 client.cc:261] RAW: Coroner client retries enabled, will retry for up to 30 sec.
+E1214 22:15:35.462457    7196 coredump_hook.cc:405] RAW: Sending fingerprint to remote end.
+E1214 22:15:35.462481    7196 coredump_hook.cc:415] RAW: Cannot send fingerprint to Coroner: [NOT_FOUND] stat failed on crash reporting socket /var/google/services/logmanagerd/remote_coredump.socket (Is the listener running?): No such file or directory
+E1214 22:15:35.462485    7196 coredump_hook.cc:467] RAW: Dumping core locally.
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+E1214 22:15:35.464618    7023 process_state.cc:1070] RAW: Signal 6 raised at PC: 0x7bd6e10969fc while already in FailureSignalHandler!
+E1214 22:15:35.464622    7023 process_state.cc:1074] RAW: tid: 7023 raised new signal (old_tid: 7196)
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+E1214 22:15:35.466002    6226 process_state.cc:1070] RAW: Signal 6 raised at PC: 0x7bd6e10969fc while already in FailureSignalHandler!
+E1214 22:15:35.466006    6226 process_state.cc:1074] RAW: tid: 6226 raised new signal (old_tid: 7196)
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+*** Check failure stack trace: ***
+    @     0x7bd65a69bc54  absl::log_internal::LogMessage::SendToLog()
+    @     0x7bd65a69bc18  absl::log_internal::LogMessage::Flush()
+    @     0x7bd65514997d  mlir::tpu::VectorLayout::join()
+    @     0x7bd64d772386  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferElementwise()
+    @     0x7bd64d77006e  mlir::tpu::(anonymous namespace)::VectorLayoutInferer::inferBlock()
+    @     0x7bd64d76e712  mlir::tpu::(anonymous namespace)::InferVectorLayoutPass::runOnOperation()
+    @     0x7bd6562874a7  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656288f64  mlir::detail::OpToOpPassAdaptor::runOnOperationImpl()
+    @     0x7bd6562874eb  mlir::detail::OpToOpPassAdaptor::run()
+    @     0x7bd6562879e7  mlir::detail::OpToOpPassAdaptor::runPipeline()
+    @     0x7bd656289be7  mlir::PassManager::run()
+    @     0x7bd652b356b9  xla::jellyfish::RunAndCaptureDiagnostics()
+    @     0x7bd652b35535  xla::jellyfish::RunPass()
+    @     0x7bd64cea2b5f  xla::jellyfish::RunMLIRPasses()::$_3::operator()()
+    @     0x7bd64cea1848  xla::jellyfish::RunMLIRPasses()
+    @     0x7bd64ce9144e  xla::jellyfish::(anonymous namespace)::CustomCallEmitter::Emit()
+    @     0x7bd64ce9063d  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c93f2fe  xla::jellyfish::LoweringEmitter::HandleCustomCall()::$_1::operator()()
+    @     0x7bd64c964a49  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd64c96a79d  xla::jellyfish::LoweringEmitter::AddWorkUnit()::$_1::operator()()
+    @     0x7bd64c951cb6  std::__u::__function::__policy_func<>::__call_func<>()
+    @     0x7bd652b0c5b0  absl::internal_any_invocable::RemoteInvoker<>()
+    @     0x7bd65a26f3be  thread::Fiber::Body()
+    @     0x7bd65a274b82  thread::(anonymous namespace)::FutexDomainThread::WorkLoop()
+    @     0x7bd65a27d8d2  thread::CommonFiberDomainThread::Run()
+    @     0x7bd65a4d0cf6  Thread::ThreadBody()
+    @     0x7bd6e1094ac3  (unknown)
+https://symbolize.stripped_domain/r/?trace=7bd65a69bc53,7bd65a69bc17,7bd65514997c,7bd64d772385,7bd64d77006d,7bd64d76e711,7bd6562874a6,7bd6562879e6,7bd656288f63,7bd6562874ea,7bd6562879e6,7bd656289be6,7bd652b356b8,7bd652b35534,7bd64cea2b5e,7bd64cea1847,7bd64ce9144d,7bd64ce9063c,7bd64c93f2fd,7bd64c964a48,7bd64c96a79c,7bd64c951cb5,7bd652b0c5af,7bd65a26f3bd,7bd65a274b81,7bd65a27d8d1,7bd65a4d0cf5,7bd6e1094ac2&map= 
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+E1214 22:15:35.485856    6943 process_state.cc:1070] RAW: Signal 6 raised at PC: 0x7bd6e10969fc while already in FailureSignalHandler!
+E1214 22:15:35.485865    6943 process_state.cc:1074] RAW: tid: 6943 raised new signal (old_tid: 7196)
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+E1214 22:15:35.485893    6585 process_state.cc:1070] RAW: Signal 6 raised at PC: 0x7bd6e10969fc while already in FailureSignalHandler!
+E1214 22:15:35.485901    6585 process_state.cc:1074] RAW: tid: 6585 raised new signal (old_tid: 7196)
+E1214 22:15:35.485902    6947 process_state.cc:1070] RAW: Signal 6 raised at PC: 0x7bd6e10969fc while already in FailureSignalHandler!
+E1214 22:15:35.485901    6571 process_state.cc:1070] RAW: Signal 6 raised at PC: 0x7bd6e10969fc while already in FailureSignalHandler!
+E1214 22:15:35.485908    6947 process_state.cc:1074] RAW: tid: 6947 raised new signal (old_tid: 7196)
+E1214 22:15:35.485899    6420 process_state.cc:1070] RAW: Signal 6 raised at PC: 0x7bd6e10969fc while already in FailureSignalHandler!
+E1214 22:15:35.485909    6571 process_state.cc:1074] RAW: tid: 6571 raised new signal (old_tid: 7196)
+E1214 22:15:35.485914    6420 process_state.cc:1074] RAW: tid: 6420 raised new signal (old_tid: 7196)
+https://symbolize.stripped_domain/r/?trace=7bd6e10969fc,7bd6e104251f&map= 
+E1214 22:15:35.486075    6429 process_state.cc:1070] RAW: Signal 6 raised at PC: 0x7bd6e10969fc while already in FailureSignalHandler!
+E1214 22:15:35.486079    6429 process_state.cc:1074] RAW: tid: 6429 raised new signal (old_tid: 7196)
+F1214 22:15:35.287881    7196 layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2) 
+E1214 22:15:36.117067    7196 process_state.cc:708] RAW: Raising signal 6 with default behavior
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r3", "pid": 7311, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 16, "timeout_s": 900, "speed_dtype": "task"}
+kbook_14144_slp/s1/r3/t0 correct  correct: 0.69x XLA
+kbook_15451_residualconvunit/s1/r3/t0 correct  correct: 0.38x XLA
+kbook_15801_statsnet/s1/r3/t0 correct  correct: 0.15x XLA
+kbook_15894_spatialattention/s0/r3/t0 correct  correct: 0.66x XLA
+kbook_15894_spatialattention/s1/r3/t0 correct  correct: 0.46x XLA
+kbook_15991_drs/s0/r3/t0 correct  correct: 0.20x XLA
+kbook_15991_drs/s1/r3/t0 correct  correct: 0.16x XLA
+kbook_16314_l2norm/s0/r3/t0 correct  correct: 0.29x XLA
+kbook_16314_l2norm/s1/r3/t0 correct  correct: 0.34x XLA
+kbook_16364_gatedresunit/s0/r3/t0 correct  correct: 0.71x XLA
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r3", "pid": 9323, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 14, "timeout_s": 900, "speed_dtype": "task"}
+kbook_17239_in_self/s0/r3/t0 correct  correct: 0.19x XLA
+kbook_17239_in_self/s1/r3/t0 correct  correct: 0.13x XLA
+kbook_17514_linearsq/s1/r3/t0 correct  correct: 0.55x XLA
+kbook_18086_mask_bn/s1/r3/t0 correct  correct: 0.61x XLA
+kbook_3431_critic/s0/r3/t0 correct  correct: 0.29x XLA
+kbook_3431_critic/s1/r3/t0 correct  correct: 0.31x XLA
+kbook_5022_rkddistanceloss/s1/r3/t0 correct  correct: 1.26x XLA
+kbook_6496_embeddinglayer/s1/r3/t0 correct  correct: 0.26x XLA
+kbook_7344_multiheadattention/s1/r3/t0 wrong realistic at realistic (B=4, T=2048, S=8192, D=4096, H=8, Dh=512): wrong output on 1 of 3 seeds; own inputs, seed 2029764425: max 
+kbook_7546_tlnv2/s1/r3/t0 correct  correct: 0.04x XLA
+kbook_7770_attlayer/s0/r3/t0 correct  correct: 0.37x XLA
+kbook_7770_attlayer/s1/r3/t0 correct  correct: 0.42x XLA
+{"meta": true, "part": "tpu", "judge_sha": "8da096ef3065", "judge_commit": "41248295", "round": "kimi-pilot1-r3", "pid": 77632, "jax": "0.10.2", "platform": "tpu", "device_kind": "TPU v6 lite", "shard": "0/1", "items": 14, "timeout_s": 900, "speed_dtype": "task"}
+kbook_900_concatelu/s0/r3/t0 correct  correct: 0.22x XLA
