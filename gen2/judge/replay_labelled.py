@@ -3,7 +3,8 @@ decisions against the chip's verdicts. For a GCP CPU VM with jax[tpu]==0.10.2 an
 
   # on the VM: a checkout of karthik/gen2-cpu-judge and the team clone his labelled.py reads (see his gen2/cpu_judge/README.md)
   export GEN2_SCRATCH=<folder with src/repo and main_snapshot>
-  python3 gen2/judge/replay_labelled.py --karthik <checkout>/gen2/cpu_judge --out replay1 [--tpu-compile] [--stop-after tpu_compile]
+  python3 gen2/judge/replay_labelled.py --karthik <checkout>/gen2/cpu_judge --out replay1 [--tpu-compile --preflight PF.json]
+                                       [--stop-after tpu_compile]
                                        [--mode chip|bf16] [--limit N] [--workers 2]
   python3 gen2/judge/replay_labelled.py --karthik ... --out replay1 --table-only
 
@@ -107,6 +108,7 @@ def main(argv=None) -> None:
     ap.add_argument("--karthik", required=True, help="gen2/cpu_judge in a checkout of karthik/gen2-cpu-judge")
     ap.add_argument("--out", required=True); ap.add_argument("--mode", choices=("chip", "bf16"), default="chip")
     ap.add_argument("--tpu-compile", action="store_true"); ap.add_argument("--stop-after", default="tpu_compile")
+    ap.add_argument("--preflight", help="task_preflight.json (preflight.py), needed with --tpu-compile")
     ap.add_argument("--limit", type=int, default=0); ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--timeout", type=float, default=600); ap.add_argument("--table-only", action="store_true")
     a = ap.parse_args(argv)
@@ -119,7 +121,8 @@ def main(argv=None) -> None:
         items_path.write_text("".join(json.dumps(i) + "\n" for i in items))
         (out / "skipped.json").write_text(json.dumps(skipped, indent=1) + "\n")
         argv2 = ["cpu", str(items_path), str(rows_path), "--workers", str(a.workers), "--timeout", str(a.timeout)]
-        argv2 += (["--tpu-compile"] if a.tpu_compile else []) + (["--stop-after", a.stop_after] if a.stop_after != "none" else [])
+        argv2 += (["--tpu-compile"] if a.tpu_compile else []) + (["--preflight", a.preflight] if a.preflight else [])
+        argv2 += ["--stop-after", a.stop_after] if a.stop_after != "none" else []
         J.main(argv2)
     labels = {i["id"]: (i["chip"], i["chip_stage"]) for i in J.read_rows(items_path)}
     rows = [r for r in J.read_rows(rows_path) if r.get("part") == "cpu" and r["id"] in labels]

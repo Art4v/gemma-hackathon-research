@@ -1,7 +1,8 @@
 """Judge v2 (gen2/SPEC.md section 7, with gen2/SPEC_CHANGES.md items 1-7 of 2026-12-09): is a candidate a Pallas kernel, is it
 correct at all four sizes, and how fast is it against XLA.
 
-  python -I gen2/judge/judge_v2.py cpu --candidates IN.jsonl --out OUT.jsonl [--workers 2] [--timeout 600] [--tpu-compile]
+  python -I gen2/judge/judge_v2.py cpu --candidates IN.jsonl --out OUT.jsonl [--workers 2] [--timeout 600]
+                                                                         [--tpu-compile --preflight task_preflight.json]
   python -I gen2/judge/judge_v2.py cpu ITEMS.jsonl OUT.jsonl ...                      # the same, positional
   python -I gen2/judge/judge_v2.py one --task T.py --sizes S.json --kernel K.py [--id ID] [--seeds ROW.json]   # one row to stdout
   python gen2/judge/make_pack_v2.py IN.jsonl PACK_DIR --round R --owner NAME --cpu-rows OUT.jsonl     # the TPU half's pack
@@ -31,9 +32,10 @@ CPU half (each candidate in its own sandboxed child, sandbox_v2.py; first stage 
   lower        Pallas-to-Mosaic lowering for v6e on the CPU host at all four sizes (curation/lower_filter.py's method).
   vmem         Karthik's VMEM block-bytes estimate at all four sizes, against the kernel's own limit or 32 MiB.
   tpu_compile  --tpu-compile (SPEC_CHANGES item 3): deviceless v6e compile at all four sizes; needs jax[tpu]==0.10.2 + libtpu, on
-               GCP only; abstains where libtpu is absent. Never run on a real libtpu yet. Each size first compiles the
-               task's reference programs (core_v2.tpu_compile_refs): XLA default or upstream's bf16 reference failing is
-               harness_oom (the task's problem, as on the chip), rejected here and never sent to the chip.
+               GCP only; abstains where libtpu is absent. Never run on a real libtpu yet. Needs --preflight: the task's
+               entry in task_preflight.json (preflight.py, run once per task in a process that never loads a candidate)
+               says whether the chip's reference programs compile for v6e (preflight_stage). A failed xla or jaxbench
+               reference is task_unjudgeable (decided before any candidate code runs); a missing entry abstains.
   interpret    TPU interpret mode (unwritten memory NaN, out-of-bounds reads raise) at small and small_awkward, three input
                variants each. Where TPU interpret mode itself fails HLO verification (input_output_aliases with a partial
                edge block: audit, Dec 9), that size is re-run in v1's HLO interpret mode. An interpreter gap abstains.
@@ -96,7 +98,9 @@ Verdict row: one JSON object per candidate per half. The fields the Kimi runner'
                         duplicate (CPU row: duplicate_of names the original; not run). In final rows (combine,
                         collect_v2) a duplicate INHERITS its original's verdict, correct, pass and speeds, with
                         duplicate_of and inherited: true, so repeats count like originals in solve rates and rewards;
-                        not the kernel's fault: harness_oom, harness_crash, halt_victim (never counted), too_large_for_chip.
+                        not the kernel's fault: harness_oom, harness_crash, halt_victim (never counted), too_large_for_chip,
+                        task_unjudgeable (CPU row, decision reject, decided_at preflight: the task's reference does not
+                        compile for the chip; terminal, never requeued).
   correct               true | false | null (null: undecided or not the kernel's fault), at every size that half judged
   speedup               primary speedup vs XLA (= speedup_vs_xla); speedup_median20 = speed_vs_xla_v1; pass_0p7 = pass
   feedback              the fixed label (feedback_labels.json, PENDING approval under D6) + the raw compiler/runtime text
@@ -381,7 +385,58 @@ def gate_speed(row: dict, fresh: dict | None) -> dict:
 
 
 REJECT, ACCEPT, UNDECIDED = "reject", "accept", "undecided"
-NOT_THE_KERNEL = ("harness_oom", "harness_crash", "halt_victim", "too_large_for_chip", "pending_tpu", "cpu_undecided", "duplicate")
+NOT_THE_KERNEL = ("harness_oom", "harness_crash", "halt_victim", "too_large_for_chip", "pending_tpu", "cpu_undecided", "duplicate",
+                  "task_unjudgeable")
+REF_DECISIVE = ("xla", "jaxbench")  # reference programs the chip cannot do without (core_v2.tpu_compile_refs)
+
+
+def preflight_versions() -> dict:
+    """The jax, jaxlib and libtpu versions installed here (None when absent), read without importing JAX."""
+    from importlib import metadata
+
+    def v(*names):
+        for n in names:
+            try:
+                return metadata.version(n)
+            except metadata.PackageNotFoundError:
+                pass
+        return None
+    return {"jax": v("jax"), "jaxlib": v("jaxlib"), "libtpu": v("libtpu", "libtpu-nightly")}
+
+
+def preflight_key(task_code: str, sizes: dict, versions: dict) -> str:
+    """task_preflight.json's key: the task module and sizes hashes (RefCache.task_key) and the compiler versions, so an entry
+    for another module, other sizes or another jax/jaxlib/libtpu is never used."""
+    import core_v2
+    return core_v2.RefCache.task_key(task_code, sizes) + "|" + ",".join(f"{k}={versions[k]}" for k in sorted(versions))
+
+
+def preflight_unjudgeable(entry: dict | None) -> dict | None:
+    """The first size (in SIZES order) and REF_DECISIVE program whose deviceless compile failed in this preflight entry, or
+    None. On the chip such a reference fails the reference stage for every candidate of the task."""
+    per = ((entry or {}).get("compile") or {}).get("sizes") or {}
+    for s in SIZES:
+        for prog in REF_DECISIVE:
+            r = (per.get(s) or {}).get(prog) or {}
+            if "failed" in r:
+                return {"size": s, "program": prog, "error": r["failed"], "msg": r.get("msg", "")}
+    return None
+
+
+def preflight_stage(entry: dict | None) -> dict:
+    """The CPU half's preflight row from the task's task_preflight.json entry (None: no entry for this task, sizes and versions).
+    task_unjudgeable when a reference the chip needs did not compile; abstain when there is no entry or its compile did not
+    finish; else ok, with the failed key compiles as notes (answer_key falls back to a milder precision on the chip)."""
+    if entry is None:
+        return {"verdict": "abstain", "reason": "no task preflight entry for this task, its sizes and these jax/jaxlib/libtpu versions"}
+    u = preflight_unjudgeable(entry)
+    if u:
+        return {"verdict": "task_unjudgeable", "size": u["size"], "error": f"reference {u['program']}: {u['error']}",
+                "reason": f"the task's {u['program']} reference does not compile for TPU v6e: {u['error']}: {u['msg']}"}
+    c = entry.get("compile") or {}
+    if c.get("status") != "ok":
+        return {"verdict": "abstain", "reason": f"task preflight compile {c.get('status')}: {c.get('why', '')}"[:500]}
+    return {"verdict": "ok", "notes": [f"{s}: key {r['key']['failed']}" for s, r in c["sizes"].items() if "failed" in r.get("key", {})]}
 
 
 def cpu_decide(st: dict, sizes: dict) -> dict:
@@ -392,6 +447,11 @@ def cpu_decide(st: dict, sizes: dict) -> dict:
                 "msg": (msg or "")[-3000:], "alarm": alarm}
 
     d = lambda s: sizes.get(s, {})
+    pf = st.get("preflight", {})
+    if pf.get("verdict") == "task_unjudgeable":  # the task's, before any candidate code; labelled as the chip's reference failure
+        return out(REJECT, "task_unjudgeable", "preflight", pf["size"], error_feedback("task_unjudgeable", pf["reason"], pf["size"],
+                                                                                   d(pf["size"]), label="harness_oom"),
+                   pf["error"], pf["reason"])
     sc = st.get("screen", {})
     if sc.get("verdict") == "duplicate":
         return out(REJECT, "duplicate", "screen", feedback=TEMPLATES["duplicate"].format(label=LABELS["duplicate"], of=sc["of"]),
@@ -429,10 +489,9 @@ def cpu_decide(st: dict, sizes: dict) -> dict:
             fb = TEMPLATES["at_size"].format(size=size, dims=dims_text(d(size))) + TEMPLATES["vmem_estimate"].format(
                 label=LABELS["vmem_estimate"], total_bytes=r["total_bytes"], limit_bytes=r["limit_bytes"])
             return out(REJECT, "vmem", stage, size, fb, "VmemEstimate", json.dumps({k: r[k] for k in ("total_bytes", "limit_bytes")}))
-        if stage == "tpu_compile" and v == "fail":  # harness_oom: a reference program failed (the task's), not sent to the chip
+        if stage == "tpu_compile" and v == "fail":
             return out(REJECT, r["cls"], stage, size, error_feedback(r["cls"], f"{r['error']}: {r['msg']}", size, d(size),
-                                                                    label=None if r["cls"] == "harness_oom" else "tpu_compile"),
-                       r["error"], r["msg"])
+                                                                    label="tpu_compile"), r["error"], r["msg"])
         if stage == "interpret":
             if v == "error":
                 return out(REJECT, "runtime", stage, size, error_feedback("runtime", f"{r['error']}: {r['msg']}", size, d(size),
@@ -446,6 +505,8 @@ def cpu_decide(st: dict, sizes: dict) -> dict:
         if v in ("abstain", "too_large", "off"):
             if v != "off":
                 undecided.append(f"{stage}: {r.get('reason') or v}")
+    if pf.get("verdict") == "abstain":
+        undecided.append(f"preflight: {pf['reason']}")
     if undecided:
         return {**out(UNDECIDED, "cpu_undecided", "interpret" if any(u.startswith("interpret") for u in undecided) else "cpu",
                       msg="; ".join(undecided)), "undecided": undecided}
@@ -613,7 +674,9 @@ def cpu_one(item: dict, a) -> dict:
            "code_sha256": sha256(item["code"]), "task_sha256": sha256(item["task_code"]),
            "sizes_sha256": sha256(json.dumps(item["sizes"], sort_keys=True)), "do_not_train": DO_NOT_TRAIN in item["code"],
            "seeds": seeds, "labels_status": LABELS_STATUS}
-    st = {"screen": {"verdict": "duplicate", "of": item["dedup_of"]} if item.get("dedup_of") else screen_row(item["code"])}
+    st = {"screen": {"verdict": "duplicate", "of": item["dedup_of"]} if item.get("dedup_of") else screen_row(item["code"]),
+          "preflight": preflight_stage(a.preflight_tasks.get(preflight_key(item["task_code"], item["sizes"], a.preflight_versions)))
+          if a.tpu_compile else {"verdict": "off"}}
     if item.get("dedup_of"):
         row["duplicate_of"] = item["dedup_of"]
     try:
@@ -621,7 +684,7 @@ def cpu_one(item: dict, a) -> dict:
     except SyntaxError:
         pass
     res = {}
-    if st["screen"]["verdict"] == "ok":
+    if st["screen"]["verdict"] == "ok" and st["preflight"]["verdict"] != "task_unjudgeable":  # no candidate code runs for it
         payload = {"task": item["task"], "task_code": item["task_code"], "sizes": item["sizes"], "code": item["code"], "seeds": seeds,
                    "tpu_compile": a.tpu_compile, "early_exit": not a.all_stages, "topology": a.topology,
                    "stop_after": getattr(a, "stop_after", None), "tpu_compile_timeout": getattr(a, "tpu_compile_timeout", 600)}
@@ -661,6 +724,11 @@ def _defaults(a) -> None:
         a.mem_cap_gb = 16.0 if a.tpu_compile else 4.0
     if a.tpu_compile and a.timeout == CPU_TIMEOUT_S:
         a.timeout = CPU_TIMEOUT_S + a.tpu_compile_timeout
+    if a.tpu_compile and not a.preflight:
+        raise SystemExit("--tpu-compile needs --preflight task_preflight.json (gen2/judge/preflight.py run): without it every "
+                         "candidate would be undecided")
+    a.preflight_tasks = json.loads(pathlib.Path(a.preflight).read_text())["tasks"] if a.preflight else {}
+    a.preflight_versions = preflight_versions()
 
 
 def cmd_cpu(a) -> None:
@@ -715,6 +783,8 @@ def _cpu_flags(p) -> None:
     p.add_argument("--timeout", type=float, default=CPU_TIMEOUT_S); p.add_argument("--py", default=sys.executable)
     p.add_argument("--tpu-compile", action="store_true", help="the deviceless v6e compile stage (needs jax[tpu] + libtpu; GCP only)")
     p.add_argument("--topology", default="v6e:1x1")
+    p.add_argument("--preflight", help="task_preflight.json from preflight.py (needed with --tpu-compile): per task, whether the "
+                   "chip's reference programs compile")
     p.add_argument("--tpu-compile-timeout", type=int, default=600, help="deviceless compile budget; a timeout sends to the chip")
     p.add_argument("--mem-cap-gb", type=float, default=None, help="per-child memory cap (default 4; 16 with --tpu-compile)")
     p.add_argument("--stop-after", choices=("static", "lower", "vmem", "tpu_compile", "interpret"),

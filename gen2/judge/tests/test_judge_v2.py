@@ -3,14 +3,14 @@ the JAX tests (inputs and variants, fingerprints, one CPU cascade end to end) ne
 
   python3 -m unittest discover -s gen2/judge/tests -v
 """
-import hashlib, importlib.util, json, pathlib, subprocess, sys, tempfile, unittest
+import hashlib, importlib.util, json, pathlib, shutil, subprocess, sys, tempfile, unittest
 
 JUDGE = pathlib.Path(__file__).resolve().parent.parent
 REPO = JUDGE.parent.parent
 sys.path.insert(0, str(JUDGE))
 import judge_v2 as J  # noqa: E402
 import inputs_v2 as iv  # noqa: E402
-import collect_v2, crashloop_v2, make_pack_v2, ref_cost  # noqa: E402
+import collect_v2, crashloop_v2, make_pack_v2, preflight  # noqa: E402
 
 HAVE_JAX = importlib.util.find_spec("jax") is not None
 AUDIT = JUDGE / "audit"
@@ -104,18 +104,49 @@ class CpuDecide(unittest.TestCase):
         d = J.cpu_decide(st, SIZES)
         self.assertEqual((d["verdict"], d["decided_at"]), ("vmem", "vmem"))
 
-    def test_reference_compile_failure_is_task_side(self):
-        """Stage 2 (b): a reference program that fails the deviceless compile is the task's problem: harness_oom, as the chip
-        records a failed reference, with harness_oom's label (not the candidate's tpu_compile label), never counted incorrect."""
-        st = _ok_cpu_stages()
-        st["tpu_compile"] = {"verdict": "fail", "size": "awkward", "cls": J.classify_error("ref", "XlaRuntimeError", "x"),
-                             "program": "reference/jaxbench", "error": "reference jaxbench: XlaRuntimeError", "msg": "boom"}
+    UNJ = {"task": "t", "compile": {"status": "ok", "sizes": {
+        "small": {"xla": {}, "key": {"failed": "ValueError", "msg": "k"}, "jaxbench": {}},
+        "awkward": {"xla": {}, "key": {}, "jaxbench": {"failed": "XlaRuntimeError", "msg": "rank-1 block"}}}}}
+
+    def test_preflight_unjudgeable_task(self):
+        """Stage 2 (b), issue #5 comments 7749476421 and 7749553092: a task whose jaxbench reference does not compile is
+        task_unjudgeable, decided at preflight before any candidate stage, reject with correct null."""
+        st = {**_ok_cpu_stages(), "preflight": J.preflight_stage(self.UNJ)}
+        st["lower"] = {"verdict": "fail", "size": "small", "cls": "compile", "error": "E", "msg": "m"}  # the task decides first
         d = J.cpu_decide(st, SIZES)
-        self.assertEqual((d["decision"], d["verdict"], d["decided_at"], d["size"]), ("reject", "harness_oom", "tpu_compile", "awkward"))
+        self.assertEqual((d["decision"], d["verdict"], d["decided_at"], d["size"]), ("reject", "task_unjudgeable", "preflight", "awkward"))
         self.assertIn(J.LABELS["harness_oom"], d["feedback"])
-        self.assertNotIn(J.LABELS["tpu_compile"], d["feedback"])
+        self.assertIn("jaxbench reference does not compile", d["feedback"])
         self.assertIsNone(J.contract({"part": "cpu", **d})["correct"])
+        self.assertIsNone(J.contract({"part": "tpu", "verdict": "task_unjudgeable"})["correct"])
         self.assertIsNone(J.combine({"part": "cpu", "id": "a", "task": "t", **d}, None)["correct"])
+
+    def test_preflight_missing_abstains_and_key_is_a_note(self):
+        d = J.cpu_decide({**_ok_cpu_stages(), "preflight": J.preflight_stage(None)}, SIZES)
+        self.assertEqual(d["decision"], "undecided")
+        self.assertTrue(d["undecided"][0].startswith("preflight: no task preflight entry"))
+        st = {**_ok_cpu_stages(), "preflight": J.preflight_stage(self.UNJ)}
+        st["vmem"] = {"verdict": "over", "size": "realistic", "total_bytes": 40 << 20, "limit_bytes": 32 << 20}
+        bad = J.cpu_decide({**st, "preflight": J.preflight_stage(None)}, SIZES)
+        self.assertEqual(bad["verdict"], "vmem")  # a candidate failure still rejects without an entry
+        ok = {"compile": {"status": "ok", "sizes": {s: {"xla": {}, "key": {"failed": "E", "msg": ""}} for s in J.SIZES}}}
+        pf = J.preflight_stage(ok)
+        self.assertEqual((pf["verdict"], len(pf["notes"])), ("ok", 4))
+        self.assertEqual(J.cpu_decide({**_ok_cpu_stages(), "preflight": pf}, SIZES)["verdict"], "cpu_ok")
+        self.assertEqual(J.preflight_stage({"compile": {"status": "unavailable", "why": "no libtpu", "sizes": {}}})["verdict"], "abstain")
+
+    def test_unjudgeable_task_runs_no_candidate(self):
+        """cpu_one decides task_unjudgeable from the preflight entry alone: no sandboxed child is started."""
+        import argparse
+        code, sizes = (AUDIT / "tasks/cumsum.py").read_text(), json.loads((AUDIT / "tasks/cumsum.sizes.json").read_text())
+        vs = {"jax": "0.10.2", "jaxlib": "0.10.2", "libtpu": "0.0.42.1"}
+        a = argparse.Namespace(tpu_compile=True, preflight_tasks={J.preflight_key(code, sizes, vs): self.UNJ}, preflight_versions=vs,
+                               commit="test")
+        item = {"id": "k", "task": "cumsum", "task_code": code, "sizes": sizes, "code": "raise SystemExit('never run')\n"}
+        r = J.contract(J.cpu_one(item, a))
+        self.assertEqual((r["verdict"], r["decision"], r["correct"], r["sandbox"]), ("task_unjudgeable", "reject", None, None))
+        stale = {**vs, "libtpu": "0.0.43"}  # another libtpu: the entry is not used
+        self.assertNotEqual(J.preflight_key(code, sizes, stale), J.preflight_key(code, sizes, vs))
 
 
 def _check(size, ok=True):
@@ -506,28 +537,70 @@ class RefCacheCap(unittest.TestCase):
             self.assertEqual([f.name for f in tk.iterdir()], ["seeds.json"])
 
 
-class RefCost(unittest.TestCase):
-    """Stage 2 (d): the pool filter's decision from measured lines."""
+class Preflight(unittest.TestCase):
+    """Stage 2 (b) and (d): the task preflight's entries, exclusions and report, from measured lines."""
     S = ["realistic", "awkward"]
     ok = {"end": "exit", "rc": 0, "peak_rss_gb": 3.0}
     lines = [{"size": "realistic", "wall_s": 10.0, "peak_rss_gb": 2.0}, {"size": "awkward", "wall_s": 20.0, "peak_rss_gb": 3.0}]
 
-    def test_keep(self):
-        r = ref_cost.decide(self.S, self.lines, self.ok, 64, 900)
-        self.assertEqual((r["keep"], r["why"], r["sizes"]["awkward"]["wall_s"]), (True, "", 20.0))
+    def _entry(self, task, cost, family="conv", fail=None):
+        progs = {s: {"xla": {}, "key": {}, "jaxbench": {}} for s in J.SIZES}
+        if fail:
+            progs["realistic"]["xla"] = {"failed": "XlaRuntimeError", "msg": fail}
+        return {"task": task, "family": family, "task_key": task + "-k", "compile": {"status": "ok", "sizes": progs}, "cost": cost}
 
-    def test_exclusions(self):
-        mem = ref_cost.decide(self.S, self.lines[:1], {"end": "memory", "rc": -9, "peak_rss_gb": 64.5}, 64, 900)
-        self.assertEqual((mem["keep"], mem["why"]), (False, "reference over 64 GB host RSS at awkward"))
-        slow = ref_cost.decide(self.S, self.lines[:1], {"end": "timeout", "rc": -9, "peak_rss_gb": 5.0}, 64, 900)
-        self.assertEqual(slow["why"], "reference over 900 s at awkward")
-        long = ref_cost.decide(self.S, [self.lines[0], {**self.lines[1], "wall_s": 950.0}], self.ok, 64, 900)
-        self.assertEqual(long["why"], "reference took 950.0 s at awkward > 900 s")
-        err = ref_cost.decide(self.S, [self.lines[0], {"size": "awkward", "error": "RuntimeError: x"}], self.ok, 64, 900)
-        self.assertEqual(err["why"], "reference failed at awkward: RuntimeError: x")
-        died = ref_cost.decide(self.S, [], {"end": "exit", "rc": 1, "peak_rss_gb": 0.1}, 64, 900, "Traceback ... ImportError")
-        self.assertTrue(died["why"].startswith("process ended (1) before realistic"))
+    def test_compile_result(self):
+        lines = [{"size": s, "programs": {"xla": {}}} for s in J.SIZES]
+        self.assertEqual(preflight.compile_result(lines, self.ok)["status"], "ok")
+        self.assertEqual(preflight.compile_result([{"unavailable": "ImportError: libtpu"}], self.ok)["status"], "unavailable")
+        t = preflight.compile_result(lines[:2], {"end": "timeout", "rc": -9, "peak_rss_gb": 1.0})
+        self.assertEqual((t["status"], t["why"]), ("timeout", "timeout at realistic"))
 
+    def test_cost_measurements_and_exclusions(self):
+        c = preflight.cost_result(self.S, self.lines, self.ok, 64, 1800)
+        e = self._entry("a", c)
+        self.assertEqual((c["sizes"]["awkward"]["wall_s"], preflight.why_excluded(e)), (20.0, ""))
+        self.assertEqual(preflight.why_excluded(e, 2.5), "reference over 2.5 GB host RSS (3.0 GB, exit)")
+        self.assertTrue(preflight.why_excluded(e, None, 15).startswith("reference over 15 s"))
+        killed = self._entry("b", preflight.cost_result(self.S, self.lines[:1], {"end": "memory", "rc": -9, "peak_rss_gb": 64.5}, 64, 1800))
+        self.assertEqual((preflight._rss(killed, 32), preflight._rss(killed, 128)), ("yes", "unknown"))
+        slow = self._entry("c", preflight.cost_result(self.S, self.lines[:1], {"end": "timeout", "rc": -9, "peak_rss_gb": 5}, 64, 1800))
+        self.assertEqual((preflight._secs(slow, 900), preflight._secs(slow, 3600)), ("yes", "unknown"))
+        raised = preflight.cost_result(self.S, [self.lines[0], {"size": "awkward", "error": "RuntimeError: x"}], self.ok, 64, 1800)
+        self.assertEqual(preflight.why_excluded(self._entry("d", raised)), "reference failed on the CPU at awkward: RuntimeError: x")
+        unj = self._entry("e", c, fail="boom")
+        self.assertTrue(preflight.why_excluded(unj).startswith("task_unjudgeable: xla reference does not compile at realistic"))
+
+    def test_exclusions_for_a_pack_and_report(self):
+        import core_v2
+        code, sizes = (AUDIT / "tasks/cumsum.py").read_text(), json.loads((AUDIT / "tasks/cumsum.sizes.json").read_text())
+        c = preflight.cost_result(self.S, self.lines, self.ok, 64, 1800)
+        e = {**self._entry("cumsum", c, fail="boom"), "task_key": core_v2.RefCache.task_key(code, sizes)}
+        data = {"tasks": {"k1": e, "k2": self._entry("big", {**c, "peak_rss_gb": 80.0}, family="attention")}}
+        items = [{"id": "x", "task": "cumsum", "task_code": code, "sizes": sizes, "code": ""}]
+        self.assertTrue(preflight.exclusions(data, items)["cumsum"].startswith("task_unjudgeable"))
+        txt = preflight.report(data, {"pool": ["cumsum", "big", "unmeasured"]}, [64], [900])
+        rows = {l.split()[0]: l.split()[1:] for l in txt.splitlines() if l and not l.startswith(("##", "family"))}
+        self.assertEqual(rows["ALL"], ["3", "2", "1", "0", "1", "0"])  # tasks measured unjudgeable ref_failed rss>64 >900s
+        self.assertEqual(rows["attention"], ["1", "1", "0", "0", "1", "0"])
+        self.assertEqual(preflight.split_ids({"in_distribution": ["a"], "ood": ["b"]}), ["a", "b"])
+
+    def test_run_sh_deletes_only_other_rounds_caches(self):
+        """Stage 2 (c): run.sh keeps one round's cache on the disk; directories without a round cache inside are left alone."""
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d)
+            for rnd in ("r1", "r2"):
+                (root / rnd / "tk").mkdir(parents=True)
+                (root / rnd / "tk" / "seeds.json").write_text("{}")
+            (root / "notes").mkdir()
+            (root / "notes" / "keep.txt").write_text("x")
+            p = subprocess.run(["bash", "-c", "set -euo pipefail\n" + make_pack_v2.CLEAN_CACHE_SH], capture_output=True, text=True,
+                               env={"ROOT": str(root), "ROUND": "r2", "PATH": "/usr/bin:/bin"})
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertEqual(sorted(x.name for x in root.iterdir()), ["notes", "r2"])
+            p = subprocess.run(["bash", "-c", "set -euo pipefail\n" + make_pack_v2.CLEAN_CACHE_SH], capture_output=True, text=True,
+                               env={"ROOT": str(root / "absent"), "ROUND": "r2", "PATH": "/usr/bin:/bin"})
+            self.assertEqual(p.returncode, 0, p.stderr)
 
 @unittest.skipUnless(HAVE_JAX, "needs jax")
 class JaxSide(unittest.TestCase):
@@ -659,28 +732,43 @@ class JaxSide(unittest.TestCase):
             self.C._v6e_args = orig
         self.assertEqual(sorted(got), ["jaxbench", "key", "xla"])
         self.assertEqual(got["jaxbench"]["failed"], "ValueError")
-        self.assertIn("jaxbench", self.C.REF_DECISIVE)
+        self.assertIn("jaxbench", J.REF_DECISIVE)
         self.assertTrue(all("failed" not in got[k] for k in ("xla", "key")), got)
         self.assertTrue(all("failed" not in v for v in good.values()), good)
         self.assertEqual(sorted(bf16), ["key", "xla"])  # a bfloat16 task's jaxbench reference is its xla program
 
-    def test_ref_cost_measures_and_excludes(self):
-        """Stage 2 (d), end to end at the CPU sizes: a cheap reference is kept with its measurements; under a cap smaller than
-        a JAX process the task is excluded for memory."""
+    def test_preflight_run_and_report(self):
+        """Stage 2 (b, d) end to end at the CPU sizes, in a fresh interpreter (subprocess.run, not a fork of this process, which
+        has JAX loaded): every task gets an entry with a compile status and cost measurements; a second run skips them; under a
+        cap smaller than a JAX process the cost is killed for memory."""
         with tempfile.TemporaryDirectory() as d:
-            ip = pathlib.Path(d) / "items.jsonl"
-            ip.write_text(json.dumps({"id": "c", "task": "cumsum", "task_path": str(AUDIT / "tasks/cumsum.py"),
-                                      "sizes_path": str(AUDIT / "tasks/cumsum.sizes.json"), "code": ""}) + "\n")
-            for cap, keep in ((8.0, True), (0.05, False)):
-                out = pathlib.Path(d) / f"cost{cap}.json"
-                ref_cost.main([str(ip), str(out), "--sizes", "small", "small_awkward", "--max-rss-gb", str(cap), "--timeout", "300"])
-                r = json.loads(out.read_text())
-                self.assertEqual(r["tasks"]["cumsum"]["keep"], keep, r)
-                if keep:
-                    self.assertEqual(sorted(r["tasks"]["cumsum"]["sizes"]), ["small", "small_awkward"])
-                    self.assertEqual(r["excluded"], {})
-                else:
-                    self.assertIn("host RSS", r["excluded"]["cumsum"])
+            root = pathlib.Path(d) / "tasks"
+            for t in ("cumsum", "rmsnorm"):
+                (root / t).mkdir(parents=True)
+                shutil.copyfile(AUDIT / f"tasks/{t}.py", root / t / "task.py")
+                shutil.copyfile(AUDIT / f"tasks/{t}.sizes.json", root / t / "sizes.json")
+            sp = pathlib.Path(d) / "pool.json"
+            sp.write_text(json.dumps({"task_ids": ["cumsum", "rmsnorm"]}))
+            run = lambda out, *extra: subprocess.run(
+                [sys.executable, str(JUDGE / "preflight.py"), "run", "--tasks-dir", str(root), "--split", f"pool={sp}", "--out", str(out),
+                 "--sizes", "small", "small_awkward", "--timeout", "300", "--compile-timeout", "600", *extra],
+                capture_output=True, text=True, timeout=3000)
+            out = pathlib.Path(d) / "pf.json"
+            p = run(out, "--workers", "2", "--cap-gb", "16")
+            self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr[-2000:])
+            data = json.loads(out.read_text())
+            self.assertEqual(sorted(e["task"] for e in data["tasks"].values()), ["cumsum", "rmsnorm"])
+            for e in data["tasks"].values():
+                self.assertIn(e["compile"]["status"], ("ok", "unavailable"), e["compile"])
+                self.assertEqual((e["cost"]["end"], sorted(e["cost"]["sizes"])), ("exit", ["small", "small_awkward"]), e["cost"])
+                self.assertEqual(e["split"], "pool")
+            self.assertIn("0 tasks to run", run(out).stdout)  # resumable
+            r = subprocess.run([sys.executable, str(JUDGE / "preflight.py"), "report", str(out), "--split", f"pool={sp}"],
+                               capture_output=True, text=True, timeout=120)
+            self.assertIn("## pool (2 tasks)", r.stdout)
+            tiny = pathlib.Path(d) / "tiny.json"
+            run(tiny, "--cap-gb", "0.05")
+            self.assertTrue(all(e["cost"]["end"] == "memory" for e in json.loads(tiny.read_text())["tasks"].values()))
 
     def test_prebuilt_precise_used_only_when_hashes_and_inputs_match(self):
         import build_refs

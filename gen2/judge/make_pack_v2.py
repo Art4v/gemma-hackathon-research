@@ -1,12 +1,13 @@
 """Build a self-contained judge v2 TPU pack: one folder that a Cloud TPU VM (or Karthik's agent) runs with no checkout.
 
   python gen2/judge/make_pack_v2.py ITEMS.jsonl OUT_DIR --round R --owner NAME [--pack-id ID] [--cpu-rows CPU.jsonl] [--all]
-                                    [--shards 1] [--timeout 900] [--exclude-tasks REF_COST.json]
+                                    [--shards 1] [--timeout 900] [--preflight task_preflight.json [--max-rss-gb G] [--max-seconds S]]
 
 ITEMS.jsonl: judge_v2's items or the Kimi runner's candidates (judge_v2.load_items reads both). With --cpu-rows, only candidates
 the CPU half accepted or left undecided go in (--all: every candidate, for audits), each with the sizes the TPU must check
 (realistic and awkward, plus any small size the CPU could not decide), and the CPU rows are copied in for the final combine.
-With --exclude-tasks (ref_cost.py's OUT.json), the candidates of the tasks it excluded are left out; MANIFEST.json records why.
+With --preflight (preflight.py's task_preflight.json), the candidates of tasks whose reference the chip cannot compile (or, with
+--max-rss-gb / --max-seconds, whose CPU reference cost is over them) are left out; MANIFEST.json's excluded_tasks records why.
 
 Hand-off (SPEC_CHANGES 2026-12-09): commit OUT_DIR to branch gen2-packs/<round> (packs/<round>/<pack_id>/); the TPU side runs
 `bash run.sh` in it and returns verdicts/<pack_id>.jsonl (and final/, summary.json, shards/, logs/) on oracle-results/gen2-<round>.
@@ -85,8 +86,11 @@ if [ -z "$SMOKE" ]; then  # pin JAX once here, not in N shards at once
   "$PY" -c "import jax, sys; sys.exit(jax.__version__ != '$PIN')" 2>/dev/null || "$PY" -m pip install -q "jax[tpu]==$PIN"
 fi
 mkdir -p shards logs verdicts
-# the round's reference cache (seeds, precise and XLA answers, XLA timings), shared by every process and pack of round __ROUND__
-CACHE="${JV2_REF_CACHE:-$HOME/jv2_refcache}/__ROUND__"
+# the round's reference cache (seeds, precise and XLA answers, XLA timings), shared by every process and pack of round __ROUND__;
+# one round on this disk at a time (Stage 2): other rounds' cache directories are deleted first, so never run two rounds at once
+ROOT="${JV2_REF_CACHE:-$HOME/jv2_refcache}" ROUND=__ROUND__
+__CLEAN_CACHE__
+CACHE="$ROOT/$ROUND"
 REFS=()
 [ -n "${JV2_REFS:-}" ] && REFS=(--refs "$JV2_REFS" __REFS_SHA__)
 rc=0
@@ -94,6 +98,15 @@ rc=0
 __POST__
 exit $rc
 '''
+
+
+# Deletes only directories that hold a round cache (some <task key>/seeds.json under them), so a $JV2_REF_CACHE pointed at a
+# wrong place loses nothing else.
+CLEAN_CACHE_SH = r'''if [ -d "$ROOT" ]; then
+  for d in "$ROOT"/*/; do
+    if [ "$(basename "$d")" != "$ROUND" ] && compgen -G "${d}*/seeds.json" > /dev/null; then echo "deleting round cache $d" >&2; rm -rf "$d"; fi
+  done
+fi'''
 
 
 README = """# judge v2 TPU pack {pack} (round {round})
@@ -131,7 +144,7 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
     (the folder the references were shipped to). build_refs_on_host: run.sh builds them on the VM's own CPU first (audit-1b).
     validate_refs: compute the precise answer on the chip too and report both. extra_files {served path: source path} are
     copied in (and hashed); post is a shell line run.sh runs after crashloop_v2 (the audit's scorer). excluded_tasks
-    {task: why} (ref_cost.py): their candidates are left out, and MANIFEST.json's excluded_tasks says why."""
+    {task: why} (preflight.exclusions): their candidates are left out, and MANIFEST.json's excluded_tasks says why."""
     """sizes_to_check: every item checks these sizes on the chip (audits); default: realistic and awkward plus CPU-undecided ones."""
     for name, v in (("round", round_id), ("pack_id", pack_id)):
         if not ID.fullmatch(v or ""):
@@ -170,7 +183,7 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
     results = f"oracle-results/gen2-{round_id}"
     refs_sha = J.sha256(pathlib.Path(refs_manifest).read_bytes()) if refs_manifest else None
     cl = ([f"--group-size {group_size}"] + (["--validate-refs"] if validate_refs else []) + (["--build-refs"] if build_refs_on_host else []))
-    subs = {"__POST__": post or ":", "__REFS_SHA__": f"--refs-manifest-sha256 {refs_sha}" if refs_sha else "", "__CRASHLOOP__": " ".join(cl),
+    subs = {"__CLEAN_CACHE__": CLEAN_CACHE_SH, "__POST__": post or ":", "__REFS_SHA__": f"--refs-manifest-sha256 {refs_sha}" if refs_sha else "", "__CRASHLOOP__": " ".join(cl),
             "__PACK__": pack_id, "__ROUND__": round_id, "__OWNER__": owner, "__N_ITEMS__": str(len(pack_items)),
             "__SHARDS__": str(shards), "__JUDGE_SHA__": sha, "__COMMIT__": commit, "__TIMEOUT__": str(timeout), "__RESULTS__": results}
     sh = RUN_SH
@@ -202,11 +215,17 @@ def main(argv=None) -> None:
     ap.add_argument("--shards", type=int, default=1); ap.add_argument("--timeout", type=int, default=J.TIMEOUT_S)
     ap.add_argument("--refs-manifest", help="build_refs.py's refs_manifest.json; ship its folder and set JV2_REFS on the VM")
     ap.add_argument("--group-size", type=int, default=16)
-    ap.add_argument("--exclude-tasks", help="ref_cost.py's OUT.json: leave out the candidates of the tasks it excluded")
+    ap.add_argument("--preflight", help="preflight.py's task_preflight.json: leave out the tasks whose reference cannot compile")
+    ap.add_argument("--max-rss-gb", type=float, help="with --preflight: also leave out tasks whose CPU reference RSS is over this")
+    ap.add_argument("--max-seconds", type=float, help="with --preflight: also leave out tasks whose CPU reference takes longer at a size")
     a = ap.parse_args(argv)
     cpu_rows = J.read_rows(a.cpu_rows) if a.cpu_rows else None
-    excluded = json.loads(pathlib.Path(a.exclude_tasks).read_text()).get("excluded", {}) if a.exclude_tasks else None
-    m = build(J.load_items(a.items), pathlib.Path(a.out), round_id=a.round, pack_id=a.pack_id or f"{a.round}-p000", owner=a.owner,
+    items = J.load_items(a.items)
+    excluded = None
+    if a.preflight:
+        import preflight
+        excluded = preflight.exclusions(json.loads(pathlib.Path(a.preflight).read_text()), items, a.max_rss_gb, a.max_seconds)
+    m = build(items, pathlib.Path(a.out), round_id=a.round, pack_id=a.pack_id or f"{a.round}-p000", owner=a.owner,
               shards=a.shards, timeout=a.timeout, cpu_rows=cpu_rows, include_all=a.all, refs_manifest=a.refs_manifest,
               group_size=a.group_size, excluded_tasks=excluded)
     print(f"{a.out}: {m['n_items']} items, {m['shards']} shard(s), judge_sha {m['judge_sha']}; results on {m['results_branch']}")

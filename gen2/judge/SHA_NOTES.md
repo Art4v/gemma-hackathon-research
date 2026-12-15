@@ -14,6 +14,7 @@ build_refs.py (the last since eaddf775). Every verdict row and pack MANIFEST car
 | `ba03c6109840` | e80412e9 (+ e4725c4f, pack tooling only) | inputs generated on the CPU backend (prebuilt references usable), reduction/scan error floor sqrt(L) * eps32, pallas_share report-only with HLO attribution, outlier rows in the edge variant, three cases marked equivalent | e80412e9: 207 rows, 0 undecided, 0 false rejects, wrong_acc_dtype 7/9 | gen2-packs/audit-1d (51262180) on a v6e (running at the time of writing); Karthik's 323-item --tpu-compile replay (oracle-results/gen2-replay1 @ 229acbe; issue #5 comment 7580619208): 29/29 Mosaic/VMEM caught, 0/139 false rejects |
 | `8da096ef3065` | 0a2bbcc9 + 8833a079 | feedback_labels.json approved by Hruday (D6); duplicates inherit their original's final verdict and speed | 207 rows, 0 undecided, 0 false rejects (see below) | none yet; audit-1d's evidence applies (see below) |
 | `93a0ddf26d49` | a338e80 | Stage 2 judge fixes (issue #5 comment 7722658503): the bf16 column cannot change the primary verdict; --tpu-compile also compiles the task's reference programs; round-cache size cap with LRU eviction; Mosaic `Check failed` aborts while compiling the candidate are mosaic (see below) | 207 rows, 0 undecided, 0 false rejects; every count as at 8da096ef except wrong_acc_dtype 8/9 (was 6/9, the seed variance noted below) | none yet; the 150-kernel G2 --tpu-compile replay gives the same verdict for 150/150 (see below) |
+| `TBD` | karthik/judge-stage2 after 69e6df0 | Stage 2 review (issue #5 comment 7749476421): reference compiles move from each candidate's child to a once-per-task preflight (preflight.py, judge_v2 --preflight); a reference that cannot compile is the new verdict task_unjudgeable; streamed cache hashing (see below) | TBD | none yet |
 
 ## 8da096ef3065 against ba03c6109840 (audit-1d)
 
@@ -72,3 +73,26 @@ Checks run at 93a0ddf26d49 on an n2-highmem-16 CPU VM (jax 0.10.2, issue #5):
   Every row records the reference compiles; 2 key compiles failed (recorded only), no xla or jaxbench compile failed.
 - Cost: per-item wall time about doubled (median 23.7 s to 48.6 s, sum 5565 s to 10878 s), because each candidate compiles its
   task's reference programs again. Caching tpu_compile_refs per (task, size) within a process would remove most of that.
+
+## TBD (after 69e6df0) against 93a0ddf26d49
+
+Review of 93a0ddf26d49 (issue #5 comment 7749476421; contract in 7749553092): (a), (c) and (e) unchanged. Of the files judge_sha
+covers, three changed: judge_v2.py, core_v2.py, child_v2.py (tpu_v2.py did not). Outside it: make_pack_v2.py,
+replay_labelled.py (passes --preflight through), and ref_cost.py
+became preflight.py.
+- child_v2.py is back to its 8da096ef3065 content: a candidate's child no longer compiles reference programs (the 2x per-item
+  wall time, and reference compiles in a process that had imported candidate code).
+- preflight.py (new role, outside judge_sha) runs once per task in processes that never load a candidate:
+  core_v2.tpu_compile_refs at all four sizes, and the reference's CPU cost (peak RSS, seconds per size). It writes
+  task_preflight.json keyed by task sha, sizes sha and jax/jaxlib/libtpu versions (judge_v2.preflight_key).
+- judge_v2: `cpu --tpu-compile` now needs `--preflight task_preflight.json`. A new preflight stage, decided before the screen
+  and before any candidate code runs (cpu_one starts no child for it): a failed xla or jaxbench compile for the task
+  (judge_v2.REF_DECISIVE, moved from core_v2) is verdict `task_unjudgeable`, decision reject, decided_at preflight, correct
+  null (in NOT_THE_KERNEL, so in every row part), feedback with harness_oom's approved label (feedback_labels.json is
+  unchanged). A missing entry, or one whose compile did not finish, adds an undecided reason (candidate rejects still win). A
+  failed key compile is a note only. The CPU harness_oom rows that 93a0ddf26d49 made at tpu_compile no longer occur.
+- core_v2: RefCache hashes the .npz in 16 MiB chunks instead of reading it whole a second time (load_ref and save_ref).
+- make_pack_v2: --preflight [--max-rss-gb, --max-seconds] replaces --exclude-tasks; run.sh deletes other rounds' cache
+  directories under $JV2_REF_CACHE (those holding <task key>/seeds.json) before starting, so one round is on the disk.
+Verdict effect against 93a0ddf26d49: a candidate of a task whose xla or jaxbench reference fails the deviceless compile is
+task_unjudgeable instead of harness_oom (none in the G2 replay); with --tpu-compile and no preflight entry it is undecided.

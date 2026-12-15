@@ -305,17 +305,14 @@ def _memory(compiled) -> dict:
         return {}
 
 
-REF_DECISIVE = ("xla", "jaxbench")  # reference programs the chip cannot do without (see tpu_compile_refs)
-
-
 def tpu_compile_refs(task, size: str, topology: str = "v6e:1x1") -> dict:
-    """Stage 2 (issue #5 comment 7722658503): compile the reference programs the chip compiles at this size (reference()) for a
-    v6e-1 on a host with no chip, so a reference the chip cannot compile is caught on the CPU host as the task's problem, not
-    the candidate's. The programs: xla, jit(workload) at default precision on the task's dtype (XLA default's answer, and the
+    """Stage 2 (issue #5 comments 7722658503, 7749476421): compile the reference programs the chip compiles at this size
+    (reference()) for a v6e-1 on a host with no chip, once per task in preflight.py (never in a candidate's process), so a
+    reference the chip cannot compile is caught on a CPU host as the task's problem. The programs: xla, jit(workload) at default precision on the task's dtype (XLA default's answer, and the
     timing baseline); key, float32 inputs at matmul precision highest (answer_key); jaxbench, xla on bfloat16 inputs
     (upstream's column; for a bfloat16 task it is xla itself and is not compiled twice).
-    {program: {memory} | {failed, msg}}. On the chip, xla or jaxbench failing fails the reference stage (harness_oom for every
-    candidate of the task); key failing only makes answer_key fall back to a milder precision, so callers treat it as a note.
+    {program: {memory} | {failed, msg}}. On the chip, xla or jaxbench failing (judge_v2.REF_DECISIVE) fails the reference stage
+    for every candidate of the task; key failing only makes answer_key fall back to a milder precision: a note.
     Raises only when the deviceless compiler itself is unavailable (tpu_compile_unavailable)."""
     a = task.abstract(size)
     f32 = lambda x: jax.ShapeDtypeStruct(x.shape, jnp.float32) if jnp.issubdtype(x.dtype, jnp.floating) else x
@@ -807,7 +804,7 @@ class RefCache:
             m = json.loads(meta.read_text())
             with np.load(arr, allow_pickle=False) as z:
                 data = {k: z[k] for k in z.files}
-            sha = J.sha256(arr.read_bytes())[:16]
+            sha = _file_sha(arr)
             __import__("os").utime(arr)  # a hit makes the entry the most recently used (evicted last)
         except FileNotFoundError:  # not cached, or evicted by another process meanwhile
             return None, None
@@ -844,7 +841,7 @@ class RefCache:
                 np.savez(fh, **arrays)
         self._atomic(arr, _write)
         self._atomic(pathlib.Path(str(base) + ".json"), lambda t: t.write_text(dumps({"ref": meta_ref, "n_leaves": n})))
-        return {"entry": base.name, "sha256": J.sha256(arr.read_bytes())[:16], "hit": False, **({"evicted": evicted} if evicted else {})}
+        return {"entry": base.name, "sha256": _file_sha(arr), "hit": False, **({"evicted": evicted} if evicted else {})}
 
     def _times_path(self, tkey: str, size: str, dtype: str, seed: int) -> pathlib.Path:
         return self.root / tkey / f"xla-times-{size}-{dtype}-{seed}.json"
@@ -856,6 +853,16 @@ class RefCache:
     def save_times(self, tkey, size, dtype, seed, times: dict) -> None:
         p = self._times_path(tkey, size, dtype, seed)
         self._atomic(p, lambda t: t.write_text(json.dumps(times)))
+
+
+def _file_sha(path: pathlib.Path) -> str:
+    """sha256[:16] of a file read in 16 MiB chunks: a cache entry can be tens of GB, and reading it whole to hash it doubled
+    the host memory of a hit (issue #5 comment 7749476421)."""
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for b in iter(lambda: fh.read(1 << 24), b""):
+            h.update(b)
+    return h.hexdigest()[:16]
 
 
 def _is_pallas_op(name: str, names: list, hlo: list = ()) -> bool:
