@@ -1,0 +1,36 @@
+shard 0 group 0: process ended (-6) on kbook_13607_lovaszhingeloss/s1/r3/t0; set aside as a suspect
+shard 0 group 0: process ended (-9) on kbook_8512_finaltanh/s1/r3/t0; set aside as a suspect
+alone kbook_13607_lovaszhingeloss/s1/r3/t0: harness_crash
+alone kbook_8512_finaltanh/s1/r3/t0: harness_crash
+{
+ "round": "kimi-pilot1-r3-q2",
+ "pack_id": "kimi-pilot1-r3-q2-p000",
+ "judge_sha": "8da096ef3065",
+ "n_items": 2,
+ "n_rows": 2,
+ "missing": [],
+ "unexpected": [],
+ "judge_sha_mismatch": [],
+ "halt_victim_rows_dropped": 0,
+ "alone_reruns": 2,
+ "valid": true,
+ "verdicts": {
+  "harness_crash": 2
+ },
+ "n_correct": 0,
+ "n_pass_0p7": 0,
+ "median_speedup_correct": null,
+ "median_speedup_v1_correct": null,
+ "median_speedup_by_dtype": {},
+ "timing_methods": {},
+ "speed_checks": {
+  "pallas_share": {},
+  "fresh_process_timing": {}
+ },
+ "n_speed_gated": 0,
+ "ref_source": {},
+ "validate_refs": null,
+ "strict_vs_jaxbench": {
+  "strict=False jaxbench=None": 2
+ }
+}

@@ -1,0 +1,9 @@
+[Tue Dec 15 00:28:04 2026] python invoked oom-killer: gfp_mask=0x140dca(GFP_HIGHUSER_MOVABLE|__GFP_COMP|__GFP_ZERO), order=0, oom_score_adj=0
+[Tue Dec 15 00:28:04 2026] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=user.slice,mems_allowed=0,global_oom,task_memcg=/user.slice/user-2001.slice/session-6.scope,task=python,pid=6636,uid=2002
+[Tue Dec 15 00:28:04 2026] Out of memory: Killed process 6636 (python) total-vm:257159852kB, anon-rss:178802944kB, file-rss:296kB, shmem-rss:0kB, UID:2002 pgtables:370496kB oom_score_adj:0
+[Tue Dec 15 00:38:45 2026] python invoked oom-killer: gfp_mask=0x140dca(GFP_HIGHUSER_MOVABLE|__GFP_COMP|__GFP_ZERO), order=0, oom_score_adj=0
+[Tue Dec 15 00:38:45 2026] oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=user.slice,mems_allowed=0,global_oom,task_memcg=/user.slice/user-2001.slice/session-6.scope,task=python,pid=8379,uid=2002
+[Tue Dec 15 00:38:45 2026] Out of memory: Killed process 8379 (python) total-vm:202336892kB, anon-rss:178737712kB, file-rss:0kB, shmem-rss:0kB, UID:2002 pgtables:370088kB oom_score_adj:0
+               total        used        free      shared  buff/cache   available
+Mem:             172           1         171           0           0         170
+Swap:              0           0           0

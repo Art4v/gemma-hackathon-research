@@ -1,0 +1,17 @@
+{
+ "shards": {
+  "0": {
+   "suspects": [
+    "kbook_13607_lovaszhingeloss/s1/r3/t0",
+    "kbook_8512_finaltanh/s1/r3/t0"
+   ],
+   "halt_followups": [],
+   "groups": 1
+  }
+ },
+ "alone": {
+  "kbook_13607_lovaszhingeloss/s1/r3/t0": "harness_crash",
+  "kbook_8512_finaltanh/s1/r3/t0": "harness_crash"
+ },
+ "fresh_timing": {}
+}
