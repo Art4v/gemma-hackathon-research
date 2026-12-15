@@ -14,7 +14,7 @@ build_refs.py (the last since eaddf775). Every verdict row and pack MANIFEST car
 | `ba03c6109840` | e80412e9 (+ e4725c4f, pack tooling only) | inputs generated on the CPU backend (prebuilt references usable), reduction/scan error floor sqrt(L) * eps32, pallas_share report-only with HLO attribution, outlier rows in the edge variant, three cases marked equivalent | e80412e9: 207 rows, 0 undecided, 0 false rejects, wrong_acc_dtype 7/9 | gen2-packs/audit-1d (51262180) on a v6e (running at the time of writing); Karthik's 323-item --tpu-compile replay (oracle-results/gen2-replay1 @ 229acbe; issue #5 comment 7580619208): 29/29 Mosaic/VMEM caught, 0/139 false rejects |
 | `8da096ef3065` | 0a2bbcc9 + 8833a079 | feedback_labels.json approved by Hruday (D6); duplicates inherit their original's final verdict and speed | 207 rows, 0 undecided, 0 false rejects (see below) | none yet; audit-1d's evidence applies (see below) |
 | `93a0ddf26d49` | a338e80 | Stage 2 judge fixes (issue #5 comment 7722658503): the bf16 column cannot change the primary verdict; --tpu-compile also compiles the task's reference programs; round-cache size cap with LRU eviction; Mosaic `Check failed` aborts while compiling the candidate are mosaic (see below) | 207 rows, 0 undecided, 0 false rejects; every count as at 8da096ef except wrong_acc_dtype 8/9 (was 6/9, the seed variance noted below) | none yet; the 150-kernel G2 --tpu-compile replay gives the same verdict for 150/150 (see below) |
-| `TBD` | karthik/judge-stage2 after 69e6df0 | Stage 2 review (issue #5 comment 7749476421): reference compiles move from each candidate's child to a once-per-task preflight (preflight.py, judge_v2 --preflight); a reference that cannot compile is the new verdict task_unjudgeable; streamed cache hashing (see below) | TBD | none yet |
+| `2dd4c3f1a4c7` | 528c9f0 | Stage 2 review (issue #5 comment 7749476421): reference compiles move from each candidate's child to a once-per-task preflight (preflight.py, judge_v2 --preflight); a reference that cannot compile is the new verdict task_unjudgeable; streamed cache hashing (see below) | 207 rows, 0 undecided, 0 false rejects; every count as at 93a0ddf2 except wrong_acc_dtype 9/9 (seed variance) | none yet; the 150-kernel G2 replay with --preflight gives the same verdict for 150/150 (see below) |
 
 ## 8da096ef3065 against ba03c6109840 (audit-1d)
 
@@ -74,7 +74,7 @@ Checks run at 93a0ddf26d49 on an n2-highmem-16 CPU VM (jax 0.10.2, issue #5):
 - Cost: per-item wall time about doubled (median 23.7 s to 48.6 s, sum 5565 s to 10878 s), because each candidate compiles its
   task's reference programs again. Caching tpu_compile_refs per (task, size) within a process would remove most of that.
 
-## TBD (after 69e6df0) against 93a0ddf26d49
+## 2dd4c3f1a4c7 against 93a0ddf26d49
 
 Review of 93a0ddf26d49 (issue #5 comment 7749476421; contract in 7749553092): (a), (c) and (e) unchanged. Of the files judge_sha
 covers, three changed: judge_v2.py, core_v2.py, child_v2.py (tpu_v2.py did not). Outside it: make_pack_v2.py,
@@ -96,3 +96,15 @@ became preflight.py.
   directories under $JV2_REF_CACHE (those holding <task key>/seeds.json) before starting, so one round is on the disk.
 Verdict effect against 93a0ddf26d49: a candidate of a task whose xla or jaxbench reference fails the deviceless compile is
 task_unjudgeable instead of harness_oom (none in the G2 replay); with --tpu-compile and no preflight entry it is undecided.
+
+Checks run at 2dd4c3f1a4c7 on an n2-highmem-32 CPU VM (jax 0.10.2, issue #5):
+- tests/test_judge_v2.py: 67 passed, 1 skipped (needs macOS and uv).
+- CPU audit (`audit/results_cpu/`, 3 repeats): 207 rows, 0 undecided, 0 false rejects; every case as at 93a0ddf2 except
+  wrong_acc_dtype, caught 9 of 9 (8 of 9 there, 6 of 9 at 8da096ef: seed variance).
+- Preflight over the 38 pilot tasks (their code and sizes from the pilot packs), --workers 3 --cap-gb 64 --timeout 900:
+  every reference compile ok at all four sizes (0 task_unjudgeable). Two tasks reached the 64 GB RSS cap on the CPU:
+  kbook_8512_finaltanh (host OOM on the chip, 178 GB) and kbook_14144_slp (63.3 GB at realistic, killed at awkward), whose
+  candidates were judged correct on the chip 5 of 5 times. A CPU RSS threshold of 64 GB would therefore exclude a task the
+  chip handles: CPU RSS overstates the chip host's share (see ref cost above), and thresholds need the pool numbers.
+- G2 replay with --preflight: the same verdict and decision for 150 of 150 against 8da096ef (cpu_ok 142, vmem 5, mosaic 3),
+  0 undecided. Per-item wall time median 16.4 s (93a0ddf2: 48.6 s; 8da096ef: 23.7 s on the smaller n2-highmem-16).

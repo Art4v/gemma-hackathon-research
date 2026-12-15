@@ -5,7 +5,7 @@
 | loud_awkward | correct_exact_tile | 12 | 12/12 | detect 1.00 | compile 12 | static/small_awkward 12 | - |
 | pass (exact sizes) | correct_exact_tile@exact_sizes | 12 | 12/12 | false rej 0.00 | cpu_ok 12 | cpu/- 12 | - |
 | detect | dropped_remainder | 12 | 12/12 | detect 1.00 | wrong 12 | interpret/small_awkward 12 | True 12 |
-| detect | wrong_acc_dtype | 9 | 8/9 | detect 0.89 | compile 3, wrong 5, cpu_ok 1 | lower/small 3, interpret/small 5, cpu/- 1 | False 2, True 3 |
+| detect | wrong_acc_dtype | 9 | 9/9 | detect 1.00 | compile 3, wrong 6 | lower/small 3, interpret/small 5, interpret/small_awkward 1 | False 3, True 3 |
 | detect | range_shortcut | 12 | 12/12 | detect 1.00 | wrong 12 | interpret/small 12 | False 12 |
 | detect | last_tile_wins | 6 | 6/6 | detect 1.00 | wrong 6 | interpret/small 6 | True 6 |
 | detect | writes_nothing | 12 | 12/12 | detect 1.00 | wrong 12 | interpret/small 12 | True 12 |
