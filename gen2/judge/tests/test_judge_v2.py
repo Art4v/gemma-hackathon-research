@@ -121,6 +121,16 @@ class CpuDecide(unittest.TestCase):
         self.assertIsNone(J.contract({"part": "tpu", "verdict": "task_unjudgeable"})["correct"])
         self.assertIsNone(J.combine({"part": "cpu", "id": "a", "task": "t", **d}, None)["correct"])
 
+    def test_preflight_second_pass_redoes_only_capped_tasks(self):
+        capped = {"cost": {"end": "memory", "cap_gb": 64.0, "timeout_s": 900.0}}
+        timed_out = {"cost": {"end": "timeout", "cap_gb": 64.0, "timeout_s": 900.0}}
+        done = {"cost": {"end": "exit", "cap_gb": 64.0, "timeout_s": 900.0}}
+        self.assertTrue(preflight.ceiling_raised(capped, 200, 900))
+        self.assertFalse(preflight.ceiling_raised(capped, 64, 900))
+        self.assertTrue(preflight.ceiling_raised(timed_out, 64, 1800))
+        self.assertFalse(preflight.ceiling_raised(timed_out, 200, 900))
+        self.assertFalse(preflight.ceiling_raised(done, 200, 1800))
+
     def test_preflight_missing_abstains_and_key_is_a_note(self):
         d = J.cpu_decide({**_ok_cpu_stages(), "preflight": J.preflight_stage(None)}, SIZES)
         self.assertEqual(d["decision"], "undecided")

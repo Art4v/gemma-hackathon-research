@@ -25,7 +25,8 @@ family, task_key, task_sha256, sizes_sha256, versions, utc,
   compile: {status: ok | unavailable | timeout | memory | crashed, why?, sizes: {size: {xla | key | jaxbench:
             {memory} | {failed, msg}}}},
   cost: {end, rc, cap_gb, timeout_s, peak_rss_gb, sizes: {size: {wall_s, peak_rss_gb}}, failed?: {size, error}, why?}}.
-Written after every task; resumable (a task whose key is already there is skipped). Not in judge_v2.JUDGE_FILES.
+Written after every task; resumable (a task whose key is already there is skipped, unless its cost measurement stopped at
+a lower --cap-gb or --timeout than this run's: see ceiling_raised). Not in judge_v2.JUDGE_FILES.
 """
 import argparse, collections, concurrent.futures as cf, datetime as dt, json, os, pathlib, resource, shutil, sys, tempfile, time
 
@@ -227,6 +228,14 @@ def _splits(pairs: list) -> dict:
     return out
 
 
+def ceiling_raised(e: dict, cap_gb: float, timeout_s: float) -> bool:
+    """A task whose cost measurement stopped at a lower ceiling than this run's is measured again, so a second pass at a
+    higher --cap-gb (or --timeout) over the same file redoes only the tasks the first pass capped (issue #5)."""
+    c = e.get("cost") or {}
+    return ((c.get("end") == "memory" and c.get("cap_gb", 0) < cap_gb)
+            or (c.get("end") == "timeout" and c.get("timeout_s", 0) < timeout_s))
+
+
 def cmd_run(a) -> None:
     root, out = pathlib.Path(a.tasks_dir), pathlib.Path(a.out)
     data = json.loads(out.read_text()) if out.exists() else {"schema": SCHEMA, "tasks": {}}
@@ -239,7 +248,8 @@ def cmd_run(a) -> None:
                 missing.append(tid)
                 continue
             t = {"task": tid, "split": split, "code": (d / "task.py").read_text(), "sizes": json.loads((d / "sizes.json").read_text())}
-            if J.preflight_key(t["code"], t["sizes"], a.versions) not in data["tasks"]:
+            e = data["tasks"].get(J.preflight_key(t["code"], t["sizes"], a.versions))
+            if e is None or ceiling_raised(e, a.cap_gb, a.timeout):
                 todo.append(t)
     n = workers(a.workers, a.cap_gb)
     print(f"{len(todo)} tasks to run, {len(missing)} without task.py/sizes.json ({missing[:5]}), {n} workers, versions "
