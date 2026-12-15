@@ -1,0 +1,11 @@
+scored 142 | new-run CPU verdicts over all 150 {'cpu_ok': 142, 'mosaic': 3, 'vmem': 5}
+[all] without compile 130/142 = 0.915 (0.858-0.951)
+[all] with compile    130/137 = 0.949 (0.898-0.975); false rejects 0 []
+[all] false accepts left {'wrong': 6, 'runtime': 1}; caught by compile {'vmem->vmem': 4, 'mosaic->mosaic': 1}
+[bf16] without compile 94/105 = 0.895 (0.822-0.940)
+[bf16] with compile    94/100 = 0.940 (0.875-0.972); false rejects 0 []
+[bf16] false accepts left {'wrong': 6}; caught by compile {'vmem->vmem': 4, 'mosaic->mosaic': 1}
+[f32] without compile 36/37 = 0.973 (0.862-0.995)
+[f32] with compile    36/37 = 0.973 (0.862-0.995); false rejects 0 []
+[f32] false accepts left {'runtime': 1}; caught by compile {}
+accepted outside the scored set: [('kbook_13607_lovaszhingeloss/s1/r3/t0', 'harness_crash', True), ('kbook_8060_attblockv2/s0/r2/t0', 'harness_crash', True), ('kbook_8060_attblockv2/s1/r1/t0', 'harness_crash', True), ('kbook_8512_finaltanh/s0/r2/t0', 'harness_crash', True), ('kbook_8512_finaltanh/s1/r3/t0', 'harness_crash', True)]
