@@ -10,7 +10,7 @@ REPO = JUDGE.parent.parent
 sys.path.insert(0, str(JUDGE))
 import judge_v2 as J  # noqa: E402
 import inputs_v2 as iv  # noqa: E402
-import collect_v2, crashloop_v2, make_pack_v2  # noqa: E402
+import collect_v2, crashloop_v2, make_pack_v2, ref_cost  # noqa: E402
 
 HAVE_JAX = importlib.util.find_spec("jax") is not None
 AUDIT = JUDGE / "audit"
@@ -103,6 +103,19 @@ class CpuDecide(unittest.TestCase):
         st["vmem"] = {"verdict": "over", "size": "realistic", "total_bytes": 40 << 20, "limit_bytes": 32 << 20}
         d = J.cpu_decide(st, SIZES)
         self.assertEqual((d["verdict"], d["decided_at"]), ("vmem", "vmem"))
+
+    def test_reference_compile_failure_is_task_side(self):
+        """Stage 2 (b): a reference program that fails the deviceless compile is the task's problem: harness_oom, as the chip
+        records a failed reference, with harness_oom's label (not the candidate's tpu_compile label), never counted incorrect."""
+        st = _ok_cpu_stages()
+        st["tpu_compile"] = {"verdict": "fail", "size": "awkward", "cls": J.classify_error("ref", "XlaRuntimeError", "x"),
+                             "program": "reference/jaxbench", "error": "reference jaxbench: XlaRuntimeError", "msg": "boom"}
+        d = J.cpu_decide(st, SIZES)
+        self.assertEqual((d["decision"], d["verdict"], d["decided_at"], d["size"]), ("reject", "harness_oom", "tpu_compile", "awkward"))
+        self.assertIn(J.LABELS["harness_oom"], d["feedback"])
+        self.assertNotIn(J.LABELS["tpu_compile"], d["feedback"])
+        self.assertIsNone(J.contract({"part": "cpu", **d})["correct"])
+        self.assertIsNone(J.combine({"part": "cpu", "id": "a", "task": "t", **d}, None)["correct"])
 
 
 def _check(size, ok=True):
@@ -206,6 +219,16 @@ class Packs(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((out / f).read_bytes()).hexdigest(), h)
             self.assertEqual(m["judge_sha"], J.judge_sha())
             self.assertEqual(m["results_branch"], "oracle-results/gen2-r1")
+
+    def test_excluded_tasks_left_out_with_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            items = self._items(d) + [{"id": "cumsum/correct_padded", "task": "cumsum", "task_code": (AUDIT / "tasks/cumsum.py").read_text(),
+                                       "sizes": json.loads((AUDIT / "tasks/cumsum.sizes.json").read_text()), "code": "x"}]
+            why = "reference over 64.0 GB host RSS at awkward"
+            m = make_pack_v2.build(items, pathlib.Path(d) / "pack", round_id="r1", pack_id="r1-p000", owner="t",
+                                   excluded_tasks={"rmsnorm": why, "not_in_items": "y"})
+            self.assertEqual([i["id"] for i in m["items"]], ["cumsum/correct_padded"])
+            self.assertEqual(m["excluded_tasks"], {"rmsnorm": why})
 
     def test_collect_resolves_victims_and_alone_runs(self):
         with tempfile.TemporaryDirectory() as d:
@@ -414,6 +437,97 @@ class CrashLoop(unittest.TestCase):
             out.write_text(json.dumps({"id": "b", "verdict": "halt_victim", "halt": True, "pid": 9}) + "\n")
             self.assertEqual(crashloop_v2.halt_followups(out, prog, 9), ["a"])
 
+    SID = "kbook_13607_lovaszhingeloss/s1/r3/t0"
+
+    def test_mosaic_check_failed_abort_is_mosaic(self):
+        """Stage 2 (e): round 3's lovaszhingeloss/s1 aborted (-6) twice on a Mosaic layout assertion while compiling the
+        candidate; the fixture is its real logs/alone.log (cut), plus the stage mark tpu_v2 now prints before compiling."""
+        log = (JUDGE / "tests/fixtures/alone_mosaic_check_failed.log").read_text()
+        ab = crashloop_v2.abort_verdict(log, self.SID, -6)
+        self.assertEqual((ab["verdict"], ab["size"], ab["decided_by_kernel"]), ("mosaic", "realistic", True))
+        self.assertEqual(ab["msg"], "layout.h:341] Check failed: arr.size() >= layout_rank(implicit_dim) (1 vs. 2)")
+        self.assertTrue(ab["feedback"].startswith("at realistic (N=4096): " + J.LABELS["mosaic"] + ": layout.h:341] Check failed"))
+
+    def test_other_crashes_stay_harness_crash(self):
+        log = (JUDGE / "tests/fixtures/alone_mosaic_check_failed.log").read_text()
+        self.assertIsNone(crashloop_v2.abort_verdict(log, self.SID, -11))  # not an abort (attblockv2's segfault)
+        self.assertIsNone(crashloop_v2.abort_verdict(log, "other/id", -6))  # no stage mark for this id
+        after_compile = log.replace('"stage": "compile"', '"stage": "run"')  # compiled; died later (the bf16 program, timing)
+        self.assertIsNone(crashloop_v2.abort_verdict(after_compile, self.SID, -6))
+        no_check = "\n".join(l for l in log.splitlines() if "Check failed" not in l)
+        self.assertIsNone(crashloop_v2.abort_verdict(no_check, self.SID, -6))
+
+    def test_run_alone_writes_the_mosaic_row(self):
+        import argparse
+        fixture = (JUDGE / "tests/fixtures/alone_mosaic_check_failed.log").read_text()
+        with tempfile.TemporaryDirectory() as d:
+            pack = pathlib.Path(d)
+            (pack / "shards").mkdir(); (pack / "logs").mkdir()
+            (pack / "pack.json").write_text(json.dumps({"items": [{"id": self.SID, "task": "kbook_13607_lovaszhingeloss"},
+                                                                  {"id": "x/1", "task": "x"}]}))
+            (pack / "logs/alone.log").write_text("an earlier run\n")
+
+            def fake(cmd, env, log, watch, idle):
+                with log.open("a") as f:
+                    f.write(fixture if self.SID in cmd else "F1214 00:00:00.0 1 foo.cc:1] Check failed: not compiling\n")
+                return -6
+            a = argparse.Namespace(cpu_smoke=False, ref_cache=None, refs=None, validate_refs=False, timeout=900)
+            orig, crashloop_v2.run_watched = crashloop_v2.run_watched, fake
+            try:
+                res = crashloop_v2.run_alone(a, pack, [self.SID, "x/1"], {self.SID, "x/1"})
+            finally:
+                crashloop_v2.run_watched = orig
+            rows = {r["id"]: r for r in (json.loads(l) for l in (pack / "shards/alone.jsonl").read_text().splitlines())}
+        self.assertEqual(res, {self.SID: "mosaic", "x/1": "harness_crash"})
+        self.assertEqual((rows[self.SID]["verdict"], rows[self.SID]["correct"], rows[self.SID]["exit"]), ("mosaic", False, -6))
+        self.assertEqual((rows["x/1"]["verdict"], rows["x/1"]["correct"]), ("harness_crash", None))
+
+
+class RefCacheCap(unittest.TestCase):
+    def test_lru_eviction_under_a_tiny_cap(self):
+        """Stage 2 (c): before a write, least recently used reference entries go until the new entry fits; seeds stay."""
+        import os
+        import core_v2 as C
+        with tempfile.TemporaryDirectory() as d:
+            tk = pathlib.Path(d) / "tk"
+            tk.mkdir()
+            (tk / "seeds.json").write_text("{}")
+            for i, name in enumerate(("ref-small-1-2-3", "ref-small-4-5-6", "ref-awkward-7-8-9")):
+                (tk / f"{name}.npz").write_bytes(b"x" * 100)
+                (tk / f"{name}.json").write_text("{}")
+                os.utime(tk / f"{name}.npz", (1000 + i, 1000 + i))
+            os.utime(tk / "ref-small-1-2-3.npz", (2000, 2000))  # the oldest write, but hit last (load_ref's utime)
+            cache = C.RefCache(d, max_bytes=320)  # 2 + 3 * 102 bytes = 308 now
+            self.assertEqual(cache._evict(100), ["ref-small-4-5-6"])  # 408 > 320: one entry goes, 306 <= 320
+            self.assertEqual(sorted(f.name for f in tk.iterdir()), ["ref-awkward-7-8-9.json", "ref-awkward-7-8-9.npz",
+                                                                    "ref-small-1-2-3.json", "ref-small-1-2-3.npz", "seeds.json"])
+            self.assertEqual(cache._evict(0), [])
+            self.assertEqual(C.RefCache(d, max_bytes=10)._evict(0), ["ref-awkward-7-8-9", "ref-small-1-2-3"])
+            self.assertEqual([f.name for f in tk.iterdir()], ["seeds.json"])
+
+
+class RefCost(unittest.TestCase):
+    """Stage 2 (d): the pool filter's decision from measured lines."""
+    S = ["realistic", "awkward"]
+    ok = {"end": "exit", "rc": 0, "peak_rss_gb": 3.0}
+    lines = [{"size": "realistic", "wall_s": 10.0, "peak_rss_gb": 2.0}, {"size": "awkward", "wall_s": 20.0, "peak_rss_gb": 3.0}]
+
+    def test_keep(self):
+        r = ref_cost.decide(self.S, self.lines, self.ok, 64, 900)
+        self.assertEqual((r["keep"], r["why"], r["sizes"]["awkward"]["wall_s"]), (True, "", 20.0))
+
+    def test_exclusions(self):
+        mem = ref_cost.decide(self.S, self.lines[:1], {"end": "memory", "rc": -9, "peak_rss_gb": 64.5}, 64, 900)
+        self.assertEqual((mem["keep"], mem["why"]), (False, "reference over 64 GB host RSS at awkward"))
+        slow = ref_cost.decide(self.S, self.lines[:1], {"end": "timeout", "rc": -9, "peak_rss_gb": 5.0}, 64, 900)
+        self.assertEqual(slow["why"], "reference over 900 s at awkward")
+        long = ref_cost.decide(self.S, [self.lines[0], {**self.lines[1], "wall_s": 950.0}], self.ok, 64, 900)
+        self.assertEqual(long["why"], "reference took 950.0 s at awkward > 900 s")
+        err = ref_cost.decide(self.S, [self.lines[0], {"size": "awkward", "error": "RuntimeError: x"}], self.ok, 64, 900)
+        self.assertEqual(err["why"], "reference failed at awkward: RuntimeError: x")
+        died = ref_cost.decide(self.S, [], {"end": "exit", "rc": 1, "peak_rss_gb": 0.1}, 64, 900, "Traceback ... ImportError")
+        self.assertTrue(died["why"].startswith("process ended (1) before realistic"))
+
 
 @unittest.skipUnless(HAVE_JAX, "needs jax")
 class JaxSide(unittest.TestCase):
@@ -490,6 +604,83 @@ class JaxSide(unittest.TestCase):
             for v in iv.VARIANTS:
                 self.assertEqual(got["variants"][v]["err_xla_default"], ref["variants"][v]["err_xla_default"])
                 self.assertEqual(self.C.tc.rel_err(ref["variants"][v]["want"], got["variants"][v]["want"]), 0.0)
+
+    def test_ref_cache_cap_evicts_and_misses(self):
+        """Stage 2 (c): with room for one entry, writing a second evicts the first; the first then misses, the second hits;
+        an entry larger than the cap is not written."""
+        t = self._task("rmsnorm")
+        with tempfile.TemporaryDirectory() as d:
+            cache = self.C.RefCache(d)
+            tk = cache.task_key(t.code, t.raw_sizes)
+            seeds = cache.seeds(tk, J.SIZES)
+            refs = {s: self.C.reference(t, s, seeds[s]) for s in ("small", "small_awkward")}
+            first = cache.save_ref(tk, "small", seeds["small"], refs["small"])
+            one = sum(f.stat().st_size for f in pathlib.Path(d).rglob("*") if f.is_file())
+            cache.max_bytes = one * 1.5
+            second = cache.save_ref(tk, "small_awkward", seeds["small_awkward"], refs["small_awkward"])
+            self.assertEqual((first.get("evicted"), second.get("evicted")), (None, [first["entry"]]))
+            self.assertIsNone(cache.load_ref(tk, "small", seeds["small"])[0])
+            self.assertTrue(cache.load_ref(tk, "small_awkward", seeds["small_awkward"])[1]["hit"])
+            cache.max_bytes = 10
+            self.assertIsNone(cache.save_ref(tk, "small", seeds["small"], refs["small"])["entry"])
+
+    def test_bf16_program_failure_only_affects_jaxbench_column(self):
+        """Stage 2 (a), cumulativelinkloss in round 1: a float32 kernel whose bf16 program fails keeps its own-dtype checks at
+        that size; only the jaxbench column records the failure."""
+        code = (AUDIT / "kernels/cumsum/correct_padded.py").read_text() + (
+            "\n\n_f32_only = workload\n\n\ndef workload(x):\n"
+            "    if x.dtype == jnp.bfloat16:\n        raise ValueError('planted: no bfloat16 program')\n    return _f32_only(x)\n")
+        t = self._task("cumsum")
+        cand = self.C.tc.load(code, "cand_bf16fail", tempfile.mkdtemp())
+        ref = self.C.reference(t, "small", iv.fresh_seeds(["small"])["small"])
+        stage = {"name": ""}
+        with self.C.interpret_mode():
+            cs, jb = self.C.check_size(t, cand, self.C.compile_candidate(cand, t, "small"), "small", ref, stage)
+        self.assertEqual(len([c for c in cs if c["legal"]]), sum(r["legal"] for r in ref["variants"].values()))
+        self.assertTrue(all(c["ok"] for c in cs if c["legal"]), cs)
+        self.assertFalse(jb["correct"])
+        self.assertTrue(jb["reason"].startswith("bf16 program failed: ValueError: planted"), jb["reason"])
+
+    def test_reference_programs_compile_records_a_failing_bf16_reference(self):
+        """Stage 2 (b) without a TPU: tpu_compile_refs with the deviceless v6e device replaced by the CPU. A float32 task whose
+        reference fails on bfloat16 inputs records jaxbench as failed (decisive) and still compiles xla and key."""
+        import jax
+        code = (AUDIT / "tasks/cumsum.py").read_text() + (
+            "\n\n_ref = workload\n\n\ndef workload(x):\n"
+            "    if x.dtype == jnp.bfloat16:\n        raise ValueError('planted: no bfloat16 reference')\n    return _ref(x)\n")
+        t = self.C.Task("cumsum_bad", code, json.loads((AUDIT / "tasks/cumsum.sizes.json").read_text()))
+        orig = self.C._v6e_args
+        self.C._v6e_args = lambda abstract, topology: (jax.devices("cpu")[0], list(abstract))
+        try:
+            got = self.C.tpu_compile_refs(t, "small")
+            good = self.C.tpu_compile_refs(self._task("cumsum"), "small")
+            bf16 = self.C.tpu_compile_refs(self._task("rmsnorm"), "small")
+        finally:
+            self.C._v6e_args = orig
+        self.assertEqual(sorted(got), ["jaxbench", "key", "xla"])
+        self.assertEqual(got["jaxbench"]["failed"], "ValueError")
+        self.assertIn("jaxbench", self.C.REF_DECISIVE)
+        self.assertTrue(all("failed" not in got[k] for k in ("xla", "key")), got)
+        self.assertTrue(all("failed" not in v for v in good.values()), good)
+        self.assertEqual(sorted(bf16), ["key", "xla"])  # a bfloat16 task's jaxbench reference is its xla program
+
+    def test_ref_cost_measures_and_excludes(self):
+        """Stage 2 (d), end to end at the CPU sizes: a cheap reference is kept with its measurements; under a cap smaller than
+        a JAX process the task is excluded for memory."""
+        with tempfile.TemporaryDirectory() as d:
+            ip = pathlib.Path(d) / "items.jsonl"
+            ip.write_text(json.dumps({"id": "c", "task": "cumsum", "task_path": str(AUDIT / "tasks/cumsum.py"),
+                                      "sizes_path": str(AUDIT / "tasks/cumsum.sizes.json"), "code": ""}) + "\n")
+            for cap, keep in ((8.0, True), (0.05, False)):
+                out = pathlib.Path(d) / f"cost{cap}.json"
+                ref_cost.main([str(ip), str(out), "--sizes", "small", "small_awkward", "--max-rss-gb", str(cap), "--timeout", "300"])
+                r = json.loads(out.read_text())
+                self.assertEqual(r["tasks"]["cumsum"]["keep"], keep, r)
+                if keep:
+                    self.assertEqual(sorted(r["tasks"]["cumsum"]["sizes"]), ["small", "small_awkward"])
+                    self.assertEqual(r["excluded"], {})
+                else:
+                    self.assertIn("host RSS", r["excluded"]["cumsum"])
 
     def test_prebuilt_precise_used_only_when_hashes_and_inputs_match(self):
         import build_refs

@@ -12,11 +12,12 @@ The logic of crashloop.py (hruday/kimi-k31: kimi/tpu/crashloop.py), moved onto t
   - any other death (a signal from an XLA/Mosaic crash) or a hang (no progress for timeout + 300 s, then killed): the last
     started item with no row is the suspect, set aside in shards/<i>ofN.skip, and the shard restarts without it;
   - then every suspect runs alone in a fresh process (rows to shards/alone.jsonl, which override shard rows in collect_v2.py). A
-    crash suspect that crashes alone too gets a harness_crash row (two crashes, the team rule) and is excluded.
+    crash suspect that crashes alone too gets a harness_crash row (two crashes, the team rule) and is excluded; one that
+    aborted alone on a Mosaic/XLA `Check failed` while compiling the candidate gets a mosaic row instead (abort_verdict).
   - then every correct kernel is re-timed alone in a fresh process (oracle_v3's fresh_process_timing; --no-fresh-timing skips);
   - finally collect_v2.py writes verdicts/, final/ and summary.json.
 """
-import argparse, json, os, pathlib, subprocess, sys, threading, time
+import argparse, json, os, pathlib, re, signal, subprocess, sys, threading, time
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE)]
@@ -175,22 +176,56 @@ def supervise_shard(a, pack: pathlib.Path, i: int, n: int, report: dict) -> None
     report[i] = {"suspects": suspects, "halt_followups": halts, "groups": len(groups)}
 
 
+_CHECK = re.compile(r"[\w./-]*:\d+\] Check failed:.*|Check failed:.*")
+
+
+def abort_verdict(log: str, sid: str, rc) -> dict | None:
+    """Stage 2 (issue #5 comment 7717259270): a process that aborted (SIGABRT) while compiling the candidate, its log carrying a
+    Mosaic/XLA `Check failed` assertion after tpu_v2's last stage mark for sid (mark "compile", not yet "run"), failed to
+    compile the kernel: verdict mosaic, as Mosaic's other compile failures. None otherwise (the caller keeps harness_crash).
+    log: this run's part of the log only."""
+    import tpu_v2
+    if rc != -signal.SIGABRT:
+        return None
+    last, after = None, []
+    for line in log.splitlines():
+        if line.startswith(tpu_v2.STAGE_MARK):
+            try:
+                m = json.loads(line[len(tpu_v2.STAGE_MARK):])
+            except ValueError:  # a line cut short by the abort
+                continue
+            if m.get("id") == sid:
+                last, after = m, []
+                continue
+        after.append(line)
+    check = next((c.group(0).strip() for c in map(_CHECK.search, after) if c), None)
+    if not (last and last.get("stage") == "compile" and check):
+        return None
+    return {"verdict": "mosaic", "size": last["size"], "error": "SIGABRT", "msg": check, "decided_by_kernel": True,
+            "feedback": J.error_feedback("mosaic", check, last["size"], last.get("dims"))}
+
+
 def run_alone(a, pack: pathlib.Path, ids: list, crash_ids: set) -> dict:
-    """Each id alone in a fresh process. A crash suspect that dies alone too gets a harness_crash row."""
+    """Each id alone in a fresh process. A crash suspect that dies alone too gets a harness_crash row, or a mosaic row when it
+    aborted on a `Check failed` while compiling the candidate (abort_verdict)."""
     out = pack / "shards" / "alone.jsonl"
     prog = pathlib.Path(str(out) + ".progress")
+    log = pack / "logs" / "alone.log"
     res = {}
     for sid in dict.fromkeys(ids):
         before = row_ids(out)
-        rc = run_watched(_cmd(a, pack, out, ["--only", sid]), _env(0, 1, a.cpu_smoke), pack / "logs" / "alone.log", [out, prog],
-                         a.timeout + HANG_GRACE_S)
+        start = log.stat().st_size if log.exists() else 0
+        rc = run_watched(_cmd(a, pack, out, ["--only", sid]), _env(0, 1, a.cpu_smoke), log, [out, prog], a.timeout + HANG_GRACE_S)
         got = sid in row_ids(out) - before
         if not got and sid in crash_ids:
+            with log.open("rb") as f:
+                f.seek(start)
+                ab = abort_verdict(f.read().decode(errors="replace"), sid, rc)
             row = {"schema": J.SCHEMA, "part": "tpu", "id": sid, "task": _task_of(pack, sid), "judge_sha": J.judge_sha(HERE),
-                   "verdict": "harness_crash", "feedback": J.LABELS["harness_crash"], "decided_at": "crashloop", "exit": rc}
+                   "verdict": "harness_crash", "feedback": J.LABELS["harness_crash"], "decided_at": "crashloop", "exit": rc, **(ab or {})}
             with out.open("a") as f:
                 f.write(json.dumps(J.contract(row)) + "\n")
-        res[sid] = "judged alone" if got else ("harness_crash" if sid in crash_ids else f"no row alone ({rc})")
+        res[sid] = "judged alone" if got else (row["verdict"] if sid in crash_ids else f"no row alone ({rc})")
         print(f"alone {sid}: {res[sid]}", flush=True)
     return res
 

@@ -13,6 +13,7 @@ build_refs.py (the last since eaddf775). Every verdict row and pack MANIFEST car
 | `001d0f92cdf3` | b73e16c | Linux sandbox: bwrap with minimal mounts plus a seccomp exec filter in the child; --tpu-compile per Karthik's G1 recipe; libtpu TPU_* variables in run.sh | e74ccfb: every count as before | gen2-packs/audit-1c (e08e66b) ran on a v6e: oracle-results/gen2-audit-1c @ b1a9c70, valid 65/65, x86_64 selfcheck passed; it found the four bugs fixed at ba03c610 |
 | `ba03c6109840` | e80412e9 (+ e4725c4f, pack tooling only) | inputs generated on the CPU backend (prebuilt references usable), reduction/scan error floor sqrt(L) * eps32, pallas_share report-only with HLO attribution, outlier rows in the edge variant, three cases marked equivalent | e80412e9: 207 rows, 0 undecided, 0 false rejects, wrong_acc_dtype 7/9 | gen2-packs/audit-1d (51262180) on a v6e (running at the time of writing); Karthik's 323-item --tpu-compile replay (oracle-results/gen2-replay1 @ 229acbe; issue #5 comment 7580619208): 29/29 Mosaic/VMEM caught, 0/139 false rejects |
 | `8da096ef3065` | 0a2bbcc9 + 8833a079 | feedback_labels.json approved by Hruday (D6); duplicates inherit their original's final verdict and speed | 207 rows, 0 undecided, 0 false rejects (see below) | none yet; audit-1d's evidence applies (see below) |
+| `TBD` | karthik/judge-stage2 | Stage 2 judge fixes (issue #5 comment 7722658503): the bf16 column cannot change the primary verdict; --tpu-compile also compiles the task's reference programs; round-cache size cap with LRU eviction; Mosaic `Check failed` aborts while compiling the candidate are mosaic (see below) | TBD | none yet |
 
 ## 8da096ef3065 against ba03c6109840 (audit-1d)
 
@@ -32,3 +33,32 @@ count as at ba03c610 except rmsnorm/wrong_acc_dtype at the CPU's small sizes, ca
 ba03c610. That is seed variance, not a logic change: at D <= 1024 (at most 8 chunks) whether the edge variant's outlier rows
 push the bfloat16-accumulation error past tolerance depends on the draw (cases.json `where` says so); at realistic
 (D = 4096) it is caught every time (tests/test_judge_v2.py, test_outlier_rows_catch_bf16_accumulation_without_false_rejects).
+
+## TBD (karthik/judge-stage2) against 8da096ef3065
+
+Of the files that judge_sha covers, four changed: judge_v2.py, core_v2.py, child_v2.py, tpu_v2.py. Outside it: crashloop_v2.py,
+make_pack_v2.py and the new ref_cost.py. What can change a verdict:
+- bf16 column (core_v2.check_size; comments 7687883176, 7688180401). A float32 task's bf16 program (upstream's jaxbench column)
+  that raised was that size's `runtime` and dropped its own-dtype checks (r1's cumulativelinkloss: realistic null). Now the
+  failure goes to `jaxbench.by_size[size] = {correct: false, reason: "bf16 program failed: ..."}` and the own-dtype checks and
+  verdict stand. The per-item Timeout and a core halt still propagate. In the CPU half a bf16 program the interpreter cannot run
+  is now a jaxbench failure instead of an abstaining size.
+- Deviceless reference compile (core_v2.tpu_compile_refs, child_v2, judge_v2.cpu_decide). With --tpu-compile, each size first
+  compiles the reference programs the chip compiles: xla (workload at default precision, task dtype), key (float32 inputs,
+  precision highest) and, for a float32 task, jaxbench (xla on bfloat16 inputs). xla or jaxbench failing is `harness_oom` at
+  tpu_compile, decision reject, correct null, with harness_oom's label: on the chip either failure fails the reference stage,
+  which is harness_oom. key failing is only recorded (stages.tpu_compile.references), since answer_key falls back to a milder
+  precision on the chip. The stage's 600 s budget now covers these compiles too, so slow tasks may abstain more often.
+- Mosaic `Check failed` (crashloop_v2.abort_verdict, tpu_v2.mark; comments 7717259270, 7717292475). tpu_v2 prints a stage
+  mark before and after compiling the candidate at each size. A crash suspect whose alone run ends by SIGABRT with a
+  `Check failed` line after a "compile" mark for that id is `mosaic` (decided_by_kernel, correct false); every other second
+  crash stays `harness_crash`, including aborts in the reference, the bf16 program or timing.
+
+No verdict change:
+- Round cache cap (core_v2.RefCache; comments 7692252417, 7692476027). The old 50 GB cap only stopped writes once the cache was
+  already over it, so one large entry could pass it (r1: 83 GB, 87 GB on a 100 GB disk). Now 40 GB per round directory
+  (tpu_v2 --ref-cache-max-gb, default from $JV2_REF_CACHE_MAX_GB): least recently used reference entries are evicted before a
+  write, and an entry larger than the cap is not written. A cache read that races an eviction is a miss.
+- Pool filter (ref_cost.py, make_pack_v2 --exclude-tasks; comments 7692476027, 7717292475): measures each task's reference on
+  a CPU host (peak RSS, wall time per size) and leaves out the tasks over --max-rss-gb (64) or --timeout (900 s per size), or
+  whose reference raises; MANIFEST.json records why.

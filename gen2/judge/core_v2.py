@@ -277,24 +277,61 @@ def tpu_compile(cand, abstract, topology: str = "v6e:1x1") -> dict:
     Measured there: 25/26 chip Mosaic/VMEM false accepts caught at 300 s (26/26 at 1200 s), 0/114 false rejects.
     Raises what the compiler raises; a missing libtpu raises, and the caller abstains. Returns the jaxpr fingerprint traced under
     the v6e device (the backend-consistency check) and the compiled memory."""
-    from jax.experimental import topologies
     from jax._src.pallas.mosaic import tpu_info
-    kw = {**TOPOLOGY, "topology_name": topology}
-    if "dev" not in _V6E:
-        _V6E["dev"] = topologies.get_topology_desc(**kw).devices[0]
-    dev = _V6E["dev"]
-    sh = jax.sharding.SingleDeviceSharding(dev)
-    args = [jax.ShapeDtypeStruct(a.shape, a.dtype, sharding=sh) if isinstance(a, jax.ShapeDtypeStruct) else a for a in abstract]
+    dev, args = _v6e_args(abstract, topology)
     with jax.default_device(dev):
         kind = tpu_info.get_device_kind()
         cj = trace(cand, args)
         compiled = jax.jit(cand.workload).trace(*args).lower().compile()
     out = {"jaxpr_fp": fingerprint(cj), "device_kind": str(kind), "tpu_custom_calls": compiled.as_text().count("tpu_custom_call")}
+    return {**out, **_memory(compiled)}
+
+
+def _v6e_args(abstract, topology: str) -> tuple:
+    """The compile-only v6e device and the abstract inputs rewrapped onto it (Karthik's G1 recipe, as tpu_compile used it)."""
+    from jax.experimental import topologies
+    if "dev" not in _V6E:
+        _V6E["dev"] = topologies.get_topology_desc(**{**TOPOLOGY, "topology_name": topology}).devices[0]
+    dev = _V6E["dev"]
+    sh = jax.sharding.SingleDeviceSharding(dev)
+    return dev, [jax.ShapeDtypeStruct(a.shape, a.dtype, sharding=sh) if isinstance(a, jax.ShapeDtypeStruct) else a for a in abstract]
+
+
+def _memory(compiled) -> dict:
     try:
         m = compiled.memory_analysis()
-        out["memory"] = {k: int(getattr(m, k)) for k in ("temp_size_in_bytes", "argument_size_in_bytes", "output_size_in_bytes")}
+        return {"memory": {k: int(getattr(m, k)) for k in ("temp_size_in_bytes", "argument_size_in_bytes", "output_size_in_bytes")}}
     except Exception:  # noqa: BLE001  memory analysis is informational
-        pass
+        return {}
+
+
+REF_DECISIVE = ("xla", "jaxbench")  # reference programs the chip cannot do without (see tpu_compile_refs)
+
+
+def tpu_compile_refs(task, size: str, topology: str = "v6e:1x1") -> dict:
+    """Stage 2 (issue #5 comment 7722658503): compile the reference programs the chip compiles at this size (reference()) for a
+    v6e-1 on a host with no chip, so a reference the chip cannot compile is caught on the CPU host as the task's problem, not
+    the candidate's. The programs: xla, jit(workload) at default precision on the task's dtype (XLA default's answer, and the
+    timing baseline); key, float32 inputs at matmul precision highest (answer_key); jaxbench, xla on bfloat16 inputs
+    (upstream's column; for a bfloat16 task it is xla itself and is not compiled twice).
+    {program: {memory} | {failed, msg}}. On the chip, xla or jaxbench failing fails the reference stage (harness_oom for every
+    candidate of the task); key failing only makes answer_key fall back to a milder precision, so callers treat it as a note.
+    Raises only when the deviceless compiler itself is unavailable (tpu_compile_unavailable)."""
+    a = task.abstract(size)
+    f32 = lambda x: jax.ShapeDtypeStruct(x.shape, jnp.float32) if jnp.issubdtype(x.dtype, jnp.floating) else x
+    progs = {"xla": ("default", lambda: a), "key": ("highest", lambda: [f32(x) for x in a])}
+    if task.dtype != "bfloat16":
+        progs["jaxbench"] = ("default", lambda: task.abstract(size, "bfloat16"))
+    out = {}
+    for name, (prec, abstract) in progs.items():
+        try:
+            dev, args = _v6e_args(abstract(), topology)
+            with jax.default_device(dev), jax.default_matmul_precision(prec):
+                out[name] = _memory(jax.jit(task.mod.workload).trace(*args).lower().compile())
+        except Exception as e:  # noqa: BLE001
+            if tpu_compile_unavailable(e):
+                raise
+            out[name] = {"failed": type(e).__name__, "msg": bound(str(e))}
     return out
 
 
@@ -614,9 +651,16 @@ def check_size(task, cand, compiled, size: str, ref: dict, stage: dict) -> tuple
         g16 = own_got
     else:
         stage["name"] = "run_bf16"
-        xs, _ = task.build(size, "own", ref["variants"]["own"]["record"]["seed"], 0, dtype="bfloat16")
-        g16 = host(jax.block_until_ready(jax.jit(cand.workload)(*xs)))
-        del xs
+        try:
+            xs, _ = task.build(size, "own", ref["variants"]["own"]["record"]["seed"], 0, dtype="bfloat16")
+            g16 = host(jax.block_until_ready(jax.jit(cand.workload)(*xs)))
+            del xs
+        except Exception as e:  # noqa: BLE001  the bf16 program is the jaxbench column's only (issue #5 comment 7688180401):
+            # its failure must not drop this size's own-dtype checks. The per-item alarm and a core halt still end the item.
+            if isinstance(e, tc.Timeout) or any(h in str(e) for h in J.HALT):
+                raise
+            stage["name"] = "compare"
+            return checks, {"correct": False, "max_diff": None, "reason": f"bf16 program failed: {type(e).__name__}: {bound(str(e))[:500]}"}
     stage["name"] = "compare"
     jbc = jb.check_correctness(ref["jaxbench_xla"], g16)
     return checks, {"correct": bool(jbc["correct"]), "max_diff": jbc.get("max_diff"), "reason": jbc.get("reason")}
@@ -691,11 +735,16 @@ class RefCache:
     XLA-default answer and the rest of reference(); per (task, sizes, size, dtype, seed) the XLA timings; and per (task, sizes)
     the round's seeds, so every process of the round (a fresh process after a core halt, the next group, the next pack on the
     same VM) draws the same inputs and reuses the answers. A new round is a new directory: no cross-round reuse.
-    Arrays go to .npz (allow_pickle=False), the rest to .json; writes are atomic (tmp + rename). Stops writing above max_bytes.
+    Arrays go to .npz (allow_pickle=False), the rest to .json; writes are atomic (tmp + rename). Size cap (Stage 2, issue #5
+    comment 7692476027: one round's cache reached 87 GB on a 100 GB boot disk, because the old cap was checked before a write
+    and not counting it): before writing an entry, the least recently used reference entries (a hit refreshes an entry's
+    mtime) are evicted until the cache plus the new entry fits under max_bytes; an entry larger than the cap is not written.
+    Seeds and XLA timings are never evicted (a few bytes each, and the round's seeds must not change). The cap is per round
+    directory: two rounds' caches on one disk can together reach twice it.
     Integrity: candidates run in the judge's process (v1's design) and could write here; every row records the cache entries it
     used with their sha256, so a tampered entry is visible."""
 
-    def __init__(self, root, max_bytes: float = 50e9):
+    def __init__(self, root, max_bytes: float = 40e9):
         self.root, self.max_bytes = pathlib.Path(root), max_bytes
         self.root.mkdir(parents=True, exist_ok=True)
 
@@ -709,8 +758,23 @@ class RefCache:
         write(tmp)
         tmp.replace(path)
 
-    def _size(self) -> int:
-        return sum(f.stat().st_size for f in self.root.rglob("*") if f.is_file())
+    def _evict(self, need: int) -> list:
+        """Delete least-recently-used reference entries (by .npz mtime) until the cache plus `need` bytes fits under max_bytes;
+        returns their names. Another process may evict the same entry at the same time; that is harmless."""
+        files = [f for f in self.root.rglob("*") if f.is_file()]
+        total = sum(f.stat().st_size for f in files)
+        gone = []
+        for f in sorted((f for f in files if f.name.startswith("ref-") and f.suffix == ".npz"), key=lambda f: f.stat().st_mtime):
+            if total + need <= self.max_bytes:
+                break
+            for g in (f.with_suffix(".json"), f):  # the .json first: load_ref then sees a miss, not half an entry
+                try:
+                    total -= g.stat().st_size
+                    g.unlink()
+                except FileNotFoundError:
+                    pass
+            gone.append(f.stem)
+        return gone
 
     def seeds(self, tkey: str, sizes) -> dict:
         """The round's seeds for this task: read if present, else drawn fresh and written (the first writer wins)."""
@@ -739,22 +803,23 @@ class RefCache:
     def load_ref(self, tkey: str, size: str, seeds: dict):
         base = self._ref_name(tkey, size, seeds)
         meta, arr = pathlib.Path(str(base) + ".json"), pathlib.Path(str(base) + ".npz")
-        if not (meta.exists() and arr.exists()):
+        try:
+            m = json.loads(meta.read_text())
+            with np.load(arr, allow_pickle=False) as z:
+                data = {k: z[k] for k in z.files}
+            sha = J.sha256(arr.read_bytes())[:16]
+            __import__("os").utime(arr)  # a hit makes the entry the most recently used (evicted last)
+        except FileNotFoundError:  # not cached, or evicted by another process meanwhile
             return None, None
-        m = json.loads(meta.read_text())
-        with np.load(arr, allow_pickle=False) as z:
-            data = {k: z[k] for k in z.files}
         ref = m["ref"]
         for v, r in ref["variants"].items():
             if r.get("legal"):
                 r["want"] = [data[f"{v}_want_{i}"] for i in range(m["n_leaves"][v]["want"])]
                 r["xla"] = [data[f"{v}_xla_{i}"] for i in range(m["n_leaves"][v]["xla"])]
         ref["jaxbench_xla"] = [data[f"jaxbench_xla_{i}"] for i in range(m["n_leaves"]["jaxbench_xla"])]
-        return ref, {"entry": base.name, "sha256": J.sha256(arr.read_bytes())[:16], "hit": True}
+        return ref, {"entry": base.name, "sha256": sha, "hit": True}
 
     def save_ref(self, tkey: str, size: str, seeds: dict, ref: dict):
-        if self._size() > self.max_bytes:
-            return {"entry": None, "hit": False, "why": "cache over its size cap: not written"}
         base = self._ref_name(tkey, size, seeds)
         arrays, n = {}, {}
         meta_ref = {**{k: v for k, v in ref.items() if k not in ("variants", "jaxbench_xla")}, "variants": {}}
@@ -768,14 +833,18 @@ class RefCache:
         jl = jax.tree_util.tree_leaves(ref["jaxbench_xla"])
         arrays.update({f"jaxbench_xla_{i}": np.asarray(a) for i, a in enumerate(jl)})
         n["jaxbench_xla"] = len(jl)
+        arrays = {k: (a.astype(np.float32) if a.dtype.kind == "V" or str(a.dtype) == "bfloat16" else a) for k, a in arrays.items()}
+        need = sum(a.nbytes for a in arrays.values())  # np.savez does not compress: the .npz is about this size
+        if need > self.max_bytes:
+            return {"entry": None, "hit": False, "why": f"entry of {need / 1e9:.1f} GB over the cache cap of {self.max_bytes / 1e9:.1f} GB: not written"}
+        evicted = self._evict(need)
         arr = pathlib.Path(str(base) + ".npz")
         def _write(t):
             with open(t, "wb") as fh:
-                np.savez(fh, **{k: (a.astype(np.float32) if a.dtype.kind == "V" or str(a.dtype) == "bfloat16" else a)
-                                for k, a in arrays.items()})
+                np.savez(fh, **arrays)
         self._atomic(arr, _write)
         self._atomic(pathlib.Path(str(base) + ".json"), lambda t: t.write_text(dumps({"ref": meta_ref, "n_leaves": n})))
-        return {"entry": base.name, "sha256": J.sha256(arr.read_bytes())[:16], "hit": False}
+        return {"entry": base.name, "sha256": J.sha256(arr.read_bytes())[:16], "hit": False, **({"evicted": evicted} if evicted else {})}
 
     def _times_path(self, tkey: str, size: str, dtype: str, seed: int) -> pathlib.Path:
         return self.root / tkey / f"xla-times-{size}-{dtype}-{seed}.json"

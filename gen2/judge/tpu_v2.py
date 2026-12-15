@@ -31,6 +31,15 @@ def select(items: list, shard: str) -> list:
     return [x for k, x in enumerate(items) if k % n == i]
 
 
+STAGE_MARK = "@@stage "
+
+
+def mark(item_id: str, stage: str, size: str, dims: dict) -> None:
+    """A line on stdout (the crashloop's log) before and after the candidate's compile, flushed, so a process that aborts inside
+    the compiler (a Mosaic `Check failed`) shows where it died: crashloop_v2.abort_verdict reads it."""
+    print(STAGE_MARK + json.dumps({"id": item_id, "stage": stage, "size": size, "dims": dims}), flush=True)
+
+
 def memory_check(sizes: dict, size: str, input_bytes: int) -> dict:
     """SPEC_CHANGES item 6 (decided Dec 9): the sampler's estimate in sizes.json, meta.probe[size].estimate_bytes (3 x input +
     output + max(XLA:CPU temporaries, largest intermediate)), against 24e9. Without it, v1's rule: 3 x input bytes > 28e9.
@@ -165,7 +174,9 @@ def evaluate(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
                 if ts.info.get(size):
                     r.setdefault("ref_cache", {})[size] = ts.info[size]
                 stage, st["name"] = "compile", "compile"
+                mark(item["id"], "compile", size, task.dims(size))
                 compiled = C.compile_candidate(cand, task, size)
+                mark(item["id"], "run", size, task.dims(size))
                 st["name"] = "run"
                 cs, jbs = C.check_size(task, cand, compiled, size, ref, st)
                 checks += cs
@@ -242,7 +253,8 @@ def parse_args(argv=None):
     ap.add_argument("--speed-dtype", default="task", help="'task' (SPEC_CHANGES item 7: each task in its own dtype) or a dtype")
     ap.add_argument("--ids-file", help="judge only the ids listed (one per line): a task group from crashloop_v2.py")
     ap.add_argument("--ref-cache", help="the round's reference cache directory (core_v2.RefCache); off when not given")
-    ap.add_argument("--ref-cache-max-gb", type=float, default=50.0)
+    ap.add_argument("--ref-cache-max-gb", type=float, default=float(os.environ.get("JV2_REF_CACHE_MAX_GB", 40)),
+                    help="cap on the round cache; least recently used entries are evicted (env JV2_REF_CACHE_MAX_GB)")
     ap.add_argument("--refs", help="prebuilt precise references (build_refs.py output); hashes checked before use")
     ap.add_argument("--refs-manifest-sha256", help="refuse --refs unless refs_manifest.json has this sha256 (from MANIFEST.json)")
     ap.add_argument("--validate-refs", action="store_true", help="compute the precise answer here too and report both (audit-1b)")

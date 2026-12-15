@@ -1,11 +1,12 @@
 """Build a self-contained judge v2 TPU pack: one folder that a Cloud TPU VM (or Karthik's agent) runs with no checkout.
 
   python gen2/judge/make_pack_v2.py ITEMS.jsonl OUT_DIR --round R --owner NAME [--pack-id ID] [--cpu-rows CPU.jsonl] [--all]
-                                    [--shards 1] [--timeout 900]
+                                    [--shards 1] [--timeout 900] [--exclude-tasks REF_COST.json]
 
 ITEMS.jsonl: judge_v2's items or the Kimi runner's candidates (judge_v2.load_items reads both). With --cpu-rows, only candidates
 the CPU half accepted or left undecided go in (--all: every candidate, for audits), each with the sizes the TPU must check
 (realistic and awkward, plus any small size the CPU could not decide), and the CPU rows are copied in for the final combine.
+With --exclude-tasks (ref_cost.py's OUT.json), the candidates of the tasks it excluded are left out; MANIFEST.json records why.
 
 Hand-off (SPEC_CHANGES 2026-12-09): commit OUT_DIR to branch gen2-packs/<round> (packs/<round>/<pack_id>/); the TPU side runs
 `bash run.sh` in it and returns verdicts/<pack_id>.jsonl (and final/, summary.json, shards/, logs/) on oracle-results/gen2-<round>.
@@ -125,11 +126,12 @@ Row fields: judge/judge_v2.py's docstring.
 def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner: str, shards: int = 1, timeout: int = J.TIMEOUT_S,
           cpu_rows: list | None = None, include_all: bool = False, sizes_to_check: list | None = None, readme_extra: str = "",
           refs_manifest: str | None = None, validate_refs: bool = False, build_refs_on_host: bool = False, group_size: int = 16,
-          extra_files: dict | None = None, post: str = "") -> dict:
+          extra_files: dict | None = None, post: str = "", excluded_tasks: dict | None = None) -> dict:
     """refs_manifest: a build_refs.py refs_manifest.json; its sha256 goes in MANIFEST.json and run.sh passes it with $JV2_REFS
     (the folder the references were shipped to). build_refs_on_host: run.sh builds them on the VM's own CPU first (audit-1b).
     validate_refs: compute the precise answer on the chip too and report both. extra_files {served path: source path} are
-    copied in (and hashed); post is a shell line run.sh runs after crashloop_v2 (the audit's scorer)."""
+    copied in (and hashed); post is a shell line run.sh runs after crashloop_v2 (the audit's scorer). excluded_tasks
+    {task: why} (ref_cost.py): their candidates are left out, and MANIFEST.json's excluded_tasks says why."""
     """sizes_to_check: every item checks these sizes on the chip (audits); default: realistic and awkward plus CPU-undecided ones."""
     for name, v in (("round", round_id), ("pack_id", pack_id)):
         if not ID.fullmatch(v or ""):
@@ -138,8 +140,10 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
     if out.exists():
         raise FileExistsError(f"{out} exists: a pack is built once")
     cpu = {r["id"]: r for r in (cpu_rows or []) if r.get("part") == "cpu"}
-    chosen = []
+    chosen, excluded_tasks = [], excluded_tasks or {}
     for it in items:
+        if it["task"] in excluded_tasks:
+            continue
         c = cpu.get(it["id"])
         if cpu_rows is not None and not include_all and (c is None or c.get("decision") not in (J.ACCEPT, J.UNDECIDED)):
             continue
@@ -180,6 +184,7 @@ def build(items: list, out: pathlib.Path, *, round_id: str, pack_id: str, owner:
          "shards": shards, "timeout_s": timeout, "results_branch": results, "results": f"verdicts/{pack_id}.jsonl",
          "labels_status": J.LABELS_STATUS, "refs_manifest_sha256": refs_sha, "validate_refs": validate_refs,
          "build_refs_on_host": build_refs_on_host, "group_size": group_size,
+         "excluded_tasks": {t: w for t, w in excluded_tasks.items() if any(it["task"] == t for it in items)},
          "files": {str(p.relative_to(out)): J.sha256(p.read_bytes()) for p in sorted(out.rglob("*")) if p.is_file()},
          "items": [{"id": it["id"], "task": it["task"], "code_sha256": J.sha256(it["code"]), "task_sha256": J.sha256(it["task_code"]),
                     "sizes_sha256": J.sha256(json.dumps(it["sizes"], sort_keys=True)), "do_not_train": J.DO_NOT_TRAIN in it["code"],
@@ -197,11 +202,13 @@ def main(argv=None) -> None:
     ap.add_argument("--shards", type=int, default=1); ap.add_argument("--timeout", type=int, default=J.TIMEOUT_S)
     ap.add_argument("--refs-manifest", help="build_refs.py's refs_manifest.json; ship its folder and set JV2_REFS on the VM")
     ap.add_argument("--group-size", type=int, default=16)
+    ap.add_argument("--exclude-tasks", help="ref_cost.py's OUT.json: leave out the candidates of the tasks it excluded")
     a = ap.parse_args(argv)
     cpu_rows = J.read_rows(a.cpu_rows) if a.cpu_rows else None
+    excluded = json.loads(pathlib.Path(a.exclude_tasks).read_text()).get("excluded", {}) if a.exclude_tasks else None
     m = build(J.load_items(a.items), pathlib.Path(a.out), round_id=a.round, pack_id=a.pack_id or f"{a.round}-p000", owner=a.owner,
               shards=a.shards, timeout=a.timeout, cpu_rows=cpu_rows, include_all=a.all, refs_manifest=a.refs_manifest,
-              group_size=a.group_size)
+              group_size=a.group_size, excluded_tasks=excluded)
     print(f"{a.out}: {m['n_items']} items, {m['shards']} shard(s), judge_sha {m['judge_sha']}; results on {m['results_branch']}")
 
 

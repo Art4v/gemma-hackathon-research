@@ -108,24 +108,32 @@ def main() -> None:
              reason="no pallas_call at some size" if any(e["verdict"] == "abstain" for e in est.values()) else "", per_size=est)
 
     # tpu_compile: deviceless v6e compile (flag; GCP only). A timeout (tpu_compile_timeout, default 600 s over all sizes) is not
-    # a rejection: the stage abstains and the kernel goes to the chip (Karthik's G1: timeouts are the chip's slow conv compiles)
+    # a rejection: the stage abstains and the kernel goes to the chip (Karthik's G1: timeouts are the chip's slow conv compiles).
+    # At each size the task's reference programs are compiled first, as on the chip: one the chip needs (C.REF_DECISIVE) that
+    # fails is the task's problem, harness_oom as the chip would record it, and decides before any candidate failure
     t0 = time.time()
     if not p.get("tpu_compile"):
         emit("tpu_compile", t0, verdict="off")
     else:
         import signal
 
-        class _Slow(Exception):
+        class _Slow(BaseException):  # BaseException: C.tpu_compile_refs records Exceptions, and must not swallow the alarm
             pass
 
         def _alarm(*_):
             raise _Slow()
-        comp, failed, unavailable, slow = {}, None, None, None
+        comp, refs, failed, ref_failed, unavailable, slow = {}, {}, None, None, None, None
         old = signal.signal(signal.SIGALRM, _alarm)
         signal.alarm(int(p.get("tpu_compile_timeout") or 600))
         try:
             for s in SIZES:
                 try:
+                    refs[s] = C.tpu_compile_refs(task, s, p.get("topology") or "v6e:1x1")
+                    bad = [k for k in C.REF_DECISIVE if "failed" in refs[s].get(k, {})]
+                    if bad and not ref_failed:
+                        ref_failed = (s, bad[0], refs[s][bad[0]])
+                    if ref_failed and early:
+                        break
                     comp[s] = C.tpu_compile(cand, abstract[s], p.get("topology") or "v6e:1x1")
                     fps[f"tpu_compile/{s}"] = comp[s]["jaxpr_fp"]
                 except _Slow:
@@ -145,17 +153,23 @@ def main() -> None:
             signal.signal(signal.SIGALRM, old)
         if unavailable:
             emit("tpu_compile", t0, verdict="abstain", reason=f"no libtpu here: {unavailable}")
+        elif ref_failed:
+            s, prog, r = ref_failed
+            emit("tpu_compile", t0, verdict="fail", size=s, cls=J.classify_error("ref", r["failed"], r["msg"]), program=f"reference/{prog}",
+                 error=f"reference {prog}: {r['failed']}", msg=r["msg"], per_size=comp, references=refs)
+            if early:
+                return
         elif failed:
             s, e = failed
             emit("tpu_compile", t0, verdict="fail", size=s, cls=J.classify_error("compile", type(e).__name__, str(e)),
-                 error=type(e).__name__, msg=C.bound(str(e)), per_size=comp)
+                 error=type(e).__name__, msg=C.bound(str(e)), per_size=comp, references=refs)
             if early:
                 return
         elif slow:
             emit("tpu_compile", t0, verdict="abstain", reason=f"timeout at {slow} after {p.get('tpu_compile_timeout') or 600} s: "
-                 "send to the chip", per_size=comp)
+                 "send to the chip", per_size=comp, references=refs)
         else:
-            emit("tpu_compile", t0, verdict="ok", per_size=comp)
+            emit("tpu_compile", t0, verdict="ok", per_size=comp, references=refs)
 
     # interpret: small and small_awkward, three variants each, in TPU interpret mode
     t0 = time.time()
