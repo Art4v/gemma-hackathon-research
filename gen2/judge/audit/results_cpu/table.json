@@ -121,28 +121,30 @@
    "expect": "detect",
    "case": "wrong_acc_dtype",
    "n": 9,
-   "detection_rate": 0.667,
-   "as_expected": "6/9",
+   "detection_rate": 0.889,
+   "as_expected": "8/9",
    "outcomes": {
-    "ok": 6,
-    "missed": 3
+    "ok": 8,
+    "missed": 1
    },
    "verdicts": {
     "compile": 3,
-    "cpu_ok": 3,
-    "wrong": 3
+    "wrong": 5,
+    "cpu_ok": 1
    },
    "decided_at": {
     "lower/small": 3,
-    "cpu/-": 3,
-    "interpret/small": 3
+    "interpret/small": 5,
+    "cpu/-": 1
    },
    "own_variant_alone_catches": {
+    "False": 2,
     "True": 3
    },
    "per_task": {
     "matmul_epilogue:ok": 3,
-    "rmsnorm:missed": 3,
+    "rmsnorm:ok": 2,
+    "rmsnorm:missed": 1,
     "cumsum:ok": 3
    }
   },

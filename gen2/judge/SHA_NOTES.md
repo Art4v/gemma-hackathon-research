@@ -13,7 +13,7 @@ build_refs.py (the last since eaddf775). Every verdict row and pack MANIFEST car
 | `001d0f92cdf3` | b73e16c | Linux sandbox: bwrap with minimal mounts plus a seccomp exec filter in the child; --tpu-compile per Karthik's G1 recipe; libtpu TPU_* variables in run.sh | e74ccfb: every count as before | gen2-packs/audit-1c (e08e66b) ran on a v6e: oracle-results/gen2-audit-1c @ b1a9c70, valid 65/65, x86_64 selfcheck passed; it found the four bugs fixed at ba03c610 |
 | `ba03c6109840` | e80412e9 (+ e4725c4f, pack tooling only) | inputs generated on the CPU backend (prebuilt references usable), reduction/scan error floor sqrt(L) * eps32, pallas_share report-only with HLO attribution, outlier rows in the edge variant, three cases marked equivalent | e80412e9: 207 rows, 0 undecided, 0 false rejects, wrong_acc_dtype 7/9 | gen2-packs/audit-1d (51262180) on a v6e (running at the time of writing); Karthik's 323-item --tpu-compile replay (oracle-results/gen2-replay1 @ 229acbe; issue #5 comment 7580619208): 29/29 Mosaic/VMEM caught, 0/139 false rejects |
 | `8da096ef3065` | 0a2bbcc9 + 8833a079 | feedback_labels.json approved by Hruday (D6); duplicates inherit their original's final verdict and speed | 207 rows, 0 undecided, 0 false rejects (see below) | none yet; audit-1d's evidence applies (see below) |
-| `TBD` | karthik/judge-stage2 | Stage 2 judge fixes (issue #5 comment 7722658503): the bf16 column cannot change the primary verdict; --tpu-compile also compiles the task's reference programs; round-cache size cap with LRU eviction; Mosaic `Check failed` aborts while compiling the candidate are mosaic (see below) | TBD | none yet |
+| `93a0ddf26d49` | a338e80 | Stage 2 judge fixes (issue #5 comment 7722658503): the bf16 column cannot change the primary verdict; --tpu-compile also compiles the task's reference programs; round-cache size cap with LRU eviction; Mosaic `Check failed` aborts while compiling the candidate are mosaic (see below) | 207 rows, 0 undecided, 0 false rejects; every count as at 8da096ef except wrong_acc_dtype 8/9 (was 6/9, the seed variance noted below) | none yet; the 150-kernel G2 --tpu-compile replay gives the same verdict for 150/150 (see below) |
 
 ## 8da096ef3065 against ba03c6109840 (audit-1d)
 
@@ -34,7 +34,7 @@ ba03c610. That is seed variance, not a logic change: at D <= 1024 (at most 8 chu
 push the bfloat16-accumulation error past tolerance depends on the draw (cases.json `where` says so); at realistic
 (D = 4096) it is caught every time (tests/test_judge_v2.py, test_outlier_rows_catch_bf16_accumulation_without_false_rejects).
 
-## TBD (karthik/judge-stage2) against 8da096ef3065
+## 93a0ddf26d49 against 8da096ef3065
 
 Of the files that judge_sha covers, four changed: judge_v2.py, core_v2.py, child_v2.py, tpu_v2.py. Outside it: crashloop_v2.py,
 make_pack_v2.py and the new ref_cost.py. What can change a verdict:
@@ -62,3 +62,13 @@ No verdict change:
 - Pool filter (ref_cost.py, make_pack_v2 --exclude-tasks; comments 7692476027, 7717292475): measures each task's reference on
   a CPU host (peak RSS, wall time per size) and leaves out the tasks over --max-rss-gb (64) or --timeout (900 s per size), or
   whose reference raises; MANIFEST.json records why.
+
+Checks run at 93a0ddf26d49 on an n2-highmem-16 CPU VM (jax 0.10.2, issue #5):
+- tests/test_judge_v2.py: 63 passed, 1 skipped (needs macOS and uv); 8da096ef on the same VM: 51 passed, 1 skipped.
+- CPU audit (`audit/results_cpu/`, 3 repeats): 207 rows, 0 undecided, 0 false rejects; every case as at 8da096ef except
+  wrong_acc_dtype, caught 8 of 9 (was 6 of 9), the seed variance described above.
+- G2 replay: the 150 chip-bound pilot kernels (r0 to r3-q2) through `cpu --tpu-compile --workers 4`, against the 8da096ef rows
+  of oracle-results/gen2-g2-deviceless-pilot1-all: the same verdict and decision for 150 of 150 (cpu_ok 142, vmem 5, mosaic 3).
+  Every row records the reference compiles; 2 key compiles failed (recorded only), no xla or jaxbench compile failed.
+- Cost: per-item wall time about doubled (median 23.7 s to 48.6 s, sum 5565 s to 10878 s), because each candidate compiles its
+  task's reference programs again. Caching tpu_compile_refs per (task, size) within a process would remove most of that.
