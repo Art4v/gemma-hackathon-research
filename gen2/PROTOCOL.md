@@ -215,4 +215,6 @@ turn shows every earlier attempt. It now shows the previous attempt with judge v
 repair template Hruday approved on 2026-12-09 (`gen2/kimi/prompts/user_templates.md`, sha256 `59134788...`, the full
 digest recorded in each row), rendered exactly as in the teacher's repair turns. Reason: the training chains were
 generated with that template, so inference repair prompts match training rows token for token (the section 4 parity
-gate), and no new prompt text is needed (D6).
+gate), and no new prompt text is needed (D6). As in the teacher's chains, each repair turn is a fresh conversation:
+the system prompt plus one rendered user message, never a growing chat (confirmed by Hruday's agent, issue #5,
+2026-12-16).
