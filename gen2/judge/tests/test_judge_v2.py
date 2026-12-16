@@ -747,6 +747,25 @@ class JaxSide(unittest.TestCase):
         self.assertTrue(all("failed" not in v for v in good.values()), good)
         self.assertEqual(sorted(bf16), ["key", "xla"])  # a bfloat16 task's jaxbench reference is its xla program
 
+    def test_tpu_compile_refuses_a_kernel_that_picks_interpret_mode(self):
+        """A kernel that sets interpret= from jax.default_backend() traces in interpret mode on a CPU host, so the deviceless
+        compile would pass it without Mosaic (lovaszhingeloss s1/r3: passed there, aborted in Mosaic on the chip). tpu_compile
+        raises InterpretOnHost, which the child turns into an abstain (the chip decides). Device replaced by the CPU, as above."""
+        import jax
+        t = self._task("row_softmax")
+        d = tempfile.mkdtemp()
+        cand = self.C.tc.load((JUDGE / "tests/fixtures/interpret_by_backend_softmax.py").read_text(), "cand_interp_backend", d)
+        plain = self.C.tc.load((JUDGE / "tests/fixtures/lower_fail_softmax.py").read_text(), "cand_plain", d)
+        self.assertTrue(self.C.interpret_on(self.C.trace(cand, t.abstract("small"))))
+        self.assertFalse(self.C.interpret_on(self.C.trace(plain, t.abstract("small"))))
+        orig = self.C._v6e_args
+        self.C._v6e_args = lambda abstract, topology: (jax.devices("cpu")[0], list(abstract))
+        try:
+            with self.assertRaises(self.C.InterpretOnHost):
+                self.C.tpu_compile(cand, t.abstract("small"))
+        finally:
+            self.C._v6e_args = orig
+
     def test_preflight_run_and_report(self):
         """Stage 2 (b, d) end to end at the CPU sizes, in a fresh interpreter (subprocess.run, not a fork of this process, which
         has JAX loaded): every task gets an entry with a compile status and cost measurements; a second run skips them; under a

@@ -120,7 +120,7 @@ def main() -> None:
 
         def _alarm(*_):
             raise _Slow()
-        comp, failed, unavailable, slow = {}, None, None, None
+        comp, failed, unavailable, slow, interp = {}, None, None, None, None
         old = signal.signal(signal.SIGALRM, _alarm)
         signal.alarm(int(p.get("tpu_compile_timeout") or 600))
         try:
@@ -130,6 +130,9 @@ def main() -> None:
                     fps[f"tpu_compile/{s}"] = comp[s]["jaxpr_fp"]
                 except _Slow:
                     slow = s
+                    break
+                except C.InterpretOnHost:
+                    interp = s
                     break
                 except BaseException as e:  # noqa: BLE001
                     if isinstance(e, KeyboardInterrupt):
@@ -151,6 +154,9 @@ def main() -> None:
                  error=type(e).__name__, msg=C.bound(str(e)), per_size=comp)
             if early:
                 return
+        elif interp:
+            emit("tpu_compile", t0, verdict="abstain", reason=f"at {interp} the kernel runs in interpret mode on this host (interpret= "
+                 "set from the backend), so Mosaic was not compiled: send to the chip", per_size=comp)
         elif slow:
             emit("tpu_compile", t0, verdict="abstain", reason=f"timeout at {slow} after {p.get('tpu_compile_timeout') or 600} s: "
                  "send to the chip", per_size=comp)

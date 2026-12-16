@@ -280,11 +280,27 @@ def tpu_compile(cand, abstract, topology: str = "v6e:1x1") -> dict:
     from jax._src.pallas.mosaic import tpu_info
     dev, args = _v6e_args(abstract, topology)
     with jax.default_device(dev):
-        kind = tpu_info.get_device_kind()
         cj = trace(cand, args)
+        if interpret_on(cj):
+            raise InterpretOnHost("a pallas_call traced under the v6e device runs in interpret mode")
+        kind = tpu_info.get_device_kind()
         compiled = jax.jit(cand.workload).trace(*args).lower().compile()
     out = {"jaxpr_fp": fingerprint(cj), "device_kind": str(kind), "tpu_custom_calls": compiled.as_text().count("tpu_custom_call")}
     return {**out, **_memory(compiled)}
+
+
+class InterpretOnHost(Exception):
+    """The kernel picks interpret mode on this host: it sets interpret= from the backend (jax.default_backend() stays "cpu" on a
+    CPU host even under jax.default_device(v6e)), so its deviceless compile would compile the interpreter, never Mosaic. Pilot:
+    11 of the 150 G2 kernels; lovaszhingeloss s1/r3 passed that compile and aborted in Mosaic on the chip (issue #5)."""
+
+
+_INTERP_VALUE = re.compile(r"\binterpret=(\S+)")
+
+
+def interpret_on(closed_jaxpr) -> bool:
+    """True if some pallas_call in the trace has interpret= set to anything but False."""
+    return any(not v.startswith("False") for v in _INTERP_VALUE.findall(str(closed_jaxpr)))
 
 
 def _v6e_args(abstract, topology: str) -> tuple:
