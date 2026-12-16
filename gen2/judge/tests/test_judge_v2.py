@@ -623,6 +623,41 @@ class JaxSide(unittest.TestCase):
     def _task(self, name):
         return self.C.Task(name, (AUDIT / f"tasks/{name}.py").read_text(), json.loads((AUDIT / f"tasks/{name}.sizes.json").read_text()))
 
+    def test_constant_inputs_move(self):
+        """Dec 16 task audit: gamma = zeros made `return x` right on every seed, because only jax.random draws were varied."""
+        import jax, jax.numpy as jnp
+        import numpy as np
+
+        def create_inputs(dims, dtype):
+            x = jax.random.normal(jax.random.key(0), (dims["B"], 8), dtype)
+            mask = jnp.asarray(np.tile([0.0, 1.0], 4), dtype)
+            return x, jnp.zeros((1,), dtype), jnp.ones((8,), dtype), mask, jnp.zeros((4,), jnp.int32), jnp.full((8,), -jnp.inf, dtype)
+
+        for dt in ("float32", "bfloat16"):
+            own, rec = iv.build(create_inputs, {"B": 4}, dt, "own", 3)
+            self.assertNotIn("fixed_moved", rec)
+            self.assertEqual(float(own[1][0]), 0.0)
+            for v, levels in (("shifted", (0,)), ("edge", (0, 1))):
+                for lv in levels:
+                    xs, rec = iv.build(create_inputs, {"B": 4}, dt, v, 3, lv)
+                    self.assertEqual(rec["fixed_moved"], [1, 2])
+                    self.assertGreater(float(xs[1][0]), 0.2)
+                    self.assertGreater(len(np.unique(np.asarray(xs[2], np.float32))), 4)
+                    for i in (3, 4, 5):  # a mask, integers and an infinite fill keep their values
+                        self.assertTrue(np.array_equal(np.asarray(xs[i], np.float32), np.asarray(own[i], np.float32)))
+                    again, _ = iv.build(create_inputs, {"B": 4}, dt, v, 3, lv)
+                    self.assertTrue(all(np.array_equal(np.asarray(a, np.float32), np.asarray(b, np.float32)) for a, b in zip(xs, again)))
+            # a drawn leaf that edge zeroed whole (one row, or size 1) is not a constant: it must stay zero
+            one_row = lambda dims, dtype: (jax.random.normal(jax.random.key(0), (1, 64), dtype), jnp.zeros((2,), dtype))
+            zeroed = 0
+            for sd in range(60):
+                xs, rec = iv.build(one_row, {}, dt, "edge", sd, 0)
+                self.assertEqual(rec["fixed_moved"], [1])
+                zeroed += not np.any(np.asarray(xs[0], np.float32))
+            self.assertGreater(zeroed, 0)
+            for v, lv in (("shifted", 1), ("edge", 2)):  # the mildest levels leave constants alone
+                self.assertNotIn("fixed_moved", iv.build(create_inputs, {"B": 4}, dt, v, 3, lv)[1])
+
     def test_variants_change_floats_not_structure(self):
         import numpy as np
         import jax

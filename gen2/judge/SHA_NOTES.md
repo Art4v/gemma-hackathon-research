@@ -122,3 +122,17 @@ Checks run at 2dd4c3f1a4c7 on an n2-highmem-32 CPU VM (jax 0.10.2, issue #5):
   device: interpret on for exactly those 11, off for 139. judge_v2 cpu --tpu-compile --preflight on the 11 plus 5 controls:
   the 11 go from cpu_ok to cpu_undecided (tpu_compile abstains, so the chip decides); the controls keep their verdicts
   (mosaic 1, cpu_ok 4).
+
+
+## 1dad6823e497 against 717a2340da11
+
+- Cause (task audit, 2026-12-16): inputs_v2 varied only jax.random draws, so a constant float input (gamma = 0, bias = 0,
+  scale = 1) kept its value on every seed. With gamma = 0, `return x` was right on own, shifted and edge.
+- Change: in shifted level 0 and edge levels 0-1, a float leaf that no draw feeds (read from create_inputs' jaxpr) and whose
+  elements are all equal is moved: x * (1 + u) + v, u and v ~ U(0.25, 1). Rows record "fixed_moved". own is unchanged.
+- A first version picked leaves by equal values alone. It also moved drawn leaves that edge had zeroed on purpose and falsely
+  rejected kbook_13024_discriminator s1/r1; the jaxpr rule and a test fixed that before any use.
+- macOS, jax 0.10.2 CPU, no libtpu: test_judge_v2.py ran 71, 1 error (test_preflight_run_and_report; the same error without this
+  change). `judge_v2 cpu` on the 130 pilot kernels the chip found correct: 130 cpu_ok. Tasks whose answer can be reached while
+  skipping real work: 38 of 1,655 pool tasks before, 22 after (those 22 are dropped); practice 1 before, 0 after. No task lost
+  an input variant. Not yet run: Linux, the deviceless compile, a chip.

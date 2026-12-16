@@ -13,6 +13,9 @@ arithmetic (`normal * 0.1 + 1` stays that, on a shifted normal). If a module dra
 (no wrapped draw happened) the transform is applied to its floating input leaves instead (mode "leaves"). numpy's default_rng(int)
 is seed-folded as in v1 but its draws are not transformed.
 
+Constant floating inputs (every element the same value: gamma = 0, bias = 0, scale = 1) come from no draw, so nothing above varies
+them. In shifted and edge they are moved too (move_fixed; Dec 16 task audit), and the row records which ("fixed_moved").
+
 Legality: the reference decides. A variant whose float32 reference is not finite everywhere is retried one level milder (levels
 below), then dropped as "illegal for this task"; the row records which level ran or that none did.
 
@@ -32,6 +35,9 @@ AFFINE = ("normal", "truncated_normal", "laplace", "logistic", "cauchy", "gumbel
 BOUNDED = ("uniform", "beta")  # range-preserving transforms only
 POSITIVE = ("exponential", "gamma", "chisquare", "f", "lognormal", "pareto", "weibull_min", "rayleigh", "wald", "maxwell")
 SAMPLERS = AFFINE + BOUNDED + POSITIVE
+# Last level at which constant leaves are moved (move_fixed). The mildest level of each variant leaves them alone, so a task whose
+# reference breaks when they move keeps the variant it had before.
+MOVE_FIXED_MAX_LEVEL = {"shifted": 0, "edge": 1}
 
 
 def draw_seed() -> int:
@@ -219,6 +225,58 @@ def intercept(seed: int, p: dict, record: dict):
         nr.default_rng = rng
 
 
+def undrawn(create_inputs, dims: dict, dtype: str) -> set:
+    """Indices of create_inputs' output leaves that no jax.random draw feeds, read from its jaxpr (nothing is computed). Empty when
+    it cannot be traced: then no leaf is moved. numpy draws look undrawn here, but their values are not all equal (move_fixed)."""
+    jax, _ = _jax()
+
+    def has_random(eqn) -> bool:
+        if eqn.primitive.name.startswith(("random_", "threefry")):
+            return True
+        for v in eqn.params.values():
+            for x in (v if isinstance(v, (list, tuple)) else (v,)):
+                j = getattr(x, "jaxpr", x)
+                if hasattr(j, "eqns") and any(has_random(e) for e in j.eqns):
+                    return True
+        return False
+
+    try:
+        jx = jax.make_jaxpr(lambda: create_inputs(dims, dtype))().jaxpr
+    except Exception:  # noqa: BLE001  a module that needs concrete values while building its inputs
+        return set()
+    drawn = set()
+    for e in jx.eqns:
+        if has_random(e) or any(id(v) in drawn for v in e.invars):
+            drawn.update(id(v) for v in e.outvars)
+    return {i for i, v in enumerate(jx.outvars) if id(v) not in drawn}
+
+
+def move_fixed(xs, seed: int, candidates: set):
+    """Move every floating leaf that no draw feeds (candidates: undrawn()) and whose elements all share one finite value (zeros,
+    ones, a constant fill): x * (1 + u) + v, with u, v ~ U(0.25, 1) per element, so a zero becomes nonzero and a nonnegative value
+    stays positive. Returns (inputs, moved leaf indices).
+
+    Why: such leaves are learnable parameters at their initial value (gamma = 0, bias = 0, scale = 1). The sampler wrappers never
+    vary them, so a kernel that skips `gamma * attention(x)` is right on every seed. Leaves with structure (0/1 masks, position
+    tables) are left alone, and so is a drawn leaf that the edge variant zeroed on purpose: equal values alone do not show that a
+    leaf is constant."""
+    jax, jnp = _jax()
+    leaves, tree = jax.tree_util.tree_flatten(xs)
+    ek, moved = _ORIG["key"](seed ^ 0xF17ED), []
+    for i, x in enumerate(leaves):
+        if i not in candidates or not (hasattr(x, "dtype") and hasattr(x, "shape") and jnp.issubdtype(x.dtype, jnp.floating)
+                                       and x.size):
+            continue
+        lo, hi = float(jnp.min(x)), float(jnp.max(x))
+        if lo != hi or not math.isfinite(lo):
+            continue
+        ku, kv = jax.random.split(jax.random.fold_in(ek, i))
+        u, v = (_ORIG["uniform"](k, x.shape, jnp.float32, 0.25, 1.0) for k in (ku, kv))
+        leaves[i] = (jnp.asarray(x).astype(jnp.float32) * (1 + u) + v).astype(x.dtype)
+        moved.append(i)
+    return jax.tree_util.tree_unflatten(tree, leaves), moved
+
+
 def build(create_inputs, dims: dict, dtype: str, variant: str, seed: int, level: int = 0):
     """(inputs, record) for one variant: create_inputs(dims, dtype) under intercept, with the leaves fallback."""
     jax, jnp = _jax()
@@ -236,6 +294,8 @@ def build(create_inputs, dims: dict, dtype: str, variant: str, seed: int, level:
         rec["mode"] = "leaves"
     else:
         rec["mode"] = "draws" if p["kind"] != "own" else "own"
+    if p["kind"] != "own" and level <= MOVE_FIXED_MAX_LEVEL[p["kind"]]:
+        xs, rec["fixed_moved"] = move_fixed(xs, seed, undrawn(create_inputs, dims, dtype))
     rec["n_untouched"] = len(rec["untouched"])
     rec["untouched"] = sorted({u["fn"] for u in rec["untouched"]})
     return xs, rec
