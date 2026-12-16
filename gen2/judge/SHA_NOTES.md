@@ -15,6 +15,7 @@ build_refs.py (the last since eaddf775). Every verdict row and pack MANIFEST car
 | `8da096ef3065` | 0a2bbcc9 + 8833a079 | feedback_labels.json approved by Hruday (D6); duplicates inherit their original's final verdict and speed | 207 rows, 0 undecided, 0 false rejects (see below) | none yet; audit-1d's evidence applies (see below) |
 | `93a0ddf26d49` | a338e80 | Stage 2 judge fixes (issue #5 comment 7722658503): the bf16 column cannot change the primary verdict; --tpu-compile also compiles the task's reference programs; round-cache size cap with LRU eviction; Mosaic `Check failed` aborts while compiling the candidate are mosaic (see below) | 207 rows, 0 undecided, 0 false rejects; every count as at 8da096ef except wrong_acc_dtype 8/9 (was 6/9, the seed variance noted below) | none yet; the 150-kernel G2 --tpu-compile replay gives the same verdict for 150/150 (see below) |
 | `2dd4c3f1a4c7` | 528c9f0 | Stage 2 review (issue #5 comment 7749476421): reference compiles move from each candidate's child to a once-per-task preflight (preflight.py, judge_v2 --preflight); a reference that cannot compile is the new verdict task_unjudgeable; streamed cache hashing (see below) | 207 rows, 0 undecided, 0 false rejects; every count as at 93a0ddf2 except wrong_acc_dtype 9/9 (seed variance) | none yet; the 150-kernel G2 replay with --preflight gives the same verdict for 150/150 (see below) |
+| `717a2340da11` | 2d940ea | the deviceless compile abstains when a pallas_call traced under the v6e device runs in interpret mode (a kernel that sets interpret= from the backend; issue #5) | not rerun (the CPU audit has no tpu_compile stage) | none yet; 16-item replay with --preflight: the 11 such G2 kernels cpu_ok -> cpu_undecided, 5 controls unchanged (see below) |
 
 ## 8da096ef3065 against ba03c6109840 (audit-1d)
 
@@ -108,3 +109,16 @@ Checks run at 2dd4c3f1a4c7 on an n2-highmem-32 CPU VM (jax 0.10.2, issue #5):
   chip handles: CPU RSS overstates the chip host's share (see ref cost above), and thresholds need the pool numbers.
 - G2 replay with --preflight: the same verdict and decision for 150 of 150 against 8da096ef (cpu_ok 142, vmem 5, mosaic 3),
   0 undecided. Per-item wall time median 16.4 s (93a0ddf2: 48.6 s; 8da096ef: 23.7 s on the smaller n2-highmem-16).
+
+
+## 717a2340da11 against 2dd4c3f1a4c7
+
+- Cause: 11 of the 150 G2 kernels set interpret= from the backend (`jax.default_backend() == "cpu"`, a module constant built
+  from it, or `jax.devices()[0].platform`). On the CPU host the backend stays cpu under jax.default_device(v6e), so the
+  deviceless compile compiled the interpreter, never Mosaic, and the consistency fingerprint blanks interpret=. Chip outcomes
+  of the 11: 7 correct, 3 wrong, 1 harness_crash (lovaszhingeloss s1/r3, a Mosaic `layout.h:341` abort). With interpret=False
+  forced, that kernel aborts the same way in the deviceless compile at all four sizes in f32 and bf16 (jax 0.10.2).
+- CPU VM n2-highmem-16, 2026-12-16: test_judge_v2.py 69 passed, 1 skipped (macOS only). Trace scan of all 150 under the v6e
+  device: interpret on for exactly those 11, off for 139. judge_v2 cpu --tpu-compile --preflight on the 11 plus 5 controls:
+  the 11 go from cpu_ok to cpu_undecided (tpu_compile abstains, so the chip decides); the controls keep their verdicts
+  (mosaic 1, cpu_ok 4).
