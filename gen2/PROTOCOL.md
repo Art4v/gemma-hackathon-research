@@ -76,9 +76,10 @@ adapter, on the same stack and prompt. No decision about data, training or decod
 - Sampling: temperature 1.0, top_p 0.95, top_k 64, from both models' `generation_config.json` at the pinned revisions.
   Request seed `crc32("<task>/<chain>/<turn>")`. At most 8,192 output tokens per turn; `max_model_len` 65,536. The 12B
   config lists `suppress_tokens` [258882, 258883]: confirm vLLM applies them, and log how often those ids appear in replies.
-- Chains: n = 8 independent chains per task. A chain is turn 0 plus up to 2 repair turns. A repair turn shows every earlier
-  attempt with judge v2's feedback (the fixed label from `feedback_labels.json` plus the raw message), then a fixed request
-  for corrected code. A chain stops at its first `correct` attempt or after turn 2. A reply with no code block gets the
+- Chains: n = 8 independent chains per task. A chain is turn 0 plus up to 2 repair turns. A repair turn shows the previous
+  attempt with judge v2's feedback through the teacher's approved repair template, rendered exactly as in the teacher's
+  repair turns, so the prompt is token-identical to the matching training row (amendment A2). A chain stops at its first
+  attempt whose final verdict, chip included, is `correct`, or after turn 2. A reply with no code block gets the
   judge's own verdict for that.
 - Greedy: one extra chain per task at temperature 0, reported for comparison with gen-1, outside every test.
 - `kimi`: the same prompt, chains and turn limit, at the host's default sampling for the model. That asymmetry is stated
@@ -191,4 +192,27 @@ Each of these makes a result invalid, or reportable only with the caveat stated 
 
 ## Amendments
 
-None yet.
+A1, 2026-12-16, exploratory baselines (issue #5; no sample of any of these arms existed when they were named). All are
+exploratory and outside the confirmatory tests of section 9.
+- `base_12b_docs`: `base_12b` with one difference, the teacher's Pallas documentation block appended to the system prompt
+  (`gen2/kimi` `Prompts.load(append_docs=True)`, byte-identical, sha256
+  `d2c5a058961b4cba66721e0f316460d5184ea0ecb536049e9d68b036d443bab8`, 27,275 tokens with both pinned tokenizers; system
+  prompt 5,240 tokens without it, 32,515 with it). No other text changes. Reason: it tests whether fine-tuning beats
+  giving the base model the documentation.
+- `base_e4b_docs`: the same, on `base_e4b`. Named now; if it is not run, the paper says so.
+- `nn_retrieval`: section 3's nearest-training-kernel retrieval (closest training target by task embedding, submitted as
+  is). Runs after Stage 2 batch 1.
+- `base_12b_fewshot`: `base_12b` with the k = 3 nearest training targets by the same task embedding in the prompt, each as
+  its reference plus its target, nearest last. Runs after Stage 2 batch 1.
+- Context: no prompt is ever truncated and `max_model_len` stays 65,536. A turn whose prompt plus 8,192 output tokens
+  would not fit is a failed attempt labelled `context_overflow`; its rate is reported per arm.
+- Sets: the practice set first. An arm reported on a test set runs there at the final eval, next to the other arms.
+- Section 4's rule (no docs, examples or retrieved kernels) is unchanged for the five arms of section 3. Prompts of these
+  baselines never become training rows.
+
+A2, 2026-12-16, repair-turn content (issue #5; no repair turn of any arm had been generated). Section 4 said a repair
+turn shows every earlier attempt. It now shows the previous attempt with judge v2's feedback, through the Kimi-written
+repair template Hruday approved on 2026-12-09 (`gen2/kimi/prompts/user_templates.md`, sha256 `59134788...`, the full
+digest recorded in each row), rendered exactly as in the teacher's repair turns. Reason: the training chains were
+generated with that template, so inference repair prompts match training rows token for token (the section 4 parity
+gate), and no new prompt text is needed (D6).
