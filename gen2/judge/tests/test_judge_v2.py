@@ -623,6 +623,50 @@ class JaxSide(unittest.TestCase):
     def _task(self, name):
         return self.C.Task(name, (AUDIT / f"tasks/{name}.py").read_text(), json.loads((AUDIT / f"tasks/{name}.sizes.json").read_text()))
 
+    def test_key64_second_opinion(self):
+        """auth_scan_ssm_040: the float32 reference added and subtracted a large offset, and rejected the exact kernels."""
+        code = """import jax
+import jax.numpy as jnp
+DIMS = {"N": 64}
+DTYPE = "bfloat16"
+def create_inputs(dims=None, dtype=None):
+    n = (dims or DIMS)["N"]
+    return jax.random.normal(jax.random.key(0), (n,), jnp.dtype(dtype or DTYPE)), jnp.arange(n, dtype=jnp.int32)
+def workload(x, i):
+    off = jnp.float32(3.0e7) + i.astype(jnp.float32)
+    return ((x.astype(jnp.float32) + off) - off).astype(x.dtype)
+"""
+        import jax.numpy as jnp
+        import numpy as np
+        C = self.C
+        sizes = {"dtype": "bfloat16", **{k: {"N": 64} for k in J.SIZES}}
+        t = C.Task("cancel", code, sizes)
+        xs, _ = t.build("small", "own", 5, 0)
+        want32 = C.answer_key(t, xs, {"precision": "f32_highest", "failed": []})
+        self.assertGreater(C.tc.rel_err(want32, xs[0]), 0.1)          # the float32 key is badly wrong
+        k = C.key64(t, xs)
+        self.assertLess(C.tc.rel_err(k["want"], xs[0]), 1e-6)         # the float64 one is not
+        self.assertTrue(C.second_opinion(t, xs, np.asarray(xs[0]), 0.0)["ok64"])
+        self.assertFalse(C.second_opinion(t, xs, np.asarray(xs[0] * 1.05), 0.0)["ok64"])
+        self.assertFalse(C.second_opinion(t, xs, np.asarray(xs[0]) * np.nan, 0.0)["ok64"])
+        self.assertIn("operations", C.key64(t, xs, max_flops=1)["why"])
+        self.assertEqual(str(jnp.zeros(2).dtype), "float32")          # 64-bit mode does not leak out
+
+        class Cand:  # through check_size: the exact kernel is rescued, a 5% error is not, and a pass asks for no second opinion
+            def __init__(self, f): self.workload = f
+        seeds = {v: 11 + n for n, v in enumerate(iv.VARIANTS)}
+        ref = C.reference(t, "small", seeds)
+        for f, ok in ((lambda x, i: x, True), (lambda x, i: x * 1.05, False)):
+            cs, _ = C.check_size(t, Cand(f), f, "small", ref, {})
+            own = next(c for c in cs if c["variant"] == "own")
+            self.assertEqual(own["ok"], ok)
+            self.assertEqual(own["ok64"], ok)
+        cs, _ = C.check_size(t, Cand(t.mod.workload), t.mod.workload, "small", ref, {})
+        self.assertTrue(all(c["ok"] and "ok64" not in c for c in cs))
+        bits = C.Task("bits", code.replace("return ((x.astype(jnp.float32) + off) - off).astype(x.dtype)",
+                                           "return jax.lax.bitcast_convert_type(x.astype(jnp.float32), jnp.int32)"), sizes)
+        self.assertIn("why", C.key64(bits, xs))                       # cannot be promoted: no second opinion
+
     def test_constant_inputs_move(self):
         """Dec 16 task audit: gamma = zeros made `return x` right on every seed, because only jax.random draws were varied."""
         import jax, jax.numpy as jnp

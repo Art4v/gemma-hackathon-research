@@ -57,6 +57,7 @@ class Task:
 
     def __init__(self, name: str, code: str, sizes: dict):
         self.name, self.code, self.raw_sizes = name, code, sizes
+        self.code = code
         self.dir = tempfile.TemporaryDirectory()
         self.mod = tc.load(code, "task_" + hashlib.sha256(code.encode()).hexdigest()[:12], self.dir.name)
         s = read_sizes(sizes, getattr(self.mod, "DTYPE", None))
@@ -433,6 +434,126 @@ def answer_key(task, xs, state: dict):
     return None
 
 
+# ---- float64 second opinion (Dec 20; auth_scan_ssm_040, issue #5 comment 7797524019) ----
+# The float32 key can itself be wrong: adding and subtracting an offset of 4e8 loses the state, and the key then rejected three
+# kernels that were exact to the last bfloat16 digit. When a candidate fails against the float32 key, the reference is re-run in
+# float64 on the host CPU. The candidate passes if it is correct against that answer. It never turns a pass into a fail.
+KEY64_MAX_FLOPS = 2e12   # a CPU host does this in seconds to a minute; larger references keep the float32 verdict (recorded)
+KEY64_MAX_MEM = 0.4      # share of the host's memory the float64 program may take
+_LOW = ("float32", "bfloat16", "float16")
+
+
+def load64(task):
+    """The task's workload with every float32/bfloat16/float16 it names replaced by float64: the module is executed with stand-ins
+    for jax, jax.numpy and numpy. finfo keeps describing float32, so thresholds and epsilons keep their values."""
+    import builtins, types
+    if "_workload64" in task.__dict__:
+        return task._workload64
+    real, cache = builtins.__import__, {}
+
+    class Promoted(types.ModuleType):
+        def __init__(self, mod):
+            super().__init__(mod.__name__)
+            self.__dict__["_mod"] = mod
+
+        def __getattr__(self, k):
+            v = getattr(self.__dict__["_mod"], k)
+            if k in _LOW and self.__dict__["_mod"] in (jnp, np):
+                return getattr(self.__dict__["_mod"], "float64")
+            if k == "dtype" and self.__dict__["_mod"] in (jnp, np):
+                return lambda d, *a, **kw: np.dtype("float64") if jnp.issubdtype(jnp.dtype(d), jnp.floating) else v(d, *a, **kw)
+            if k == "finfo":
+                return lambda d: v(np.float32 if jnp.dtype(d) == np.float64 else d)
+            return wrap(v) if isinstance(v, types.ModuleType) and v in (jax, jnp, np) else v
+
+    def wrap(mod):
+        return cache.setdefault(mod.__name__, Promoted(mod))
+
+    def imp(name, *a, **kw):
+        m = real(name, *a, **kw)
+        return wrap(m) if m in (jax, jnp, np) else m
+
+    ns = {"__name__": "task64", "__builtins__": {**vars(builtins), "__import__": imp}}
+    exec(compile(task.code, "<task64>", "exec"), ns)
+    task._workload64 = ns["workload"]
+    return task._workload64
+
+
+def _low_precision(jaxpr) -> bool:
+    """A float32 or smaller value survives promotion, or the program reads the bits of a float (which 64-bit floats change)."""
+    for e in jaxpr.eqns:
+        if e.primitive.name in ("bitcast_convert_type", "reduce_precision"):
+            return True
+        if any(str(getattr(getattr(v, "aval", None), "dtype", "")) in _LOW for v in (*e.invars, *e.outvars)):
+            return True
+        for q in e.params.values():
+            for x in (q if isinstance(q, (list, tuple)) else (q,)):
+                j = getattr(x, "jaxpr", x)
+                if hasattr(j, "eqns") and _low_precision(j):
+                    return True
+    return False
+
+
+def key64(task, xs, max_flops: float | None = None, max_bytes: float | None = None) -> dict:
+    """{"want": float64 leaves as numpy} for these inputs, or {"why": reason} when the reference cannot be promoted or costs too
+    much on this host. Inputs are exactly the ones the candidate got, widened."""
+    import os
+    max_flops = KEY64_MAX_FLOPS if max_flops is None else max_flops
+    if max_bytes is None:
+        max_bytes = KEY64_MAX_MEM * os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    up = lambda x: np.asarray(x.astype(jnp.float32), np.float64) if hasattr(x, "dtype") and jnp.issubdtype(x.dtype, jnp.floating) else (
+        np.asarray(x) if hasattr(x, "dtype") else x)
+    try:
+        f = load64(task)
+        with jax.default_device(jax.devices("cpu")[0]):
+            ys = jax.tree_util.tree_map(up, xs)
+            with jax.enable_x64(True), jax.default_matmul_precision("highest"):
+                if _low_precision(jax.make_jaxpr(f)(*ys).jaxpr):
+                    return {"why": "not promotable: a float32 or smaller value remains, or the program reads float bits"}
+                low = jax.jit(f).lower(*ys)
+                flops = float((low.cost_analysis() or {}).get("flops", 0.0))
+                if flops > max_flops:
+                    return {"why": f"float64 reference needs {flops:.1e} operations > {max_flops:.0e}"}
+                c = low.compile()
+                m = c.memory_analysis()
+                need = m.temp_size_in_bytes + m.argument_size_in_bytes + m.output_size_in_bytes
+                if need > max_bytes:
+                    return {"why": f"float64 reference needs {need / 1e9:.0f} GB > {max_bytes / 1e9:.0f} GB"}
+                return {"want": host(jax.block_until_ready(c(*ys))), "flops": flops, "bytes": need}
+    except tc.Timeout:
+        raise
+    except Exception as e:  # noqa: BLE001  no second opinion: the float32 verdict stands
+        return {"why": f"{type(e).__name__}: {str(e)[:200]}"}
+
+
+def rounding_error(want64, like) -> float:
+    """rel_err of the float64 answer rounded to the candidate's own output dtypes: the best any kernel can do."""
+    r = lambda a, g: np.asarray(jnp.asarray(np.asarray(a, np.float32)).astype(jnp.asarray(g).dtype).astype(jnp.float32))
+    return tc.rel_err(want64, jax.tree_util.tree_map(r, want64, like))
+
+
+def second_opinion(task, xs, got, floor: float, tag=None) -> dict:
+    """The candidate against the float64 answer. ok64: within the judge's usual 1e-2 of it, or at most twice the error of rounding
+    it to the output dtype (or twice the float32 reordering floor). XLA default's error is not used: it runs the same formula as
+    the reference, so where the reference is wrong it would only loosen the bound."""
+    memo = task.__dict__.setdefault("_key64", {})
+    k = memo.get(tag) if tag is not None else None
+    if k is None:
+        k = key64(task, xs)
+        if tag is not None:
+            memo.clear()      # one input set at a time: the answers can be large
+            memo[tag] = k
+    if "want" not in k:
+        return {"ok64": None, "key64_why": k["why"]}
+    if jax.tree_util.tree_structure(k["want"]) != jax.tree_util.tree_structure(got):
+        return {"ok64": None, "key64_why": "output structure differs"}
+    e = tc.rel_err(k["want"], got)
+    if e is None or not np.isfinite(e):
+        return {"ok64": False, "err_kernel_64": None}
+    rnd = rounding_error(k["want"], got)
+    return {"ok64": bool(tc.close(k["want"], got) or J.xla_eq(e, rnd, floor)), "err_kernel_64": e, "rounding_error_64": rnd}
+
+
 def _same(a, b) -> bool:
     la, lb = jax.tree_util.tree_leaves(a), jax.tree_util.tree_leaves(b)
     return len(la) == len(lb) and all(bool(jnp.array_equal(x, y, equal_nan=True)) for x, y in zip(la, lb))
@@ -637,7 +758,6 @@ def check_size(task, cand, compiled, size: str, ref: dict, stage: dict) -> tuple
         xs, _ = task.build(size, v, seed, r["level"])
         stage["name"] = "run"
         got = host(jax.block_until_ready(compiled(*xs)))
-        del xs
         stage["name"] = "compare"
         ek = tc.rel_err(r["want"], got)
         close = tc.close(r["want"], got)
@@ -648,6 +768,12 @@ def check_size(task, cand, compiled, size: str, ref: dict, stage: dict) -> tuple
                        "error_floor": floor,
                        "nonfinite_where_ref_finite": nonfinite_where_ref_finite(r["want"], got), "max_abs_ref": r["max_abs_ref"],
                        "ref_precision": r["ref_precision"], "ref_source": r.get("ref_source", "chip")})
+        if not checks[-1]["ok"] and ek is not None:
+            o = second_opinion(task, xs, got, floor, tag=(size, v, seed, r["level"]))
+            if o.get("ok64"):
+                o["ok32"], checks[-1]["ok"] = False, True
+            checks[-1].update(o)
+        del xs
         if "want_alt" in r:  # validation: the same check against the prebuilt (CPU) answer
             ea = tc.rel_err(r["want_alt"], got)
             ca = tc.close(r["want_alt"], got)

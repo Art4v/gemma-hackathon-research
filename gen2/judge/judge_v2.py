@@ -107,7 +107,8 @@ Verdict row: one JSON object per candidate per half. The fields the Kimi runner'
   seeds {size: {variant: seed}}, judge_sha, utc
 Also: schema, part, decision (cpu: reject | accept | undecided, Karthik's vocabulary), alarm, decided_at, size, error, msg,
 correct_by_size, checks [{size, variant, seed, level, legal, ok, close, xla_eq, err_kernel, err_xla_default,
-nonfinite_where_ref_finite, max_abs_ref, ref_precision}], inputs {size: {variant: what inputs_v2 applied}}, stages, jaxpr_fp,
+nonfinite_where_ref_finite, max_abs_ref, ref_precision; after a failed float32 check also ok64, err_kernel_64,
+rounding_error_64 or key64_why, and ok32 false where the float64 answer passed it}], inputs {size: {variant: what inputs_v2 applied}}, stages, jaxpr_fp,
 jaxbench {correct, by_size, speedup, timing_method, ...}, t_kernel_s, t_xla_s (+ p10, p90), speed_dtype, speed_inputs_ok,
 do_not_train (the code carries "# DO_NOT_TRAIN"), code_sha256, task_sha256, sizes_sha256, judge_commit, jax, platform,
 device_kind, sandbox, wall_s.
