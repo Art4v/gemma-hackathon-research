@@ -808,6 +808,28 @@ def workload(x, i):
             cache.max_bytes = 10
             self.assertIsNone(cache.save_ref(tk, "small", seeds["small"], refs["small"])["entry"])
 
+    def test_a_size_with_no_legal_check_is_never_correct(self):
+        """kbook_10775_weightedbce: at realistic the uniform draws hit 0, log(0) is -inf on every variant, so nothing is compared.
+        The chip half must say task_unjudgeable (correct null), not correct."""
+        import types
+        import tpu_v2
+        ok = lambda v: {"legal": True, "ok": v}
+        self.assertEqual([self.C.size_ok(x) for x in ([ok(True)], [ok(True), ok(False)], [{"legal": False, "ok": None}], [])],
+                         [True, False, None, None])
+        t = self._task("cumsum")
+        code = (AUDIT / "kernels/cumsum/correct_padded.py").read_text()
+        seeds = iv.fresh_seeds(["small"])
+        ref = self.C.reference(t, "small", seeds["small"])
+        none_legal = {**ref, "variants": {v: {"legal": False, "record": {"variant": v, "seed": 1}, "tried": []} for v in iv.VARIANTS}}
+        ts = types.SimpleNamespace(error=None, task=t, seeds=seeds, seed_source="test", spec={"sizes": t.raw_sizes}, info={},
+                                   ref=lambda s: none_legal)
+        a = types.SimpleNamespace(cpu_smoke=True, timeout=60, speed_dtype="task")
+        row = tpu_v2.evaluate({"id": "x", "task": "cumsum", "code": code, "sizes_to_check": ["small"]}, ts, a, {}, self.C)
+        self.assertEqual((row["verdict"], row["decided_by_kernel"], row["correct_by_size"]), ("task_unjudgeable", False, {"small": None}), row)
+        cpu = {"decision": "accept", "verdict": "cpu_ok", "correct_by_size": {"small": True, "small_awkward": True}}
+        fin = J.combine(cpu, {**row, "part": "tpu"})
+        self.assertEqual((fin["verdict"], fin["correct"], fin["pass"]), ("task_unjudgeable", None, False))
+
     def test_bf16_program_failure_only_affects_jaxbench_column(self):
         """Stage 2 (a), cumulativelinkloss in round 1: a float32 kernel whose bf16 program fails keeps its own-dtype checks at
         that size; only the jaxbench column records the failure."""

@@ -216,8 +216,10 @@ def main() -> None:
             continue
         checks += cs
         jb[s] = jbs
-        cbs[s] = all(c["ok"] for c in cs if c["legal"])
-        if not cbs[s] and first_wrong is None:
+        cbs[s] = C.size_ok(cs)
+        if cbs[s] is None:
+            notes.append(f"{s}: the task's answer is not finite on any input variant")
+        if cbs[s] is False and first_wrong is None:
             first_wrong = s
             if early:
                 break

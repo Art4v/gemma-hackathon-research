@@ -787,6 +787,13 @@ def compile_candidate(cand, task, size: str, dtype: str | None = None):
     return jax.jit(cand.workload).lower(*task.abstract(size, dtype)).compile()
 
 
+def size_ok(checks: list):
+    """Did every legal check of one size pass? None when no variant was legal (the task's own answer is not finite there): nothing
+    was compared, so the size says nothing about the kernel. all() over no checks would be True."""
+    legal = [c for c in checks if c["legal"]]
+    return all(c["ok"] for c in legal) if legal else None
+
+
 def check_size(task, cand, compiled, size: str, ref: dict, stage: dict) -> tuple:
     """(checks, jaxbench) for one compiled candidate at one size, over the three variants. stage['name'] tracks run/compare for
     the caller's error class. Raises what the candidate raises."""

@@ -136,3 +136,33 @@ Checks run at 2dd4c3f1a4c7 on an n2-highmem-32 CPU VM (jax 0.10.2, issue #5):
   change). `judge_v2 cpu` on the 130 pilot kernels the chip found correct: 130 cpu_ok. Tasks whose answer can be reached while
   skipping real work: 38 of 1,655 pool tasks before, 22 after (those 22 are dropped); practice 1 before, 0 after. No task lost
   an input variant. Not yet run: Linux, the deviceless compile, a chip.
+
+## ddfe395de974 against 1dad6823e497
+
+Intermediate shas 45aa3cd7a669 (30af5b66) and a9a809cb01c3 (1eea8299) were only used for the checks below. Three changes:
+
+1. **Float64 second opinion** (core_v2.second_opinion, key64, load64). When a kernel fails the float32 rule, its output is compared
+   with the task's answer computed in float64 on the CPU from the same inputs. It passes if within the usual 1e-2, or within twice
+   the error of rounding the float64 answer to the output dtype (or twice the float32 reordering floor). It runs only after a fail,
+   so it never turns a pass into a fail. XLA default's error is not used: it runs the reference's formula, so where the reference is
+   wrong it would loosen the bound. No float64 answer (over 2e12 operations, over 40% of host memory, or not promotable) keeps the
+   float32 verdict and records key64_why. Rows gain ok64, err_kernel_64, rounding_error_64, ok32: false.
+   Not covered: a kernel that PASSES the float32 rule is not re-checked, so one that shares the reference's rounding error passes.
+2. **Fill values** (core_v2.fills, rel_err). One exact value at least 1e6 times larger than everything else in an output (a -1e30
+   mask fill) no longer sets the error scale. Fill positions must match to 1e-2; the rest is judged on its own scale.
+3. **A size with nothing to compare** (core_v2.size_ok). If the task's own answer is finite on no variant at a size, the size used to
+   count as correct (all() of an empty list). The chip half now returns task_unjudgeable (correct null), the CPU half is undecided.
+   Found on kbook_10775_weightedbce: log(0) at realistic and awkward. No stored verdict had such a size (3,116 rows with checks,
+   143 of them from the chip).
+
+Unchanged by decision (Hruday, Dec 20): close keeps atol 1e-2, so all zeros passes a task whose outputs are all under 0.01. Those
+tasks are dropped instead.
+
+Checks:
+- At 45aa3cd7a669, n2-highmem-16 (Linux, jax 0.10.2 CPU): 72 tests ran, 1 skipped. auth_scan_ssm_040 on the chip's awkward inputs:
+  the float32 errors match the chip's, and s0/r1, s0/r3 and s1/r3 (chip: wrong) now pass.
+- At a9a809cb01c3, same VM: 73 tests ran, 1 skipped; the 130 pilot kernels the chip found correct: 130 cpu_ok. Fill scan at small
+  over 497 tasks (the 400, 61 practice_matched, others): 4 have fills, and XLA default's answer passes on all 4.
+- At ddfe395de974, macOS (jax 0.10.2 CPU): 74 tests ran, 1 error (test_preflight_run_and_report, macOS only: the same error at
+  1eea8299, and it passes on Linux). 36 of the 130 pilot kernels, one per task: 36 cpu_ok. The suite has not run on Linux at this sha.
+- Not run: the deviceless compile and a chip.

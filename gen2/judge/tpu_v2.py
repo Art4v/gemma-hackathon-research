@@ -173,6 +173,12 @@ def evaluate(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
                 r.setdefault("error_floor", {})[size] = ref.get("error_floor")
                 if ts.info.get(size):
                     r.setdefault("ref_cache", {})[size] = ts.info[size]
+                if not any(x["legal"] for x in ref["variants"].values()):  # nothing to compare the kernel with at this size
+                    why = "the task's answer is not finite on any input variant"
+                    return {**r, "verdict": "task_unjudgeable", "decided_at": "ref", "size": size, "decided_by_kernel": False,
+                            "checks": checks, "correct_by_size": {**cbs, size: None}, "inputs": inputs, "jaxbench": {"by_size": jb},
+                            "jaxpr_fp": fps, "error": why, "msg": why,
+                            "feedback": J.error_feedback("task_unjudgeable", why, size, task.dims(size), label="harness_oom")}
                 stage, st["name"] = "compile", "compile"
                 mark(item["id"], "compile", size, task.dims(size))
                 compiled = C.compile_candidate(cand, task, size)
@@ -181,7 +187,7 @@ def evaluate(item: dict, ts: TaskState, a, prov: dict, C) -> dict:
                 cs, jbs = C.check_size(task, cand, compiled, size, ref, st)
                 checks += cs
                 jb[size] = jbs
-                cbs[size] = all(c["ok"] for c in cs if c["legal"])
+                cbs[size] = C.size_ok(cs)
                 del compiled
                 if not cbs[size]:
                     return {**r, "verdict": "wrong", "decided_at": "tpu", "size": size, "decided_by_kernel": True, "checks": checks,
