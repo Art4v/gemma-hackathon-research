@@ -37,22 +37,26 @@ def main(argv=None):
                 fh.write(json.dumps({"task": name, "size": None, "error": f"{type(e).__name__}: {str(e)[:200]}"}) + "\n"); continue
             for size in todo:
                 row, t0 = {"task": name, "size": size, "dtype": t.dtype, "checks": []}, time.time()
+                fh.write(json.dumps({"task": name, "size": size, "started": True}) + "\n"); fh.flush()   # a killed task is not retried
                 try:
                     floor = C.error_floor(t, size)["floor"]
                     for v in iv.VARIANTS:
                         for k in range(a.seeds if v != "own" else 1):
+                            k32, k64 = None, {}
                             seed, lv = zlib.crc32(f"refcheck/{name}/{size}/{v}/{k}".encode()), 0
                             while iv.plan(v, seed, lv) is not None:
                                 xs, _ = t.build(size, v, seed, lv, use_cache=False)
+                                k64 = C.key64(t, xs, a.max_flops, a.max_gb * 1e9)   # first: it checks operations and memory before running
+                                if "want" not in k64:
+                                    break
                                 k32 = C.answer_key(t, xs, {"precision": "f32_highest", "failed": []})
                                 if k32 is not None and iv.all_finite(k32):
                                     break
                                 lv, k32 = lv + 1, None
+                            if "why" in k64:
+                                row["checks"].append({"variant": v, "seed": seed, "level": lv, "why": k64["why"]}); break
                             if k32 is None:
                                 row["checks"].append({"variant": v, "seed": seed, "legal": False}); continue
-                            k64 = C.key64(t, xs, a.max_flops, a.max_gb * 1e9)
-                            if "want" not in k64:
-                                row["checks"].append({"variant": v, "seed": seed, "level": lv, "why": k64["why"]}); break
                             xla = C.host(jax.block_until_ready(jax.jit(t.mod.workload)(*xs)))
                             rnd = jax.tree_util.tree_map(lambda w, x: np.asarray(jnp.asarray(np.asarray(w, np.float32)).astype(
                                 jnp.asarray(x).dtype)), k64["want"], xla)
