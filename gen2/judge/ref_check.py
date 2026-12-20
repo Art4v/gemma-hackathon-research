@@ -60,9 +60,9 @@ def main(argv=None):
                             xla = C.host(jax.block_until_ready(jax.jit(t.mod.workload)(*xs)))
                             rnd = jax.tree_util.tree_map(lambda w, x: np.asarray(jnp.asarray(np.asarray(w, np.float32)).astype(
                                 jnp.asarray(x).dtype)), k64["want"], xla)
-                            ex, ep = tc.rel_err(k32, xla), tc.rel_err(k32, rnd)
-                            row["checks"].append({"variant": v, "seed": seed, "level": lv, "err_key32": tc.rel_err(k64["want"], k32),
-                                "err_xla": tc.rel_err(k64["want"], xla), "rounding": tc.rel_err(k64["want"], rnd),
+                            ex, ep = C.rel_err(k32, xla), C.rel_err(k32, rnd)
+                            row["checks"].append({"variant": v, "seed": seed, "level": lv, "err_key32": C.rel_err(k64["want"], k32),
+                                "err_xla": C.rel_err(k64["want"], xla), "rounding": C.rel_err(k64["want"], rnd),
                                 "perfect_rejected": not (tc.close(k32, rnd) or J.xla_eq(ep, ex, floor))})
                             del xs, k32, k64, xla, rnd
                 except Exception as e:  # noqa: BLE001

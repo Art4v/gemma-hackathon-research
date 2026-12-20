@@ -198,7 +198,8 @@ def xla_eq(err_kernel, err_xla, floor: float = 0.0) -> bool:
     """The kernel's error is at most twice XLA default's own, floored at 1e-6 (v1) and, in v2, at `floor`: the float32 reordering
     bound of the task's longest reduction or scan, sqrt(L) * eps(float32) (core_v2.error_floor). Without it, a task whose XLA
     default error is 0 (a float32 cumsum on the chip) rejects any correct kernel that sums in another order (audit-1c:
-    cumsum/correct_padded, error 2.1e-6 of max|ref| at L = 8192). One-sided: a kernel more accurate than XLA passes."""
+    cumsum/correct_padded, error 2.1e-6 of max|ref| at L = 8192). One-sided: a kernel more accurate than XLA passes.
+    Both errors come from core_v2.rel_err, which keeps fill values (a masked -1e30) out of the scale."""
     return err_kernel is not None and err_xla is not None and err_kernel <= 2 * max(err_xla, 1e-6, floor or 0.0)
 
 

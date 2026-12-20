@@ -416,6 +416,48 @@ def peak_estimate(task, cand, size: str) -> dict:
     return out
 
 
+# ---- error, with fill values set apart (Dec 20; kbook_7241_pointer, issue #5 comment 7883215789) ----
+FILL_RATIO = 1e6   # a value this many times larger than every other value in the output is a fill, not a result
+FILL_MAX = 4       # distinct fill values per output leaf
+
+
+def fills(w):
+    """Boolean mask of the fill positions of one reference leaf: one exact value (a masked logit's -1e30, say) at least FILL_RATIO
+    times larger than everything else. Nothing is a fill when all values share it or when it is the rest that is all zero."""
+    a, m = np.abs(w), np.zeros(w.shape, bool)
+    for _ in range(FILL_MAX):
+        rest = a[~m]
+        if rest.size == 0:
+            break
+        top = rest.max()
+        at = (a == top) & ~m
+        below = a[~m & ~at]
+        if below.size == 0 or below.max() == 0 or top < FILL_RATIO * below.max() or np.unique(w[at]).size > 1:
+            break
+        m |= at
+    return m
+
+
+def rel_err(want, got):
+    """tpu_check.rel_err (max abs error over max |reference|, the worst leaf), but a fill value does not set the scale: divided by
+    1e30, every error in the real outputs is 0. Fill positions must match to the judge's usual 1e-2 (else the error is inf), and
+    the error is taken over the other positions on their own scale. Same number as tpu_check.rel_err when there is no fill."""
+    w, g = jax.tree_util.tree_leaves(want), jax.tree_util.tree_leaves(got)
+    if len(w) != len(g) or any(np.shape(x) != np.shape(y) for x, y in zip(w, g)):
+        return None
+    worst = 0.0
+    for x, y in zip(w, g):
+        x, y = np.asarray(x, np.float32), np.asarray(y, np.float32)
+        m = fills(x) if x.size and np.isfinite(x).all() else None
+        if m is not None and m.any():
+            if not np.allclose(y[m], x[m], rtol=tc.RTOL, atol=tc.ATOL):
+                return float("inf")
+            x, y = x[~m], y[~m]
+        e = tc.rel_err([x], [y])
+        worst = e if not e <= worst else worst   # keeps a NaN
+    return worst
+
+
 # ---- reference side ----
 
 def answer_key(task, xs, state: dict):
@@ -529,7 +571,7 @@ def key64(task, xs, max_flops: float | None = None, max_bytes: float | None = No
 def rounding_error(want64, like) -> float:
     """rel_err of the float64 answer rounded to the candidate's own output dtypes: the best any kernel can do."""
     r = lambda a, g: np.asarray(jnp.asarray(np.asarray(a, np.float32)).astype(jnp.asarray(g).dtype).astype(jnp.float32))
-    return tc.rel_err(want64, jax.tree_util.tree_map(r, want64, like))
+    return rel_err(want64, jax.tree_util.tree_map(r, want64, like))
 
 
 def second_opinion(task, xs, got, floor: float, tag=None) -> dict:
@@ -547,7 +589,7 @@ def second_opinion(task, xs, got, floor: float, tag=None) -> dict:
         return {"ok64": None, "key64_why": k["why"]}
     if jax.tree_util.tree_structure(k["want"]) != jax.tree_util.tree_structure(got):
         return {"ok64": None, "key64_why": "output structure differs"}
-    e = tc.rel_err(k["want"], got)
+    e = rel_err(k["want"], got)
     if e is None or not np.isfinite(e):
         return {"ok64": False, "err_kernel_64": None}
     rnd = rounding_error(k["want"], got)
@@ -608,12 +650,12 @@ def reference(task, size: str, seeds: dict, check_determinism: bool = False, pre
             finite = iv.all_finite(want)
             if v == "own" or finite or p is not None:
                 chosen = {"legal": True, "level": level, "record": rec, "want": want, "xla": xla,
-                          "err_xla_default": tc.rel_err(want, xla), "ref_precision": state["precision"],
+                          "err_xla_default": rel_err(want, xla), "ref_precision": state["precision"],
                           "ref_precision_failed": state["failed"], "ref_finite": finite, "max_abs_ref": _max_abs(want),
                           "ref_source": source, **({"ref_source_why": why} if why else {}), "inputs_sha": sha}
                 if alt is not None:
                     chosen["want_alt"] = alt
-                    chosen["alt_vs_key_rel_diff"] = tc.rel_err(want, alt)
+                    chosen["alt_vs_key_rel_diff"] = rel_err(want, alt)
                 fps.append(sha)
                 break
             tried.append({"level": level, "why": "the float32 reference is not finite"})
@@ -691,7 +733,7 @@ def attach_alt(ref: dict, precise: dict) -> None:
             continue
         if p.get("want") is not None and p.get("inputs_sha") == r.get("inputs_sha"):
             r["want_alt"] = p["want"]
-            r["alt_vs_key_rel_diff"] = tc.rel_err(r["want"], p["want"])
+            r["alt_vs_key_rel_diff"] = rel_err(r["want"], p["want"])
             r["ref_source"] = "chip (validate: prebuilt kept as want_alt)"
         else:
             r["ref_source"] = "chip"
@@ -759,7 +801,7 @@ def check_size(task, cand, compiled, size: str, ref: dict, stage: dict) -> tuple
         stage["name"] = "run"
         got = host(jax.block_until_ready(compiled(*xs)))
         stage["name"] = "compare"
-        ek = tc.rel_err(r["want"], got)
+        ek = rel_err(r["want"], got)
         close = tc.close(r["want"], got)
         floor = (ref.get("error_floor") or {}).get("floor", 0.0)
         eq = (not close) and J.xla_eq(ek, r["err_xla_default"], floor)
@@ -775,9 +817,9 @@ def check_size(task, cand, compiled, size: str, ref: dict, stage: dict) -> tuple
             checks[-1].update(o)
         del xs
         if "want_alt" in r:  # validation: the same check against the prebuilt (CPU) answer
-            ea = tc.rel_err(r["want_alt"], got)
+            ea = rel_err(r["want_alt"], got)
             ca = tc.close(r["want_alt"], got)
-            xa = tc.rel_err(r["want_alt"], r["xla"])
+            xa = rel_err(r["want_alt"], r["xla"])
             checks[-1].update(ok_alt=bool(ca or J.xla_eq(ea, xa, floor)), err_kernel_alt=ea, err_xla_default_alt=xa,
                               alt_vs_key_rel_diff=r.get("alt_vs_key_rel_diff"))
         if v == "own" and task.dtype == "bfloat16":
@@ -828,7 +870,7 @@ def timings(task, cand, size: str = "realistic", dtype: str = "bfloat16", seed: 
     else:
         want, xla = key
     got = host(jax.block_until_ready(f_k(*xs)))
-    ek, ex = tc.rel_err(want, got), tc.rel_err(want, xla)
+    ek, ex = rel_err(want, got), rel_err(want, xla)
     ok = bool(tc.close(want, got) or J.xla_eq(ek, ex))
     del want, xla, got
     xt = dict(xla_times or {})

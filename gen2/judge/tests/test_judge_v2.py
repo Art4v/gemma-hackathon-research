@@ -623,6 +623,28 @@ class JaxSide(unittest.TestCase):
     def _task(self, name):
         return self.C.Task(name, (AUDIT / f"tasks/{name}.py").read_text(), json.loads((AUDIT / f"tasks/{name}.sizes.json").read_text()))
 
+    def test_fill_values_do_not_hide_errors(self):
+        """kbook_7241_pointer: a -1e30 mask fill made every error in the real logits divide to 0, so any logits passed."""
+        import numpy as np
+        C, g = self.C, np.random.default_rng(0)
+        x = g.normal(size=(8, 64)).astype(np.float32)
+        plain = x * 1.001
+        self.assertEqual(C.rel_err(x, plain), C.tc.rel_err(x, plain))        # no fill: unchanged
+        m = g.random(x.shape) < 0.3
+        w, wrong = np.where(m, np.float32(-1e30), x), np.where(m, np.float32(-1e30), -x)
+        self.assertLess(C.tc.rel_err(w, wrong), 1e-20)                        # the gap
+        self.assertGreater(C.rel_err(w, wrong), 1.0)
+        self.assertLess(C.rel_err(w, np.where(m, np.float32(-1e30), plain)), 2e-3)
+        self.assertEqual(C.rel_err(w, x), float("inf"))                      # the fill itself is missing
+        two = np.where(g.random(x.shape) < 0.1, np.float32(1e20), w)         # two fills
+        self.assertEqual(int(C.fills(two).sum()), int((np.abs(two) > 1e6).sum()))
+        for y in (np.full((4, 4), 7e9, np.float32), np.eye(4, dtype=np.float32) * 5, np.zeros((3,), np.float32),
+                  (x * 1e9).astype(np.float32), np.array([1e12, -1e12, 1.0], np.float32)):
+            self.assertFalse(C.fills(y).any())                               # constant, one-hot, zero, large, mixed sign
+        self.assertIsNone(C.rel_err(x, x[:4]))
+        self.assertTrue(np.isnan(C.rel_err(w, np.where(m, np.float32(-1e30), np.nan))))
+        self.assertFalse(J.xla_eq(C.rel_err(w, np.full_like(w, np.nan)), 0.0))
+
     def test_key64_second_opinion(self):
         """auth_scan_ssm_040: the float32 reference added and subtracted a large offset, and rejected the exact kernels."""
         code = """import jax
