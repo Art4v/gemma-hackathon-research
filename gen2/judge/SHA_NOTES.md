@@ -164,5 +164,11 @@ Checks:
 - At a9a809cb01c3, same VM: 73 tests ran, 1 skipped; the 130 pilot kernels the chip found correct: 130 cpu_ok. Fill scan at small
   over 497 tasks (the 400, 61 practice_matched, others): 4 have fills, and XLA default's answer passes on all 4.
 - At ddfe395de974, macOS (jax 0.10.2 CPU): 74 tests ran, 1 error (test_preflight_run_and_report, macOS only: the same error at
-  1eea8299, and it passes on Linux). 36 of the 130 pilot kernels, one per task: 36 cpu_ok. The suite has not run on Linux at this sha.
-- Not run: the deviceless compile and a chip.
+  1eea8299, and it passes on Linux). 36 of the 130 pilot kernels, one per task: 36 cpu_ok.
+- At ddfe395de974, n2-highmem-16 (Linux, jax 0.10.2 CPU, libtpu 0.0.42.1), Dec 21: 74 tests ran, 1 skipped, OK. Preflight on the 38
+  pilot tasks at small (rc 0). All 150 pilot kernels through the CPU half with the deviceless v6e compile: cpu_ok 131,
+  cpu_undecided 11, vmem 5, mosaic 3. Against 8da096ef3065 (oracle-results/gen2-g2-deviceless-pilot1-all): 139 identical; the 11
+  changes are all cpu_ok -> cpu_undecided, every one a kernel that sets interpret= from the backend (the 717a rule, expected).
+  Against the chip: vmem 5/5 and mosaic 3/3 agree; of the 131 cpu_ok, 123 correct, 3 wrong, 1 runtime, 4 harness_crash (the same
+  rows as at 8da096ef3065); of the 11 undecided, 7 correct, 3 wrong, 1 harness_crash.
+- Not run at this sha: a chip.
